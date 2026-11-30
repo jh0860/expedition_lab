@@ -1,4 +1,4 @@
-import { cards, playerStats, resources, hazards } from "./content.js";
+import { cards, playerStats, resources, hazards, guardians } from "./content.js";
 
 // Strategy weights are provisional. Decisions are deterministic and use no RNG.
 export const botStrategies = {
@@ -203,7 +203,22 @@ export function courierDeposits(p) {
   return selected;
 }
 
+export function choosePioneer(s, actions, strategy) {
+  if (strategy !== "basic" && !Object.hasOwn(botStrategies,strategy)) throw Error("Unknown bot strategy");
+  const p=s.players[s.active], profile=botStrategies[strategy];
+  const owned=[...p.hand,...p.deck,...p.discard];
+  const score=action=>{
+    const id=s.harvestChoice.cards[action.index], card=cards[id];
+    const need=Math.max(0,(profile?.keep?.[id] || 0)-owned.filter(x=>x===id).length);
+    if (strategy === "courierAggressive") return card.value*2+(card.movement || 0);
+    return need*6+card.value+(card.movement || 0)*2+(card.treasure || 0)*.5+
+      ((card.power || 0)+(card.health || 0))*(strategy === "delver" ? 1.5 : .5)+(card.teleport ? 2 : 0);
+  };
+  return [...actions].sort((a,b)=>score(b)-score(a))[0];
+}
+
 export function chooseStrategy(s, actions, strategy) {
+  if (s.harvestChoice) return choosePioneer(s,actions,strategy);
   const baseProfile = botStrategies[strategy];
   if (!baseProfile) throw Error(`Unknown bot strategy: ${strategy}`);
   const p = s.players[s.active];
@@ -437,7 +452,7 @@ export function chooseStrategy(s, actions, strategy) {
     ((onRecruit &&
       (!isCourier || investing) &&
       mayRecruit(p.position.slice(2)) &&
-      spendable >= 3) ||
+      (s.owners[p.position.slice(2)] === undefined || spendable >= s.config.takeoverCost)) ||
       (onCamp &&
         s.owners[p.position.slice(2)] !== s.active &&
         mayClaim(p.position.slice(2)) &&
@@ -475,8 +490,8 @@ export function chooseStrategy(s, actions, strategy) {
     s.turn.health +
     p.hand.reduce((n, id) => n + (cards[id].health || 0), 0);
   const allowedFight = (type) => {
-    const attacks = Math.ceil((type === "black" ? 6 : 3) / power);
-    const hits = Math.ceil(health / (type === "black" ? 3 : 1));
+    const attacks = Math.ceil(guardians[type].health / power);
+    const hits = Math.ceil(health / guardians[type].power);
     return profile.risk ? attacks <= hits : attacks < hits;
   };
   const urgentHome =
@@ -511,7 +526,7 @@ export function chooseStrategy(s, actions, strategy) {
     if (
       tile.type === "recruit" &&
       mayRecruit(tile.id) &&
-      spendable >= 3 &&
+      (s.owners[tile.id] === undefined || spendable >= s.config.takeoverCost) &&
       (!isCourier || investing)
     )
       return (

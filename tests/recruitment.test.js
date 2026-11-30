@@ -74,9 +74,11 @@ test("Opportunist skips unowned recruitment replacements but contests a rival", 
   });
 });
 
-test("a troop profile can only change at a recruitment site with payment", () => {
+test("unowned recruitment is free, while an owned site requires takeover payment", () => {
   const s = createGame();
   assert.ok(!legalActions(s).some((a) => a.type === "recruit"));
   s.players[0].position = `t:${sites(s)[0].id}`;
+  assert.ok(legalActions(s).some((a) => a.type === "recruit"));
+  s.owners[sites(s)[0].id] = 1;
   assert.ok(!legalActions(s).some((a) => a.type === "recruit"));
 });

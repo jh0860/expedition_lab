@@ -10,7 +10,35 @@ Use Node 20.11 or newer. Extract the download and run this command from the fold
 npm start
 ```
 
-Open http://localhost:8080. Select a seed, player count and map size, then choose New game. The default map has 19 flowers. Each flower is one central site plus its six surrounding hexes, enclosed by a black outline. Hover or keyboard-focus destinations to preview the cost. Click a gold vertex to travel or exit, or a tile's center marker to enter. Open Actions beside the hand to see grouped travel and conversion choices. Travel options name their direction and preview their destination on hover or keyboard focus. Click outside or press Escape to close the menu. End turn stays separate below the hand, including when the hand is expanded; resolve combat before ending a turn. Save/load uses versioned JSON.
+Open http://localhost:8080. Select a seed, player count and map size, then choose New game. The default map has 19 flowers. Each flower is one central site plus its six surrounding hexes, enclosed by a black outline. Hover or keyboard-focus destinations to preview the cost. Click a gold vertex to travel or exit, or a tile's center marker to enter. Open Actions in the lower-right corner beside the sidebar to see grouped travel and conversion choices. Travel options name their direction and preview their destination on hover or keyboard focus. Click outside or press Escape to close the menu. End turn stays separate in that corner, including when the hand is expanded; resolve combat before ending a turn. Turn status sits in the upper-left board pocket. Game options (including save/load) and bot controls expand in the upper-right pocket. The market stays visible as small cards at the lower left; click Marketplace to inspect the offers, then click outside or press Escape to collapse. Its access message and disabled purchase buttons reflect the active troop’s location and treasure. Save/load uses versioned JSON.
+
+## Pioneer rewards
+
+The first player to harvest each individual Foraging Site, Guild, or Mine looks at the top two cards of its shared resource pile and chooses one for their discard pile. The other card stays on top, so the next harvest of that resource type receives it (or sees it among a new pioneer choice). Later visitors to the same tile receive the top card normally; each player still harvests each tile only once.
+
+Resource piles are separate by type and refill with a shuffled set of their listed cards when empty. They are not finite stocks. The pioneer choice pauses all other game actions and has no additional Energy cost. Arcane Passage can trigger it when arriving at an unharvested Guild. Version 7 and newer saves preserve pile order and pending choices; older saves treat previously visited resource tiles as already harvested.
+
+Resource reward composition is one copy of each listed card per shuffled refill, shared by all tiles of that type:
+
+| Resource type | Cards per refill | Contents (one each) |
+| --- | ---: | --- |
+| Foraging | 4 | Hike, Supply Cache, Wild Might, Trinket |
+| Guild | 4 | Arcane Passage, Healer, Magical Imbuement, Alchemy |
+| Mine | 3 | Precious Cache, Relic, Ancient Blessing |
+
+These are replenishing piles, not finite inventories attached to individual tiles.
+
+Both Training Camps and Recruitment Sites are free when unowned, and cost 3 carried treasure to take over. Bonuses stay independent and do not stack across sites of the same type.
+
+| Guardian | Power | Health | Carried treasure | Energy on victory |
+| --- | ---: | ---: | ---: | ---: |
+| Forest | 1 | 3 | 2 | 1 |
+| Dark Forest | 3 | 6 | 5 | 2 |
+| Black Forest | 6 | 10 | 10 | 2 |
+
+All guardians have 2 Speed. Treasure rewards respect the 20 carry limit; Energy is available immediately in the current turn, including for exiting the cleared tile. Cleared forests stay cleared for everyone. Adding ordinary Forest encounters does not change which vertex paths are blocked.
+
+Card plays show a brief effect popup with actual gains. A strip above the hand always displays available Energy, effective Power/Health, carried treasure, temporary card buffs, Energy gained from cards/guardians, owned Scout/Fighter bonuses, Banker permission and queued extra turns. Energy sources are cumulative gains this turn; the large Energy number shows what remains spendable. Combat also shows temporary Power/Health bonuses. Version 8 saves migrate older takeover costs and pending guardians to these rules.
 
 ## Playing cards at the table
 
@@ -40,7 +68,7 @@ Nonconsumable cards can be played and then converted from discard in the same tu
 
 Entering an uncleared forest opens a preparation dialog. Play cards, then Resolve combat. Arcane Passage and Seize Control cannot be played in that window. World actions, including conversion, remain locked until combat resolves. Power and Health bonuses stack and last through the turn. Every fight uses full effective Health; persistent damage remains tabled.
 
-A player may own one Training Camp and one recruitment site. An unowned Camp is free to claim after entering; a rival Camp costs 2. Recruitment acquisition or takeover costs 3 and grants Scout. Training Camps grant Fighter. Losing either site removes only its corresponding bonus. Ownership survives defeat. Opportunist acquires unowned sites only when it owns none of that type, and otherwise seeks rival-owned replacements.
+A player may own one Training Camp and one recruitment site. Both site types are free to claim when unowned after entering; taking either from a rival costs 3 carried treasure. Recruitment Sites grant Scout. Training Camps grant Fighter. Losing either site removes only its corresponding bonus. Ownership survives defeat. Opportunist acquires unowned sites only when it owns none of that type, and otherwise seeks rival-owned replacements.
 
 ## Consumable Marketplace
 

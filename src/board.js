@@ -1,4 +1,3 @@
-import { hazards } from "./content.js";
 const directions = [
   [1, 0],
   [1, -1],
@@ -79,7 +78,7 @@ export function buildBoard(radius, random) {
     const blocked =
       e.tiles.length === 2 &&
       e.tiles.every(
-        (id) => tiles[id].type === "mountain" || hazards.has(tiles[id].type),
+        (id) => ["mountain","dark","black"].includes(tiles[id].type),
       );
     if (!blocked) {
       vertices[e.a].neighbors.push(e.b);

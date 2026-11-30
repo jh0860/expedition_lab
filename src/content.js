@@ -5,7 +5,7 @@ export const defaults = {
   radius: 2,
   goal: 50,
   movement: 0,
-  takeoverCost: 2,
+  takeoverCost: 3,
   carry: 20,
 };
 export const cards = {
@@ -91,7 +91,12 @@ export const troops = {
   scout: { power: 1, health: 2, movement: 1 },
   fighter: { power: 2, health: 3, movement: 0 },
 };
-export const hazards = new Set(["dark", "black"]);
+export const guardians = {
+  forest: {name:"Forest guardian",power:1,health:3,speed:2,loot:2,energy:1},
+  dark: {name:"Dark Forest guardian",power:3,health:6,speed:2,loot:5,energy:2},
+  black: {name:"Black Forest guardian",power:6,health:10,speed:2,loot:10,energy:2},
+};
+export const hazards = new Set(Object.keys(guardians));
 export const resources = {
   forage: ["hike", "supplyCache", "wildMight", "trinket"],
   guild: ["arcanePassage", "healer", "magicalImbuement", "alchemy"],

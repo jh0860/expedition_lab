@@ -44,7 +44,7 @@ test("Opportunist contests a rival Camp while Builder retains its own", () => {
   s.owners[camps[1].id] = 0;
   s.players[1].camp = camps[0].id;
   s.owners[camps[0].id] = 1;
-  s.players[0].treasure = 2;
+  s.players[0].treasure = 3;
   s.players[0].hand = [];
   assert.deepEqual(chooseBot(s, "opportunist"), { type: "claim" });
   assert.notEqual(chooseBot(s, "builder").type, "claim");

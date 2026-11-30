@@ -29,7 +29,7 @@ test("takeover charges carried treasure and transfers the Camp", () => {
   let s = createGame();
   const tile = Object.values(s.board.tiles).find((t) => t.type === "training");
   s.players[0].position = `t:${tile.id}`;
-  s.players[0].treasure = 2;
+  s.players[0].treasure = 3;
   s.players[1].camp = tile.id;
   s.owners[tile.id] = 1;
   s = applyAction(s, { type: "claim" });
@@ -93,7 +93,7 @@ test("entering a hazard reveals the encounter and locks world actions", () => {
 test("cards played in the decision window affect the pending fight", () => {
   let state = createGame();
   const tile = Object.values(state.board.tiles).find(
-    (tile) => tile.type === "dark",
+    (tile) => tile.type === "forest",
   );
   state.players[0].position = tile.vertices[0];
   state.players[0].hand = ["wildMight", "wander"];
@@ -185,7 +185,7 @@ test("switching Camps cannot repeatedly generate Energy", () => {
 
 test("combat cards generate Energy usable after victory", () => {
   let state = createGame();
-  const tile = Object.values(state.board.tiles).find((t) => t.type === "dark");
+  const tile = Object.values(state.board.tiles).find((t) => t.type === "forest");
   state.players[0].position = tile.vertices[0];
   state.players[0].hand = ["wildMight", "wander", "hike"];
   state.turn.movement = 1;
@@ -199,7 +199,7 @@ test("combat cards generate Energy usable after victory", () => {
     state,
     legalActions(state).find((a) => a.type === "exit"),
   );
-  assert.equal(state.turn.movement, 2);
+  assert.equal(state.turn.movement, 3);
 });
 
 test("legacy save migration preserves pending actions but removes future baseline grants", () => {
@@ -218,7 +218,7 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 7, state }));
+  assert.throws(() => loadGame({ version: 9, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {
@@ -263,9 +263,10 @@ test("site rewards are seeded, from the right pool, and once per player", async 
     const tile = Object.values(s.board.tiles).find((t) => t.type === type);
     s.players[0].position = tile.vertices[0];
     s.turn.movement = 3;
-    const a = applyAction(s, { type: "enter", tile: tile.id });
+    let a = applyAction(s, { type: "enter", tile: tile.id });
     const b = applyAction(s, { type: "enter", tile: tile.id });
     assert.deepEqual(a, b);
+    a = applyAction(a, { type: "chooseHarvest", index: 0 });
     assert.ok(resources[type].includes(a.players[0].discard.at(-1)));
     s = applyAction(a, { type: "exit", to: tile.vertices[0] });
     s = applyAction(s, { type: "enter", tile: tile.id });
@@ -284,14 +285,14 @@ test("income cards produce spendable carried treasure that converts to Standing"
   assert.equal(s.players[0].treasure,5);
   assert.ok(!("coin" in s.turn));
   s = applyAction(s, {type:"recruit",troop:"scout"});
-  assert.equal(s.players[0].treasure,2);
+  assert.equal(s.players[0].treasure,5);
   s = applyAction(s, {type:"play",index:0});
   assert.equal(s.turn.health,5);
   assert.equal(s.turn.power,5);
   assert.equal(s.turn.movement,6);
   s.players[0].position = `t:${s.players[0].base}`;
   s = applyAction(s, {type:"bank"});
-  assert.equal(s.players[0].bank,2);
+  assert.equal(s.players[0].bank,5);
   assert.equal(s.players[0].treasure,0);
   s = applyAction(s, {type:"end"});
   assert.equal(s.turn.health,0);
@@ -300,7 +301,7 @@ test("income cards produce spendable carried treasure that converts to Standing"
 
 test("Health cards affect the pending combat without granting permanent Health", () => {
   let s = createGame();
-  const tile = Object.values(s.board.tiles).find((t) => t.type === "black");
+  const tile = Object.values(s.board.tiles).find((t) => t.type === "dark");
   s.players[0].position = tile.vertices[0];
   s.players[0].hand = ["healer", "wildMight"];
   s.turn.movement = 1;
@@ -325,6 +326,7 @@ test("Arcane Passage chooses any Guild without Energy and awards its first visit
   assert.equal(s.players[0].position, `t:${guilds.at(-1).id}`);
   assert.equal(s.turn.movement, 0);
   assert.ok(s.players[0].visited.includes(guilds.at(-1).id));
+  s = applyAction(s, { type: "chooseHarvest", index: 0 });
   assert.equal(s.players[0].discard.length, 2);
   assert.throws(() =>
     applyAction(s, { type: "play", index: 0, tile: s.players[0].base }),

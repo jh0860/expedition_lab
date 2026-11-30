@@ -4,11 +4,12 @@ import {
   playerStats,
   bonusKey,
   hazards,
+  guardians,
   resources,
   startingDeck,
   marketDeck,
 } from "./content.js";
-import { chooseStrategy, botStrategies, courierPlan } from "./bots.js";
+import { chooseStrategy, botStrategies, courierPlan, choosePioneer } from "./bots.js";
 import { buildBoard } from "./board.js";
 export function random(state) {
   state.rng = (Math.imul(state.rng, 1664525) + 1013904223) >>> 0;
@@ -36,6 +37,8 @@ function begin(state) {
     health: 0,
     scoutBonus: Boolean(p.recruitSite),
     remoteBanking: false,
+    cardEnergy: 0,
+    rewardEnergy: 0,
   };
   updateCourierPlans(state);
 }
@@ -64,6 +67,9 @@ export function createGame(options = {}) {
     winner: null,
     encounter: null,
     cleared: [],
+    harvested: [],
+    resourceDecks: {},
+    harvestChoice: null,
     owners: {},
     log: [],
     players: [],
@@ -109,6 +115,7 @@ export function legalActions(s) {
   if (s.winner !== null) return [];
   const p = s.players[s.active],
     actions = [];
+  if (s.harvestChoice) return s.harvestChoice.cards.map((_,index)=>({type:"chooseHarvest",index}));
   if (s.encounter) {
     p.hand.forEach((id, index) => {
       if (!cards[id].teleport && !cards[id].seize)
@@ -134,7 +141,7 @@ export function legalActions(s) {
     if (
       tile.type === "recruit" &&
       s.owners[tile.id] !== s.active &&
-      p.treasure >= 3
+      (s.owners[tile.id] === undefined || p.treasure >= s.config.takeoverCost)
     )
       add("recruit", { troop: "scout" });
   } else {
@@ -225,13 +232,23 @@ function occupied(s, vertex) {
 function spend(s, p, cost) {
   p.treasure -= cost;
 }
+function resourceDraw(s, type) {
+  const deck=s.resourceDecks[type] ||= [];
+  if (!deck.length) deck.push(...shuffle(s,[...resources[type]]));
+  return deck.pop();
+}
 function rewardSite(s, p, tile, say) {
-  const pool = resources[tile.type];
-  if (pool && !p.visited.includes(tile.id)) {
+  if (resources[tile.type] && !p.visited.includes(tile.id)) {
     p.visited.push(tile.id);
-    const id = pool[Math.floor(random(s) * pool.length)];
-    p.discard.push(id);
-    say(`acquired ${cards[id].name}.`);
+    if (!s.harvested.includes(tile.id)) {
+      s.harvested.push(tile.id);
+      s.harvestChoice={tile:tile.id,cards:[resourceDraw(s,tile.type),resourceDraw(s,tile.type)]};
+      say(`pioneered a ${tile.type} site: choose one of the top two reward cards.`);
+    } else {
+      const id=resourceDraw(s,tile.type);
+      p.discard.push(id);
+      say(`acquired ${cards[id].name}.`);
+    }
   }
 }
 export function applyAction(state, action) {
@@ -248,6 +265,14 @@ export function applyAction(state, action) {
     s.log.push(`R${s.round} · P${s.active + 1} ${text}`);
     s.log = s.log.slice(-100);
   };
+  if (action.type === "chooseHarvest") {
+    const choice=s.harvestChoice, type=s.board.tiles[choice.tile].type;
+    const id=choice.cards[action.index], other=choice.cards[1-action.index];
+    p.discard.push(id);
+    s.resourceDecks[type].push(other);
+    s.harvestChoice=null;
+    say(`chose ${cards[id].name} as pioneer; left ${cards[other].name} on top.`);
+  }
   if (action.type === "move") {
     p.position = action.to;
     s.turn.movement--;
@@ -261,17 +286,7 @@ export function applyAction(state, action) {
     p.position = `t:${tile.id}`;
     s.turn.movement--;
     if (hazards.has(tile.type) && !s.cleared.includes(tile.id)) {
-      s.encounter = {
-        tile: tile.id,
-        name:
-          tile.type === "black"
-            ? "Black Forest guardian"
-            : "Dark Forest guardian",
-        power: tile.type === "black" ? 3 : 1,
-        health: tile.type === "black" ? 6 : 3,
-        speed: 2,
-        loot: tile.type === "black" ? 5 : 2,
-      };
+      s.encounter = {tile:tile.id,...guardians[tile.type]};
       say(`encountered ${s.encounter.name}.`);
     }
     rewardSite(s, p, tile, say);
@@ -289,7 +304,9 @@ export function applyAction(state, action) {
     if (first ? strikes <= hits : strikes < hits) {
       s.cleared.push(tile.id);
       p.treasure = Math.min(s.config.carry, p.treasure + monster.loot);
-      say(`cleared ${tile.type} forest and recovered to full Health.`);
+      s.turn.movement += monster.energy || 0;
+      s.turn.rewardEnergy += monster.energy || 0;
+      say(`defeated ${monster.name}: ${monster.loot} treasure (carry limit applies), +${monster.energy || 0} Energy. Forest stays cleared.`);
     } else {
       p.position = `t:${p.base}`;
       p.treasure = 0;
@@ -304,7 +321,7 @@ export function applyAction(state, action) {
     say("claimed a Training Camp (Fighter: +1 Power/+1 Health).");
   }
   if (action.type === "recruit") {
-    spend(s, p, 3);
+    if (s.owners[p.position.slice(2)] !== undefined) spend(s, p, s.config.takeoverCost);
     ownRecruit(s, p, p.position.slice(2));
     say(`claimed a Recruitment Site (Scout: +1 Energy).`);
   }
@@ -326,6 +343,7 @@ export function applyAction(state, action) {
     if (card.singleUse || card.destroyOnPlay) s.destroyed.push(id);
     else p.discard.push(id);
     s.turn.movement += card.movement || 0;
+    s.turn.cardEnergy += card.movement || 0;
     s.turn.power += card.power || 0;
     s.turn.health += card.health || 0;
     if (card.extraTurn) p.extraTurns++;
@@ -382,6 +400,7 @@ function endTurn(s) {
 // Breadth-first routing over legal geometry. Bots use the same action API as humans.
 export function chooseBot(s, strategy = s.players[s.active].bot || "courier") {
   if (s.winner !== null) return { type: "end" };
+  if (s.harvestChoice) return choosePioneer(s, legalActions(s), strategy);
   return strategy === "basic"
     ? chooseBasicBot(s)
     : chooseStrategy(s, legalActions(s), strategy);
@@ -436,8 +455,8 @@ function chooseBasicBot(s) {
               const power = playerStats(p).power + s.turn.power;
               const health = playerStats(p).health + s.turn.health;
               return (
-                Math.ceil((type === "black" ? 6 : 3) / power) <=
-                Math.ceil(health / (type === "black" ? 3 : 1))
+                Math.ceil(guardians[type].health / power) <=
+                Math.ceil(health / guardians[type].power)
               );
             })
             .map((id) => ({
@@ -460,7 +479,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -471,6 +490,30 @@ export function loadGame(save) {
   const state = structuredClone(save.state);
   if (!state.market) setupMarket(state);
   state.destroyed ||= [];
+  state.harvested ??= [...new Set(state.players.flatMap(p=>p.visited || []))].filter(id=>resources[state.board.tiles[id]?.type]);
+  state.resourceDecks ??= {};
+  state.harvestChoice ??= null;
+  if (!Array.isArray(state.harvested) || state.harvested.some(id=>!resources[state.board.tiles[id]?.type]) ||
+      !state.resourceDecks || typeof state.resourceDecks !== "object" || Array.isArray(state.resourceDecks) ||
+      Object.entries(state.resourceDecks).some(([type,deck])=>!resources[type] || !Array.isArray(deck) || deck.some(id=>!resources[type].includes(id))))
+    throw Error("Invalid resource piles in save.");
+  if (state.harvestChoice) {
+    const choice=state.harvestChoice, type=state.board.tiles[choice.tile]?.type;
+    if (!resources[type] || !Array.isArray(choice.cards) || choice.cards.length !== 2 || choice.cards.some(id=>!resources[type].includes(id)) ||
+        state.encounter || !state.harvested.includes(choice.tile) || !state.players[state.active]?.visited.includes(choice.tile) ||
+        state.players[state.active]?.position !== `t:${choice.tile}` || !Array.isArray(state.resourceDecks[type]))
+      throw Error("Invalid pioneer choice in save.");
+  }
+  if (save.version < 8) {
+    state.config.takeoverCost = 3;
+    if (state.encounter) {
+      const type=state.board.tiles[state.encounter.tile]?.type;
+      if (guardians[type]) state.encounter={tile:state.encounter.tile,...guardians[type]};
+    }
+  }
+  state.turn.cardEnergy ??= 0;
+  state.turn.rewardEnergy ??= 0;
+  if (![state.turn.cardEnergy,state.turn.rewardEnergy].every(n=>Number.isFinite(n)&&n>=0)) throw Error("Invalid Energy sources in save.");
   state.turn.remoteBanking ??= false;
   delete state.turn.freeExit;
   delete state.turn.trail;

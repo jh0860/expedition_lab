@@ -1,0 +1,75 @@
+import {cards,playerStats} from "./content.js";
+
+export function effectMessages(before,after,action) {
+  const p=before.players[before.active], next=after.players[before.active];
+  const lines=[];
+  const amount=(value,label)=>{if(value>0)lines.push(`+${value} ${label}`);};
+  if(action.type === "play") {
+    const card=cards[p.hand[action.index]];
+    amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health");
+    amount(next.treasure-p.treasure,"carried treasure");
+    if(card.treasure && next.treasure===p.treasure) lines.push("Treasure capacity full");
+    if(card.draw) amount(next.hand.length-p.hand.length+1,"cards drawn");
+    if(card.extraTurn) lines.push("Extra turn queued");
+    if(card.remoteBanking) lines.push("Convert anywhere this turn");
+    if(card.teleport) lines.push("Moved to Guild");
+    if(card.seize) lines.push("Site ownership secured");
+    return {title:card.name,lines};
+  }
+  if(action.type === "resolveCombat" && after.cleared.includes(before.encounter.tile)) {
+    amount(next.treasure-p.treasure,"carried treasure");
+    amount(before.encounter.energy || 0,"Energy");
+    return {title:"Guardian defeated",lines};
+  }
+  if(["claim","recruit"].includes(action.type)) {
+    const a=playerStats(p),b=playerStats(next);
+    amount(b.power-a.power,"Power");amount(b.health-a.health,"Health");
+    amount(after.turn.movement-before.turn.movement,"Energy");
+    return {title:action.type === "claim" ? "Fighter bonus secured" : "Scout bonus secured",lines};
+  }
+  return null;
+}
+export function turnSummary(state) {
+  const p=state.players[state.active], stats=playerStats(p);
+  return {
+    energy:state.turn.movement,power:stats.power+state.turn.power,health:stats.health+state.turn.health,treasure:p.treasure,
+    effects:[
+      state.turn.power ? `+${state.turn.power} Power this turn` : null,
+      state.turn.health ? `+${state.turn.health} Health this turn` : null,
+      state.turn.cardEnergy ? `Cards: +${state.turn.cardEnergy} Energy gained` : null,
+      state.turn.rewardEnergy ? `Guardians: +${state.turn.rewardEnergy} Energy gained` : null,
+      p.recruitSite ? "Scout: +1 Energy each turn" : null,
+      p.camp ? "Fighter: +1 Power / +1 Health" : null,
+      state.turn.remoteBanking ? "Banker: convert anywhere" : null,
+      p.extraTurns ? `${p.extraTurns} extra turn${p.extraTurns===1?"":"s"} queued` : null,
+    ].filter(Boolean),
+  };
+}
+export function renderTurnStatus(root,state) {
+  const summary=turnSummary(state);root.replaceChildren();
+  const row=document.createElement("div");row.className="turn-status-values";
+  for(const [key,label] of [["energy","Energy"],["power","Power"],["health","Health"],["treasure","Treasure"]]) {
+    const cell=document.createElement("span"),value=document.createElement("strong"),name=document.createElement("span");
+    value.textContent=summary[key];name.textContent=label;cell.append(value,name);row.append(cell);
+  }
+  root.append(row);
+  if(summary.effects.length) {
+    const effects=document.createElement("div");effects.className="turn-status-effects";
+    for(const text of summary.effects) {const badge=document.createElement("span");badge.textContent=text;effects.append(badge);}
+    root.append(effects);
+  }
+}
+export function createEffectToasts(getRoot) {
+  const live=new Set();
+  return {
+    clear(){for(const {node,timer} of live){clearTimeout(timer);node.remove();}live.clear();},
+    show(message){
+      if(!message || !message.lines.length)return;
+      const root=getRoot(),node=document.createElement("div");node.className="effect-toast";node.setAttribute("role","status");
+      const title=document.createElement("span");title.textContent=message.title;
+      const text=document.createElement("strong");text.textContent=message.lines.join(" · ");node.append(title,text);root.append(node);
+      const item={node,timer:setTimeout(()=>{node.remove();live.delete(item);},3600)};live.add(item);
+      while(live.size>3){const first=live.values().next().value;clearTimeout(first.timer);first.node.remove();live.delete(first);}
+    },
+  };
+}

@@ -60,7 +60,7 @@ test("Scout and Fighter independently follow their respective contested sites", 
   assert.equal(s.players[0].troop,"fighter");
   assert.deepEqual(playerStats(s.players[1]), {power:1,health:2,movement:1});
   s.players[1].position = `t:${camp.id}`;
-  s.players[s.active].treasure += 2;
+  s.players[s.active].treasure += 3;
   s = applyAction(s, {type:"claim"});
   assert.deepEqual(playerStats(s.players[0]), {power:1,health:2,movement:0});
   assert.deepEqual(playerStats(s.players[1]), {power:2,health:3,movement:1});

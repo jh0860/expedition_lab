@@ -44,7 +44,7 @@ export function renderExpedition(root, state, color) {
     const cell=node("div",`expedition-stat stat-${name}`);
     const term=node("dt",""); term.append(icon(name),node("span","",label));
     const amount=node("dd","",String(value));
-    const note=node("span","expedition-stat-note",name === "energy" ? "Available" : bonus ? `+${bonus} from cards` : name === "power" ? "Per attack" : "Per encounter");
+    const note=node("span","expedition-stat-note",name === "energy" ? "Available" : bonus ? `+${bonus} this turn` : name === "power" ? "Per attack" : "Per encounter");
     cell.append(term,amount,note); resources.append(cell);
   }
   root.append(resources);

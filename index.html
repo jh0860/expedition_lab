@@ -4,78 +4,66 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=0cd0c73cd9c9" />
-    <link rel="stylesheet" href="retro.css?v=0cd0c73cd9c9" />
+    <link rel="stylesheet" href="style.css?v=8453683c29d8" />
+    <link rel="stylesheet" href="retro.css?v=8453683c29d8" />
   </head>
   <body>
-    <header>
-      <div>
-        <small>A DECKBUILDING EXPEDITION</small>
-        <h1>Expedition Lab</h1>
-      </div>
-      <div class="settings">
-        <label>Seed <input id="seed" type="number" value="42" /></label
-        ><label
-          >Players
-          <select id="players">
-            <option>2</option>
-            <option>3</option>
-            <option>4</option>
-          </select></label
-        ><label
-          >Map
-          <select id="radius">
-            <option value="2">19 flowers (test map)</option>
-            <option value="3">37 flowers</option>
-          </select></label
-        ><button id="new">New game</button>
-      </div>
-    </header>
+    <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
     <main>
       <section class="map">
-        <div class="toolbar">
-          <span id="status"></span
-          ><label
-            >Active player bot
-            <select
-              id="bot-strategy"
-              aria-label="Active player bot strategy"
-            ></select></label
-          ><button id="step">Bot action</button
-          ><button id="turn">Bot turn</button
-          ><button id="save">Save game</button
-          ><label class="file"
-            >Load game<input id="load" type="file" accept="application/json"
-          /></label>
+        <section class="board-panel expedition-status" data-hand-action aria-label="Turn status">
+          <span class="table-title">Expedition Lab</span>
+          <strong id="status" aria-live="polite"></strong>
+          <details class="table-help">
+            <summary>Board guide</summary>
+            <p>Play cards for Energy. Moving, entering, and exiting each cost 1 Energy. Hover or focus a gold destination to preview it.</p>
+            <p>Forests have guardians: Forest 1 Power / 3 Health; Dark 3 / 6; Black 6 / 10. Mountain blocked. Black outlines group each seven-hex flower.</p>
+          </details>
+        </section>
+        <div class="board-options" data-hand-action>
+          <details class="board-panel" id="game-options">
+            <summary>Game options</summary>
+            <div class="panel-options">
+              <label>Seed <input id="seed" type="number" value="42" /></label>
+              <label>Players <select id="players"><option>2</option><option>3</option><option>4</option></select></label>
+              <label>Map <select id="radius"><option value="2">19 flowers</option><option value="3">37 flowers</option></select></label>
+              <button id="new">New game</button>
+              <div class="paired-options"><button id="save">Save</button><label class="file">Load<input id="load" type="file" accept="application/json" /></label></div>
+            </div>
+          </details>
+          <details class="board-panel" id="bot-options">
+            <summary>Bot controls</summary>
+            <div class="panel-options">
+              <label>Active player strategy<select id="bot-strategy" aria-label="Active player bot strategy"></select></label>
+              <button id="step">Bot action</button><button id="turn">Bot turn</button>
+            </div>
+          </details>
         </div>
+        <section id="market-tray" class="board-panel" data-hand-action aria-label="Shared Marketplace">
+          <button id="toggle-market" aria-expanded="false" aria-controls="market-content"><span>Marketplace</span><small id="market-access"></small></button>
+          <div id="market-content"><div id="market"></div><p id="market-stock"></p></div>
+          <button id="close-market" aria-label="Collapse marketplace" hidden>Close marketplace</button>
+        </section>
         <div id="world-playzone" class="table-playzone" aria-label="Card play area">
           <svg id="board" role="group" aria-label="Game board"></svg>
           <div class="drop-instruction" aria-hidden="true">Release to play your card</div>
           <div id="played-cards" class="played-cards" aria-live="polite"></div>
         </div>
         <div id="table-dock">
+          <section id="turn-status" aria-label="Current turn effects"></section>
           <section id="hand" aria-label="Your cards"></section>
-          <div id="action-dock" data-hand-action>
+        </div>
+        <div id="action-dock" class="board-panel" data-hand-action>
             <button id="toggle-actions" aria-expanded="false" aria-controls="action-menu">Actions <span id="action-count"></span></button>
             <button id="end-turn" class="end-turn-button">End turn</button>
             <section id="action-menu" aria-labelledby="action-menu-title" hidden>
               <div class="action-menu-heading"><h2 id="action-menu-title">Expedition actions</h2><button id="close-actions" aria-label="Close actions">×</button></div>
               <div id="actions"></div>
             </section>
-          </div>
         </div>
         <p id="destination" class="destination" aria-live="polite">
           Hover over a destination to preview your move.
         </p>
-        <p class="hint">
-          Play cards to gain Energy. Each move, entry, or exit costs 1 Energy.
-          Click a gold vertex to move or exit. Click the center marker of a
-          highlighted tile to enter. Open Actions beside your hand for destination previews and conversions.
-        </p>
-        <div class="legend">
-          Forest · Dark forest (1★) · Black forest (2★) · Mountain (blocked)<br />Forage
-          → Foraging cards · Guild → Guild cards · Mine → Mine cards · Recruitment Site → Scout (+1 Energy) · Training Camp → Fighter (+1 Power/+1 Health)<br />Black outlines group each seven-hex flower.
-        </div>
       </section>
       <aside>
         <section id="scores"></section>
@@ -84,15 +72,16 @@
           <div id="details"></div>
         </section>
         <section>
-          <h2>Shared Marketplace</h2>
-          <div id="market"></div>
-        </section>
-        <section>
           <h2>Field journal</h2>
           <ol id="log"></ol>
         </section>
       </aside>
     </main>
+    <dialog id="harvest" aria-labelledby="harvest-title" aria-describedby="harvest-help">
+      <h2 id="harvest-title">Pioneer bonus</h2>
+      <p id="harvest-help">You are first to harvest this site. Choose one card for your discard pile; the other stays on top of this resource pile.</p>
+      <div id="harvest-cards"></div>
+    </dialog>
     <dialog
       id="combat"
       aria-labelledby="combat-title"
@@ -115,11 +104,7 @@
       </p>
       <button id="resolve-combat" autofocus>Resolve combat</button>
     </dialog>
-    <footer>
-      Prototype · Card-driven Energy · Pass-and-play · Provisional cards and
-      costs · Target 50 Standing · Camp takeover 2 treasure · Recruitment 3
-    </footer>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=0cd0c73cd9c9","./src/app.js":"./src/app.js?v=0cd0c73cd9c9","./src/board.js":"./src/board.js?v=0cd0c73cd9c9","./src/bots.js":"./src/bots.js?v=0cd0c73cd9c9","./src/card-art.js":"./src/card-art.js?v=0cd0c73cd9c9","./src/card-hand.js":"./src/card-hand.js?v=0cd0c73cd9c9","./src/content.js":"./src/content.js?v=0cd0c73cd9c9","./src/expedition-panel.js":"./src/expedition-panel.js?v=0cd0c73cd9c9","./src/flower-outlines.js":"./src/flower-outlines.js?v=0cd0c73cd9c9","./src/game.js":"./src/game.js?v=0cd0c73cd9c9","./src/tile-art.js":"./src/tile-art.js?v=0cd0c73cd9c9"}}</script>
-    <script type="module" src="src/app.js?v=0cd0c73cd9c9"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=8453683c29d8","./src/app.js":"./src/app.js?v=8453683c29d8","./src/board.js":"./src/board.js?v=8453683c29d8","./src/bots.js":"./src/bots.js?v=8453683c29d8","./src/card-art.js":"./src/card-art.js?v=8453683c29d8","./src/card-hand.js":"./src/card-hand.js?v=8453683c29d8","./src/content.js":"./src/content.js?v=8453683c29d8","./src/expedition-panel.js":"./src/expedition-panel.js?v=8453683c29d8","./src/flower-outlines.js":"./src/flower-outlines.js?v=8453683c29d8","./src/game.js":"./src/game.js?v=8453683c29d8","./src/market-panel.js":"./src/market-panel.js?v=8453683c29d8","./src/tile-art.js":"./src/tile-art.js?v=8453683c29d8","./src/turn-feedback.js":"./src/turn-feedback.js?v=8453683c29d8"}}</script>
+    <script type="module" src="src/app.js?v=8453683c29d8"></script>
   </body>
 </html>
