@@ -203,6 +203,14 @@ export function courierDeposits(p) {
   return selected;
 }
 
+export function chooseHandTarget(s,actions) {
+  const p=s.players[s.active];
+  const score=a=>{
+    const card=cards[p.hand[a.index]];
+    return card.value+3*(s.encounter?(card.power||0)+(card.health||0):(card.movement||0));
+  };
+  return [...actions].sort((a,b)=>score(a)-score(b))[0];
+}
 export function chooseDiscard(s,actions) {
   const p=s.players[s.active];
   if(s.encounter) {
@@ -227,6 +235,7 @@ export function choosePioneer(s, actions, strategy) {
 }
 
 export function chooseStrategy(s, actions, strategy) {
+  if(s.handChoice)return chooseHandTarget(s,actions);
   if(s.discardChoice)return chooseDiscard(s,actions);
   if (s.harvestChoice) return choosePioneer(s,actions,strategy);
   const baseProfile = botStrategies[strategy];
@@ -308,14 +317,9 @@ export function chooseStrategy(s, actions, strategy) {
         !cards[p.hand[a.index]].teleport && !cards[p.hand[a.index]].destroyHand && !cards[p.hand[a.index]].discardHand && !cards[p.hand[a.index]].discardAny && !cards[p.hand[a.index]].returnBase &&
         predicate(cardEffect(cards[p.hand[a.index]],a), a),
     );
-  const destroy=plays.filter(a=>cards[p.hand[a.index]].destroyHand && cards[p.hand[a.destroyIndex]].value<=1 &&
-    (p.hand[a.destroyIndex]!=="wander" || totalMovement>6))
-    .sort((a,b)=>(cards[p.hand[a.destroyIndex]].movement || 0)-(cards[p.hand[b.destroyIndex]].movement || 0))[0];
+  const destroy=plays.find(a=>cards[p.hand[a.index]].destroyHand && p.hand.some((id,index)=>index!==a.index && cards[id].value<=1 && (id!=="wander" || totalMovement>6)));
   if(destroy)return destroy;
-  const discard=plays.filter(a=>cards[p.hand[a.index]].discardHand).sort((a,b)=>{
-    const score=a=>{const c=cards[p.hand[a.discardIndex]];return c.value+3*(s.encounter?(c.power||0)+(c.health||0):(c.movement||0));};
-    return score(a)-score(b);
-  })[0];
+  const discard=plays.find(a=>cards[p.hand[a.index]].discardHand);
   if(discard)return discard;
   const timeLord = playWhere((card) => card.extraTurn);
   if (timeLord) return timeLord;

@@ -25,8 +25,6 @@ const toasts=createEffectToasts(()=>{
   return root || $("effect-toasts");
 });
 function targetLabel(action) {
-  if(action.discardIndex !== undefined) return `Discard ${cards[state.players[state.active].hand[action.discardIndex]].name} (hand card ${action.discardIndex+1})`;
-  if(action.destroyIndex !== undefined) return `Destroy ${cards[state.players[state.active].hand[action.destroyIndex]].name} (hand card ${action.destroyIndex+1})`;
   if(action.mode) return action.mode === "energy" ? "+1 Energy" : "+1 Power and +1 Health";
   const tile = state.board.tiles[action.tile];
   return cards[state.players[state.active].hand[action.index]].seize
@@ -116,7 +114,7 @@ function render() {
   $("market-tray").classList.toggle("can-buy", actions.some(a=>a.type === "buy"));
   $("market-stock").textContent = `${state.market.deck.length} in reserve · Restocks at turn end. Purchases go to your discard pile. Pay with carried treasure.`;
   if (state.encounter || state.winner !== null) closeMarket();
-  $("hand").hidden = Boolean(state.encounter || state.harvestChoice || state.discardChoice);
+  $("hand").hidden = Boolean(state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
   worldHand.update(handContext(actions));
   $("played-cards").replaceChildren();
   if (playedCards.length) {
@@ -135,7 +133,7 @@ function render() {
   $("action-count").textContent = $("actions").querySelectorAll(".action-menu-option:not(:disabled)").length || "";
   const end = actions.find(a => a.type === "end");
   $("end-turn").disabled = !end;
-  $("end-turn").title = state.discardChoice ? "Finish discarding for Unburden first" : state.harvestChoice ? "Choose your pioneer reward first" : state.encounter ? "Resolve combat before ending your turn" : state.winner !== null ? "Game finished" : "Finish your turn and draw a new hand";
+  $("end-turn").title = state.handChoice ? "Choose a hand card first" : state.discardChoice ? "Finish discarding for Unburden first" : state.harvestChoice ? "Choose your pioneer reward first" : state.encounter ? "Resolve combat before ending your turn" : state.winner !== null ? "Game finished" : "Finish your turn and draw a new hand";
   if (state.encounter || state.winner !== null) closeActions();
   $("log").replaceChildren();
   state.log
@@ -367,16 +365,22 @@ function render() {
   });
 }
 function renderDiscardChoice() {
-  const dialog=$("discard-choice");
-  if(!state.discardChoice) {if(dialog.open)dialog.close();return;}
+  const dialog=$("discard-choice"),single=state.handChoice;
+  if(!state.discardChoice && !single) {if(dialog.open)dialog.close();return;}
   closeActions();closeMarket();worldHand.reset();combatHand.reset();
-  $("discard-choice-note").textContent=`Discarded ${state.discardChoice.discarded} cards · gained ${state.discardChoice.discarded*2} Energy. Choose more cards, or finish.`;
+  $("discard-choice-title").textContent=single?cards[single.card].name:"Unburden";
+  $("discard-choice-note").textContent=single
+    ? `Choose a card from your hand to ${single.kind}.${single.draw?` Then draw ${single.draw} card${single.draw===1?"":"s"}.`:""}`
+    : `Discarded ${state.discardChoice.discarded} cards · gained ${state.discardChoice.discarded*2} Energy. Choose more cards, or finish.`;
+  $("finish-discard").hidden=Boolean(single);
   $("discard-choice-cards").replaceChildren();
   state.players[state.active].hand.forEach((id,index)=>{
     const button=document.createElement("button"),{fragment,type}=cardFace(id);
     button.className="game-card market-card";button.dataset.type=type;button.append(fragment);
-    button.setAttribute("aria-label",`Discard ${cards[id].name} for +2 Energy`);
-    button.onclick=()=>act({type:"discardForEnergy",index});
+    const text=single?`${single.kind === "destroy"?"Destroy":"Discard"} ${cards[id].name}`:`Discard ${cards[id].name} for +2 Energy`;
+    button.setAttribute("aria-label",text);
+    const caption=document.createElement("span");caption.className="harvest-select";caption.textContent=text;button.append(caption);
+    button.onclick=()=>act({type:single?"chooseHandCard":"discardForEnergy",index});
     $("discard-choice-cards").append(button);
   });
   if(!dialog.open)dialog.showModal();
@@ -499,7 +503,7 @@ $("turn").onclick = () => {
 };
 $("save").onclick = () => {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 11, state })], {
+    new Blob([JSON.stringify({ version: 12, state })], {
       type: "application/json",
     }),
   );

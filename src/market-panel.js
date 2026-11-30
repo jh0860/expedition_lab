@@ -3,6 +3,7 @@ import {cardFace} from "./card-hand.js";
 
 export function marketAccess(state, actions) {
   if (state.winner !== null) return "Expedition complete";
+  if (state.handChoice) return "Choose a hand card first";
   if (state.discardChoice) return "Finish discarding first";
   if (state.encounter) return "Resolve combat first";
   const p=state.players[state.active];

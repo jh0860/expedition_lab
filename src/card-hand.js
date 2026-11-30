@@ -137,9 +137,9 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget }) {
     if (selected !== null && choices(selected).length) {
       const available = choices(selected);
       controls.append(textElement("span", "selected-card-name", cards[context.hand[selected]].name));
-      if (available[0].tile || available[0].mode || available[0].destroyIndex !== undefined || available[0].discardIndex !== undefined) {
+      if (available[0].tile || available[0].mode) {
         const select = document.createElement("select");
-        select.setAttribute("aria-label", available[0].discardIndex !== undefined ? "Card to discard" : available[0].destroyIndex !== undefined ? "Card to destroy" : available[0].mode ? "Card effect" : "Card destination");
+        select.setAttribute("aria-label", available[0].mode ? "Card effect" : "Card destination");
         available.forEach((a, i) => {
           const option = textElement("option", "", targetLabel(a));
           option.value = i; select.append(option);

@@ -6,15 +6,17 @@ import {describeCard} from '../src/card-hand.js';
 import {effectMessages} from '../src/turn-feedback.js';
 for(const id of ['toss','recycle'])for(const index of [0,1])test(`${id} destroys the selected other card when its own hand index is ${index}`,()=>{
  let s=createGame();s.players[0].hand=index?['wander',id]:[id,'wander'];s.players[0].deck=['barter'];
- const before=s,stock=structuredClone(s.resourceDecks),action={type:'play',index,destroyIndex:1-index};
+ const stock=structuredClone(s.resourceDecks),action={type:'play',index};
  assert.ok(legalActions(s).some(a=>JSON.stringify(a)===JSON.stringify(action)));
  s=applyAction(s,action);
+ assert.deepEqual(s.destroyed,[]);assert.deepEqual(s.players[0].hand,['wander']);
+ const before=s,choice={type:'chooseHandCard',index:0};s=applyAction(s,choice);
  assert.deepEqual(s.destroyed,['wander']);assert.equal(s.players[0].bank,0);
  assert.deepEqual(s.players[0].hand,id==='recycle'?['barter']:[]);
  assert.deepEqual(s.players[0].discard,[id]);
  assert.deepEqual(s.resourceDecks,stock);
- assert.ok(effectMessages(before,s,action).lines.includes('Destroyed Wander'));
- if(id==='recycle')assert.ok(effectMessages(before,s,action).lines.includes('+1 cards drawn'));
+ assert.ok(effectMessages(before,s,choice).lines.includes('Destroyed Wander'));
+ if(id==='recycle')assert.ok(effectMessages(before,s,choice).lines.includes('+1 cards drawn'));
  assert.deepEqual(loadGame({version:10,state:s}),s);
 });
 test('destruction requires another hand card and works inside combat',()=>{
@@ -25,7 +27,8 @@ test('destruction requires another hand card and works inside combat',()=>{
  const tile=Object.values(s.board.tiles).find(t=>t.type==='forest');
  s.players[0].position=tile.vertices[0];s.turn.movement=1;
  s=applyAction(s,{type:'enter',tile:tile.id});
- s=applyAction(s,{type:'play',index:0,destroyIndex:1});
+ s=applyAction(s,{type:'play',index:0});
+ s=applyAction(s,{type:'chooseHandCard',index:0});
  assert.deepEqual(s.destroyed,['barter']);assert.ok(s.encounter);
 });
 test('every destroy-on-use card describes self-destruction inside its rules text',()=>{

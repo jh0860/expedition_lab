@@ -6,16 +6,19 @@ import {effectMessages} from '../src/turn-feedback.js';
 function give(s,id){s.market.offers=s.market.offers.map(x=>x===id?null:x);s.market.deck=s.market.deck.filter(x=>x!==id);s.players[0].hand=[id];}
 for(const index of [0,1])test(`Supply Cache discards another hand card before drawing two (index ${index})`,()=>{
  let s=createGame();s.players[0].hand=index?['strike','supplyCache']:['supplyCache','strike'];s.players[0].deck=['wander','barter'];s.players[0].discard=[];
- const before=s,a={type:'play',index,discardIndex:1-index};
+ const a={type:'play',index};
  s=applyAction(s,a);
+ assert.deepEqual(s.players[0].hand,['strike']);assert.equal(s.players[0].deck.length,2);
+ const before=s,choice={type:'chooseHandCard',index:0};s=applyAction(s,choice);
  assert.deepEqual(s.players[0].hand,['barter','wander']);
- assert.deepEqual(s.players[0].discard,['strike','supplyCache']);assert.equal(s.turn.health,0);assert.deepEqual(s.destroyed,[]);
- assert.ok(effectMessages(before,s,a).lines.includes('+2 cards drawn'));
+ assert.deepEqual(s.players[0].discard,['supplyCache','strike']);assert.equal(s.turn.health,0);assert.deepEqual(s.destroyed,[]);
+ assert.ok(effectMessages(before,s,choice).lines.includes('+2 cards drawn'));
 });
 test('Supply Cache needs a different card in hand; discarded targets may be drawn again on a reshuffle',()=>{
  let s=createGame();s.players[0].hand=['supplyCache'];assert.ok(!legalActions(s).some(a=>a.type==='play'));
  s.players[0].hand.push('wander');s.players[0].deck=[];s.players[0].discard=[];
- s=applyAction(s,{type:'play',index:0,discardIndex:1});
+ s=applyAction(s,{type:'play',index:0});
+ s=applyAction(s,{type:'chooseHandCard',index:0});
  assert.deepEqual(s.players[0].hand,['wander']);assert.deepEqual(s.players[0].discard,['supplyCache']);
 });
 test('Unburden supports zero or multiple discards, locks other actions, destroys itself, and saves mid-choice',()=>{

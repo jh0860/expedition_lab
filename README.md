@@ -26,11 +26,11 @@ Resource piles are finite, shuffled once at game setup, and shared by all sites 
 
 Clear the Way chooses +1 Energy or +1 Power/+1 Health. Gold Panning gives +1 treasure and draws one; Bolster gives +1 Power/+1 Health and draws one; Momentum gives +1 Energy and draws one. Transmute gives +2 treasure; rare Alchemy gives +2 treasure and draws one (their names were swapped without changing their effects, rarities or other properties). Empower gives +2 Power/+2 Health and draws one; Refresh gives +2 Energy and draws one. Serene Focus draws two. Resource card conversion values are unchanged. Starter cards retain the fixed 5 Wander / 2 Strike / 3 Barter starting deck.
 
-Supply Cache requires discarding another hand card, then draws two; it no longer grants Health. Discarded cards are eligible for reshuffles immediately, while played reusable cards remain held out until turn end. Strike gives +1 Power/+1 Health; Wild Might gives +2 Power/+1 Health; Healer gives +5 Health; Magical Imbuement gives +2 Energy/+2 Power/+2 Health; Ancient Blessing gives +6 Energy/+5 Power/+5 Health.
+Supply Cache opens a discard-choice pop-up after being played, then draws two after your selection; it no longer grants Health. Discarded cards are eligible for reshuffles immediately, while played reusable cards remain held out until turn end. Strike gives +1 Power/+1 Health; Wild Might gives +2 Power/+1 Health; Healer gives +5 Health; Magical Imbuement gives +2 Energy/+2 Power/+2 Health; Ancient Blessing gives +6 Energy/+5 Power/+5 Health.
 
 Arcane Passage only teleports to a Guild that the active player has previously visited. Another player's exploration does not unlock it. Reach new Guilds on foot. Teleporting to an explored Guild does not harvest it again.
 
-Toss (common Foraging, conversion 3) destroys another card from your hand. Recycle (common Guild, conversion 5) destroys another card from your hand, then draws one. Choose the hand target when playing; neither card can be played alone. Destruction is permanent, yields no Standing, and never returns a card to resource stock. Both Toss and Recycle are reusable.
+Toss (common Foraging, conversion 3) destroys another card from your hand. Recycle (common Guild, conversion 5) destroys another card from your hand, then draws one. Play the card, then choose another hand card from the pop-up; neither card can be played alone. Destruction is permanent, yields no Standing, and never returns a card to resource stock. Both Toss and Recycle are reusable.
 
 Health bonuses increase full effective Health for every encounter that turn with no base-Health cap: Healer gives a standard troop 7 effective Health, or 8 with Fighter. Damage does not persist between fights. Site/troop/guardian stats are unchanged. Destroy-on-use cards explicitly say so inside their rules box, including Trinket, Relic and market cards.
 
@@ -182,3 +182,5 @@ Before uploading changed source files, run `npm run refresh-assets`. This update
 If a page still shows an older layout immediately after deployment, use Ctrl+Shift+R (Windows) or Command+Shift+R (Mac). An incognito/private window can help check whether the ordinary browser has cached an older release. Existing game saves are unaffected.
 
 Version 11 saves retain pending Unburden choices. Older saves add the two new market cards to remaining stock if absent, and add the extra common Arcane Passage copy once. Card IDs retain their effects through the Alchemy/Transmute name swap.
+
+Version 12 saves preserve pending hand choices. Supply Cache, Toss and Recycle are played without a preselected target; a pop-up then shows the remaining hand. Choose one card to resolve the discard/destruction, followed by any draw effect. All other actions stay locked until that choice is complete, including in combat.

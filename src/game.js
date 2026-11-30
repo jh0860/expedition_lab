@@ -11,7 +11,7 @@ import {
   startingDeck,
   marketDeck,
 } from "./content.js";
-import { chooseStrategy, botStrategies, courierPlan, choosePioneer, chooseDiscard } from "./bots.js";
+import { chooseStrategy, botStrategies, courierPlan, choosePioneer, chooseDiscard, chooseHandTarget } from "./bots.js";
 import { buildBoard } from "./board.js";
 export function random(state) {
   state.rng = (Math.imul(state.rng, 1664525) + 1013904223) >>> 0;
@@ -86,6 +86,7 @@ export function createGame(options = {}) {
     resourceTaken: {},
     harvestChoice: null,
     discardChoice: null,
+    handChoice: null,
     owners: {},
     log: [],
     players: [],
@@ -132,12 +133,12 @@ export function legalActions(s) {
   if (s.winner !== null) return [];
   const p = s.players[s.active],
     actions = [];
+  if(s.handChoice)return p.hand.map((_,index)=>({type:"chooseHandCard",index}));
   if(s.discardChoice)return [...p.hand.map((_,index)=>({type:"discardForEnergy",index})),{type:"finishDiscard"}];
   if (s.harvestChoice) return s.harvestChoice.cards.map((_,index)=>({type:"chooseHarvest",index}));
   if (s.encounter) {
     p.hand.forEach((id, index) => {
-      if(cards[id].discardHand) p.hand.forEach((_,discardIndex)=>{if(discardIndex!==index)actions.push({type:"play",index,discardIndex});});
-      else if (cards[id].destroyHand) p.hand.forEach((_,destroyIndex)=>{if(destroyIndex!==index)actions.push({type:"play",index,destroyIndex});});
+      if(cards[id].discardHand || cards[id].destroyHand) {if(p.hand.length>1)actions.push({type:"play",index});}
       else if (cards[id].choice) for (const mode of ["energy","power"]) actions.push({type:"play",index,mode});
       else if (!cards[id].teleport && !cards[id].seize && !cards[id].returnBase) actions.push({ type: "play", index });
     });
@@ -187,8 +188,7 @@ export function legalActions(s) {
         });
   }
   p.hand.forEach((id, index) => {
-    if(cards[id].discardHand) p.hand.forEach((_,discardIndex)=>{if(discardIndex!==index)add("play",{index,discardIndex});});
-    else if (cards[id].destroyHand) p.hand.forEach((_,destroyIndex)=>{if(destroyIndex!==index)add("play",{index,destroyIndex});});
+    if(cards[id].discardHand || cards[id].destroyHand) {if(p.hand.length>1)add("play",{index});}
     else if (cards[id].teleport) {
       Object.values(s.board.tiles)
         .filter((tile) => tile.type === "guild" && p.visited.includes(tile.id))
@@ -287,6 +287,13 @@ export function applyAction(state, action) {
     s.log.push(`R${s.round} · P${s.active + 1} ${text}`);
     s.log = s.log.slice(-100);
   };
+  if(action.type === "chooseHandCard") {
+    const pending=s.handChoice,id=p.hand.splice(action.index,1)[0];
+    if(pending.kind === "destroy")s.destroyed.push(id);else p.discard.push(id);
+    say(`${pending.kind === "destroy" ? "destroyed" : "discarded"} ${cards[id].name} for ${cards[pending.card].name}.`);
+    s.handChoice=null;
+    if(pending.draw)draw(s,p,pending.draw);
+  }
   if(action.type === "discardForEnergy") {
     const id=p.hand.splice(action.index,1)[0];p.discard.push(id);
     s.turn.movement+=2;s.turn.cardEnergy+=2;s.discardChoice.discarded++;
@@ -369,16 +376,9 @@ export function applyAction(state, action) {
   if (action.type === "play") {
     const id = p.hand.splice(action.index, 1)[0],
       card = cardEffect(cards[id],action);
-    if(card.discardHand) {
-      const target=p.hand.splice(action.discardIndex-(action.discardIndex>action.index?1:0),1)[0];
-      p.discard.push(target);say(`discarded ${cards[target].name}.`);
-    }
+    if(card.discardHand || card.destroyHand)s.handChoice={card:id,kind:card.destroyHand ? "destroy" : "discard",draw:card.draw || 0};
     if(card.discardAny)s.discardChoice={discarded:0};
     if(card.returnBase) {p.position=`t:${p.base}`;say("returned to base with Home Sweet Home.");}
-    if(card.destroyHand) {
-      const target=p.hand.splice(action.destroyIndex-(action.destroyIndex>action.index?1:0),1)[0];
-      s.destroyed.push(target);say(`destroyed ${cards[target].name} from hand.`);
-    }
     if (card.singleUse || card.destroyOnPlay) s.destroyed.push(id);
     else { p.discard.push(id);s.turn.playedCards.push(id); }
     s.turn.movement += card.movement || 0;
@@ -386,7 +386,7 @@ export function applyAction(state, action) {
     s.turn.power += card.power || 0;
     s.turn.health += card.health || 0;
     if (card.extraTurn) p.extraTurns++;
-    if (card.draw) draw(s, p, card.draw);
+    if (card.draw && !s.handChoice) draw(s, p, card.draw);
     if (card.treasure)
       p.treasure = Math.min(s.config.carry, p.treasure + card.treasure);
     if (card.remoteBanking) s.turn.remoteBanking = true;
@@ -442,6 +442,7 @@ function endTurn(s) {
 // Breadth-first routing over legal geometry. Bots use the same action API as humans.
 export function chooseBot(s, strategy = s.players[s.active].bot || "courier") {
   if (s.winner !== null) return { type: "end" };
+  if(s.handChoice)return chooseHandTarget(s,legalActions(s));
   if(s.discardChoice) return chooseDiscard(s,legalActions(s));
   if (s.harvestChoice) return choosePioneer(s, legalActions(s), strategy);
   return strategy === "basic"
@@ -457,7 +458,7 @@ function chooseBasicBot(s) {
         a.type === type &&
         (type !== "deposit" ||
           cards[p[a.zone || "hand"][a.index]].value >= 3) &&
-        (type !== "play" || !cards[p.hand[a.index]].destroyHand || cards[p.hand[a.destroyIndex]].value<=1) &&
+        (type !== "play" || !cards[p.hand[a.index]].destroyHand || p.hand.some((id,index)=>index!==a.index && cards[id].value<=1)) &&
         (type !== "play" ||
           !cards[p.hand[a.index]].teleport ||
           p.position !== `t:${a.tile}`),
@@ -523,7 +524,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -538,6 +539,14 @@ export function loadGame(save) {
   state.resourceDecks ??= {};
   state.harvestChoice ??= null;
   state.discardChoice ??= null;
+  state.handChoice ??= null;
+  if(state.handChoice) {
+    const pending=state.handChoice,card=cards[pending.card];
+    if(!card || pending.kind !== (card.destroyHand?"destroy":card.discardHand?"discard":null) || pending.draw !== (card.draw || 0) ||
+       state.harvestChoice || state.discardChoice || !state.players[state.active]?.hand.length || !state.players[state.active].discard.includes(pending.card))
+      throw Error("Invalid pending hand choice in save.");
+  }
+
   if(state.discardChoice && (state.harvestChoice || !Number.isInteger(state.discardChoice.discarded) || state.discardChoice.discarded<0 || !state.destroyed.includes("unburden")))throw Error("Invalid Unburden choice in save.");
   if(save.version<11) {
     const existing=[...state.market.deck,...state.market.offers,...state.market.deposited,...state.destroyed,...state.players.flatMap(p=>[...p.hand,...p.deck,...p.discard])];

@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=85f62d9cff23");
-  --paper-grain: url("assets/mottled-parchment.svg?v=85f62d9cff23");
+  --grain: url("assets/rough-stone.svg?v=519c35837677");
+  --paper-grain: url("assets/mottled-parchment.svg?v=519c35837677");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {
@@ -342,3 +342,4 @@ summary { cursor: pointer; font: 14px/1.4 Georgia,serif; color: #dec891; }
 #discard-choice-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,165px)); justify-content: center; gap: 12px; }
 #discard-choice-cards .game-card { width: 100%; min-height: 244px; text-align: left; }
 #finish-discard { position: sticky; bottom: 0; display: block; margin: 15px auto 0; min-width: 190px; font-size: 15px; }
+#finish-discard[hidden] { display: none; }
