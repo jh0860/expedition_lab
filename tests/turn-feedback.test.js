@@ -8,11 +8,11 @@ test('card feedback reports actual capped treasure, and the HUD keeps temporary 
   s.players[0].treasure=19;
   const before=s;
   s=applyAction(s,{type:'play',index:0});
-  assert.deepEqual(effectMessages(before,s,{type:'play',index:0}).lines,['+5 Energy','+5 Power','+5 Health']);
+  assert.deepEqual(effectMessages(before,s,{type:'play',index:0}).lines,['+5 Energy','+6 Power','+6 Health']);
   const beforeTreasure=s;
   s=applyAction(s,{type:'play',index:0});
   assert.deepEqual(effectMessages(beforeTreasure,s,{type:'play',index:0}).lines,['+1 carried treasure']);
-  assert.deepEqual([turnSummary(s).energy,turnSummary(s).power,turnSummary(s).health],[5,6,7]);
+  assert.deepEqual([turnSummary(s).energy,turnSummary(s).power,turnSummary(s).health],[5,7,8]);
   assert.ok(turnSummary(s).effects.includes('Cards: +5 Energy gained'));
   s=applyAction(s,{type:'end'});
   assert.deepEqual([turnSummary(s).energy,turnSummary(s).power,turnSummary(s).health],[0,1,2]);

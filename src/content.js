@@ -81,6 +81,29 @@ Object.assign(cards, {
     singleUse: true,
   },
 });
+Object.assign(cards, {
+  toss:{name:"Toss",destroyHand:true,value:3,rarity:"common"},
+  recycle:{name:"Recycle",destroyHand:true,draw:1,value:5,rarity:"common"},
+  clearTheWay:{name:"Clear the Way",choice:true,value:3,rarity:"common"},
+  goldPanning:{name:"Gold Panning",treasure:1,draw:1,value:3,rarity:"rare"},
+  bolster:{name:"Bolster",power:1,draw:1,value:3,rarity:"rare"},
+  momentum:{name:"Momentum",movement:1,draw:1,value:3,rarity:"rare"},
+  sereneFocus:{name:"Serene Focus",draw:2,value:5,rarity:"uncommon"},
+  transmutate:{name:"Transmutate",treasure:2,draw:1,value:5,rarity:"rare"},
+  empower:{name:"Empower",power:2,draw:1,value:5,rarity:"rare"},
+  refresh:{name:"Refresh",movement:2,draw:1,value:5,rarity:"rare"},
+});
+for(const id of ["wander","strike","barter","hike","supplyCache","wildMight","healer","alchemy","preciousCache"]) cards[id].rarity="common";
+for(const id of ["trinket","arcanePassage","magicalImbuement","ancientBlessing"]) cards[id].rarity="uncommon";
+for(const id of ["relic",...marketDeck]) cards[id].rarity="rare";
+// Upgrade printed combat effects once; site/troop bonuses are unchanged.
+for(const card of Object.values(cards)) {
+  if(card.power || card.health) {if(card.power)card.power++;card.health=(card.health || 0)+1;}
+}
+export const rarityCopies={common:3,uncommon:2,rare:1};
+export function cardEffect(card,action) {
+  return card.choice ? {...card,movement:action.mode === "energy" ? 1 : 0,power:action.mode === "power" ? 2 : 0,health:action.mode === "power" ? 1 : 0} : card;
+}
 export const startingDeck = [
   ...Array(5).fill("wander"),
   ...Array(2).fill("strike"),
@@ -98,10 +121,12 @@ export const guardians = {
 };
 export const hazards = new Set(Object.keys(guardians));
 export const resources = {
-  forage: ["hike", "supplyCache", "wildMight", "trinket"],
-  guild: ["arcanePassage", "healer", "magicalImbuement", "alchemy"],
+  forage: ["hike", "supplyCache", "wildMight", "trinket", "clearTheWay", "goldPanning", "bolster", "momentum", "toss"],
+  guild: ["arcanePassage", "healer", "magicalImbuement", "alchemy", "sereneFocus", "transmutate", "empower", "refresh", "recycle"],
   mine: ["preciousCache", "relic", "ancientBlessing"],
 };
+
+export const resourceStock=Object.fromEntries(Object.entries(resources).map(([type,ids])=>[type,ids.flatMap(id=>Array(rarityCopies[cards[id].rarity]).fill(id))]));
 
 // Site bonuses are independent; troop labels are retained only for compatibility.
 export function playerStats(p) {

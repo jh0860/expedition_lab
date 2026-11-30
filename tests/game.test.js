@@ -100,7 +100,7 @@ test("cards played in the decision window affect the pending fight", () => {
   state.turn.movement = 1;
   state = applyAction(state, { type: "enter", tile: tile.id });
   state = applyAction(state, { type: "play", index: 0 });
-  assert.equal(state.turn.power, 2);
+  assert.equal(state.turn.power, 3);
   assert.equal(state.players[0].hand.length, 1);
   assert.ok(state.encounter);
   const restored = JSON.parse(JSON.stringify(state));
@@ -112,7 +112,7 @@ test("cards played in the decision window affect the pending fight", () => {
   assert.equal(result.encounter, null);
   assert.ok(result.cleared.includes(tile.id));
   assert.equal(result.active, 0);
-  assert.equal(result.turn.power, 2);
+  assert.equal(result.turn.power, 3);
   assert.equal(result.players[0].treasure, 2);
 });
 
@@ -218,12 +218,12 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 9, state }));
+  assert.throws(() => loadGame({ version: 11, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {
   const { cards, startingDeck, resources } = await import("../src/content.js");
-  assert.equal(Object.keys(cards).length, 20);
+  assert.equal(Object.keys(cards).length, 30);
   assert.deepEqual(
     startingDeck.reduce(
       (counts, id) => ({ ...counts, [id]: (counts[id] || 0) + 1 }),
@@ -240,13 +240,13 @@ test("new roster and ten-card starter deck match the design", async () => {
     "hike",
     "supplyCache",
     "wildMight",
-    "trinket",
+    "trinket", "clearTheWay", "goldPanning", "bolster", "momentum", "toss",
   ]);
   assert.deepEqual(resources.guild, [
     "arcanePassage",
     "healer",
     "magicalImbuement",
-    "alchemy",
+    "alchemy", "sereneFocus", "transmutate", "empower", "refresh", "recycle",
   ]);
   assert.deepEqual(resources.mine, [
     "preciousCache",
@@ -287,8 +287,8 @@ test("income cards produce spendable carried treasure that converts to Standing"
   s = applyAction(s, {type:"recruit",troop:"scout"});
   assert.equal(s.players[0].treasure,5);
   s = applyAction(s, {type:"play",index:0});
-  assert.equal(s.turn.health,5);
-  assert.equal(s.turn.power,5);
+  assert.equal(s.turn.health,6);
+  assert.equal(s.turn.power,6);
   assert.equal(s.turn.movement,6);
   s.players[0].position = `t:${s.players[0].base}`;
   s = applyAction(s, {type:"bank"});
@@ -311,32 +311,25 @@ test("Health cards affect the pending combat without granting permanent Health",
   s = applyAction(s, { type: "resolveCombat" });
   assert.equal(s.active, 0);
   assert.ok(s.cleared.includes(tile.id));
-  assert.equal(s.turn.health, 5);
+  assert.equal(s.turn.health, 7);
   s = applyAction(s, { type: "end" });
   assert.equal(s.turn.health, 0);
 });
 
-test("Arcane Passage chooses any Guild without Energy and awards its first visit", () => {
-  let s = createGame();
-  s.players[0].hand = ["arcanePassage"];
-  const guilds = Object.values(s.board.tiles).filter((t) => t.type === "guild");
-  const plays = legalActions(s).filter((a) => a.type === "play");
-  assert.equal(plays.length, guilds.length);
-  s = applyAction(s, plays.at(-1));
-  assert.equal(s.players[0].position, `t:${guilds.at(-1).id}`);
-  assert.equal(s.turn.movement, 0);
-  assert.ok(s.players[0].visited.includes(guilds.at(-1).id));
-  s = applyAction(s, { type: "chooseHarvest", index: 0 });
-  assert.equal(s.players[0].discard.length, 2);
-  assert.throws(() =>
-    applyAction(s, { type: "play", index: 0, tile: s.players[0].base }),
-  );
-  const tile = Object.values(s.board.tiles).find((t) => t.type === "dark");
-  s.players[0].position = tile.vertices[0];
-  s.players[0].hand = ["arcanePassage"];
-  s.turn.movement = 1;
-  s = applyAction(s, { type: "enter", tile: tile.id });
-  assert.ok(!legalActions(s).some((a) => a.type === "play"));
+test("Arcane Passage only reaches Guilds explored by this player, without a second reward", () => {
+  let s=createGame();
+  s.players[0].hand=["arcanePassage"];
+  const guilds=Object.values(s.board.tiles).filter(t=>t.type === "guild");
+  assert.equal(legalActions(s).filter(a=>a.type === "play").length,0);
+  s.players[1].visited.push(guilds[0].id);
+  assert.equal(legalActions(s).filter(a=>a.type === "play").length,0);
+  s.players[0].visited.push(guilds[1].id);
+  assert.deepEqual(legalActions(s).filter(a=>a.type === "play"),[{type:"play",index:0,tile:guilds[1].id}]);
+  s=applyAction(s,{type:"play",index:0,tile:guilds[1].id});
+  assert.equal(s.players[0].position,`t:${guilds[1].id}`);
+  assert.equal(s.turn.movement,0);
+  assert.equal(s.harvestChoice,null);
+  assert.deepEqual(s.players[0].discard,["arcanePassage"]);
 });
 
 test("starter cards and no-effect treasure cards can be converted permanently", () => {

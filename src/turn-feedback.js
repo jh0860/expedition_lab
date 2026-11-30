@@ -1,15 +1,16 @@
-import {cards,playerStats} from "./content.js";
+import {cards,playerStats,cardEffect} from "./content.js";
 
 export function effectMessages(before,after,action) {
   const p=before.players[before.active], next=after.players[before.active];
   const lines=[];
   const amount=(value,label)=>{if(value>0)lines.push(`+${value} ${label}`);};
   if(action.type === "play") {
-    const card=cards[p.hand[action.index]];
+    const card=cardEffect(cards[p.hand[action.index]],action);
     amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health");
     amount(next.treasure-p.treasure,"carried treasure");
     if(card.treasure && next.treasure===p.treasure) lines.push("Treasure capacity full");
-    if(card.draw) amount(next.hand.length-p.hand.length+1,"cards drawn");
+    if(card.draw) amount(next.hand.length-p.hand.length+(card.destroyHand?2:1),"cards drawn");
+    if(card.destroyHand) lines.push(`Destroyed ${cards[p.hand[action.destroyIndex]].name}`);
     if(card.extraTurn) lines.push("Extra turn queued");
     if(card.remoteBanking) lines.push("Convert anywhere this turn");
     if(card.teleport) lines.push("Moved to Guild");

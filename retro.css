@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=8453683c29d8");
-  --paper-grain: url("assets/mottled-parchment.svg?v=8453683c29d8");
+  --grain: url("assets/rough-stone.svg?v=16397e5662a4");
+  --paper-grain: url("assets/mottled-parchment.svg?v=16397e5662a4");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {
@@ -328,3 +328,11 @@ summary { cursor: pointer; font: 14px/1.4 Georgia,serif; color: #dec891; }
 @media(max-width:1100px) and (min-width:851px) { .turn-status-values { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; } .turn-status-effects { max-width: 320px; } }
 @media(max-width:600px) { .turn-status-values { gap: 10px; } .turn-status-values > span { font-size: 12px; gap: 3px; } .turn-status-values strong { font-size: 17px; } }
 @media(prefers-reduced-motion:reduce) { .effect-toast { animation: none; } }
+.card-value .card-rarity { display: inline-block; flex: 0 0 8px; width: 8px; height: 8px; min-width: 8px; margin: 0 auto 0 2px; border: 1px solid #131b15; border-radius: 50%; box-shadow: 0 0 0 1px #d1c8a344; }
+.card-rarity.rarity-common { background: #63ba55; }
+.card-rarity.rarity-uncommon { background: #568fdf; }
+.card-rarity.rarity-rare { background: #d8544d; }
+.impassable-outline { fill: none; stroke: #969994; stroke-width: .045; pointer-events: none; }
+.visited-site-marker { stroke: #080b08; stroke-width: .035; pointer-events: none; }
+.action-menu-option:disabled { opacity: .48; cursor: not-allowed; filter: saturate(.35); }
+.action-menu-option:disabled:hover { background: var(--grain),#34382d; }

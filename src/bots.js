@@ -1,4 +1,4 @@
-import { cards, playerStats, resources, hazards, guardians } from "./content.js";
+import { cards, playerStats, resources, hazards, guardians, cardEffect } from "./content.js";
 
 // Strategy weights are provisional. Decisions are deterministic and use no RNG.
 export const botStrategies = {
@@ -102,7 +102,7 @@ export function courierPlan(s, p) {
   const owned = [...p.hand, ...p.deck, ...p.discard].filter(
     (id) => !cards[id].singleUse,
   );
-  const energy = owned.reduce((n, id) => n + (cards[id].movement || 0), 0);
+  const energy = owned.reduce((n, id) => n + (cards[id].movement || (cards[id].choice ? 1 : 0)), 0);
   const income = owned.filter(id => !cards[id].destroyOnPlay).reduce((n, id) => n + (cards[id].treasure || 0), 0);
   const ready =
     energy >= 8 && income >= 5 && Boolean(p.recruitSite || p.camp);
@@ -139,11 +139,11 @@ const courierInvestment = {
   },
 };
 
-const effectKeys = ["movement", "power", "health", "treasure"];
+const effectKeys = ["movement", "power", "health", "treasure", "draw"];
 const hasEffect = (id) =>
-  !cards[id].destroyOnPlay && (cards[id].teleport || effectKeys.some((key) => cards[id][key]));
+  !cards[id].destroyOnPlay && (cards[id].choice || cards[id].teleport || effectKeys.some((key) => cards[id][key]));
 function upgrades(better, weaker) {
-  if (!hasEffect(weaker) || cards[weaker].teleport || cards[better].teleport)
+  if (!hasEffect(weaker) || cards[weaker].choice || cards[better].choice || cards[weaker].teleport || cards[better].teleport)
     return false;
   return (
     effectKeys.every(
@@ -187,7 +187,7 @@ export function courierDeposits(p) {
       ),
     );
   let remaining = [...owned];
-  let movement = owned.reduce((n, id) => n + (cards[id].movement || 0), 0);
+  let movement = owned.reduce((n, id) => n + (cards[id].movement || (cards[id].choice ? 1 : 0)), 0);
   const removed = [...history];
   for (const id of candidates) {
     if (cards[id].movement && movement - cards[id].movement < 5) continue;
@@ -211,7 +211,7 @@ export function choosePioneer(s, actions, strategy) {
     const id=s.harvestChoice.cards[action.index], card=cards[id];
     const need=Math.max(0,(profile?.keep?.[id] || 0)-owned.filter(x=>x===id).length);
     if (strategy === "courierAggressive") return card.value*2+(card.movement || 0);
-    return need*6+card.value+(card.movement || 0)*2+(card.treasure || 0)*.5+
+    return need*6+(card.draw || 0)*2+card.value+(card.movement || 0)*2+(card.treasure || 0)*.5+
       ((card.power || 0)+(card.health || 0))*(strategy === "delver" ? 1.5 : .5)+(card.teleport ? 2 : 0);
   };
   return [...actions].sort((a,b)=>score(b)-score(a))[0];
@@ -232,7 +232,7 @@ export function chooseStrategy(s, actions, strategy) {
   const count = (id) => all.filter((card) => card === id).length;
   const totalMovement = all
     .filter((id) => !cards[id].singleUse)
-    .reduce((n, id) => n + (cards[id].movement || 0), 0);
+    .reduce((n, id) => n + (cards[id].movement || (cards[id].choice ? 1 : 0)), 0);
   const spendable =
     p.treasure +
     p.hand.reduce((n, id) => n + (cards[id].treasure || 0), 0);
@@ -295,9 +295,13 @@ export function chooseStrategy(s, actions, strategy) {
   const playWhere = (predicate) =>
     plays.find(
       (a) =>
-        !cards[p.hand[a.index]].teleport &&
-        predicate(cards[p.hand[a.index]], a),
+        !cards[p.hand[a.index]].teleport && !cards[p.hand[a.index]].destroyHand &&
+        predicate(cardEffect(cards[p.hand[a.index]],a), a),
     );
+  const destroy=plays.filter(a=>cards[p.hand[a.index]].destroyHand && cards[p.hand[a.destroyIndex]].value<=1 &&
+    (p.hand[a.destroyIndex]!=="wander" || totalMovement>6))
+    .sort((a,b)=>(cards[p.hand[a.destroyIndex]].movement || 0)-(cards[p.hand[b.destroyIndex]].movement || 0))[0];
+  if(destroy)return destroy;
   const timeLord = playWhere((card) => card.extraTurn);
   if (timeLord) return timeLord;
   const drawCards = playWhere((card) => card.draw);
@@ -332,7 +336,7 @@ export function chooseStrategy(s, actions, strategy) {
   const banker = playWhere((card) => card.remoteBanking);
   const potentialMove =
     s.turn.movement +
-    p.hand.reduce((n, id) => n + (cards[id].movement || 0), 0);
+    p.hand.reduce((n, id) => n + (cards[id].movement || (cards[id].choice ? 1 : 0)), 0);
   if (
     banker &&
     !atBase &&
@@ -511,7 +515,7 @@ export function chooseStrategy(s, actions, strategy) {
           ? 2
           : 0;
     if (urgentHome) return 0;
-    if (resources[tile.type] && !p.visited.includes(tile.id))
+    if (resources[tile.type] && s.resourceDecks[tile.type].length && !p.visited.includes(tile.id))
       return profile[tile.type];
     if (
       tile.type === "training" &&

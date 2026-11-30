@@ -16,17 +16,27 @@ Open http://localhost:8080. Select a seed, player count and map size, then choos
 
 The first player to harvest each individual Foraging Site, Guild, or Mine looks at the top two cards of its shared resource pile and chooses one for their discard pile. The other card stays on top, so the next harvest of that resource type receives it (or sees it among a new pioneer choice). Later visitors to the same tile receive the top card normally; each player still harvests each tile only once.
 
-Resource piles are separate by type and refill with a shuffled set of their listed cards when empty. They are not finite stocks. The pioneer choice pauses all other game actions and has no additional Energy cost. Arcane Passage can trigger it when arriving at an unharvested Guild. Version 7 and newer saves preserve pile order and pending choices; older saves treat previously visited resource tiles as already harvested.
+Resource piles are finite, shuffled once at game setup, and shared by all sites of the same type. Common cards (green dot) have 3 copies, uncommon cards (blue dot) 2, and rare cards (red dot) 1. There are 20 Foraging cards, 18 Guild cards, and 6 Mine cards. No pile refills, including after a card is destroyed or converted. The first harvest at a tile chooses between two if available; if only one remains, take it directly; an empty pile gives no card. Board guide shows remaining stock.
 
-Resource reward composition is one copy of each listed card per shuffled refill, shared by all tiles of that type:
+| Pile | Common · 3 each | Uncommon · 2 each | Rare · 1 each |
+| --- | --- | --- | --- |
+| Foraging | Hike, Supply Cache, Wild Might, Clear the Way, Toss | Trinket | Gold Panning, Bolster, Momentum |
+| Guild | Healer, Alchemy, Recycle | Arcane Passage, Magical Imbuement, Serene Focus | Transmutate, Empower, Refresh |
+| Mine | Precious Cache | Ancient Blessing | Relic |
 
-| Resource type | Cards per refill | Contents (one each) |
-| --- | ---: | --- |
-| Foraging | 4 | Hike, Supply Cache, Wild Might, Trinket |
-| Guild | 4 | Arcane Passage, Healer, Magical Imbuement, Alchemy |
-| Mine | 3 | Precious Cache, Relic, Ancient Blessing |
+Clear the Way chooses +1 Energy or +2 Power/+1 Health on play. Gold Panning gives +1 treasure and draws one; Bolster gives +2 Power/+1 Health and draws one; Momentum gives +1 Energy and draws one. Transmutate gives +2 treasure and draws one; Empower gives +3 Power/+1 Health and draws one; Refresh gives +2 Energy and draws one. Serene Focus draws two. New Foraging cards convert for 3 Standing; new Guild cards convert for 5. Starter cards are common, but retain the fixed 5 Wander / 2 Strike / 3 Barter starting deck; market cards are rare and remain single-copy stock.
 
-These are replenishing piles, not finite inventories attached to individual tiles.
+Arcane Passage only teleports to a Guild that the active player has previously visited. Another player's exploration does not unlock it. Reach new Guilds on foot. Teleporting to an explored Guild does not harvest it again.
+
+Toss (common Foraging, conversion 3) destroys another card from your hand. Recycle (common Guild, conversion 5) destroys another card from your hand, then draws one. Choose the hand target when playing; neither card can be played alone. Destruction is permanent, yields no Standing, and never returns a card to resource stock. Both Toss and Recycle are reusable.
+
+All printed Power effects increased by 1 and now also give at least +1 Health. Existing Health effects increased by 1. Health-only cards still give no Power. Site/troop/guardian stats are unchanged. Destroy-on-use cards explicitly say so inside their rules box, including Trinket, Relic and market cards.
+
+Mountains have a thin grey inset border indicating impassability. Foraging Sites, Guilds and Mines show a small player-colored dot for every player who has already harvested there. The Actions menu keeps unaffordable local options visible, greyed out with the missing Energy/treasure amount. Disabled choices are not legal engine actions.
+
+Played reusable cards enter discard and can still be converted, but are held out of reshuffles until turn end. Draw cards can reshuffle other discarded cards normally. This prevents reusable draw cards from recycling themselves indefinitely in one turn. The pioneer choice pauses all other game actions and costs no additional Energy.
+
+Version 9 and newer saves preserve finite stock, cards already awarded, pending choices, and played-card reshuffle protection. Legacy saves reconstruct finite stock from known owned/destroyed cards, keeping valid remaining pile order; older converted cards cannot be reconstructed. New games give the exact listed stock. Previously visited resource tiles remain harvested.
 
 Both Training Camps and Recruitment Sites are free when unowned, and cost 3 carried treasure to take over. Bonuses stay independent and do not stack across sites of the same type.
 

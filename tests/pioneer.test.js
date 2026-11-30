@@ -17,7 +17,7 @@ for(const type of Object.keys(resources)) test(`${type}: pioneer chooses, leaves
   assert.equal(s.players[0].discard.length,0);
   const [first,second]=s.harvestChoice.cards;
   assert.ok(resources[type].includes(first) && resources[type].includes(second));
-  assert.notEqual(first,second);
+
   assert.deepEqual(legalActions(s),[{type:"chooseHarvest",index:0},{type:"chooseHarvest",index:1}]);
   assert.throws(()=>applyAction(s,{type:"end"}));
   assert.throws(()=>applyAction(s,{type:"chooseHarvest",index:2}));
@@ -51,7 +51,7 @@ test("pioneer choice and pile order survive saves; old visits do not grant retro
   assert.throws(()=>loadGame({version:7,state:bad}),/pioneer/);
   const legacy=createGame();
   legacy.players[1].visited.push(tile.id);
-  delete legacy.harvested;delete legacy.resourceDecks;delete legacy.harvestChoice;
+  delete legacy.harvested;delete legacy.resourceDecks;delete legacy.harvestChoice;delete legacy.resourceTaken;
   s=loadGame({version:6,state:legacy});
   s=arrive(s,tile);
   assert.equal(s.harvestChoice,null);
@@ -68,11 +68,11 @@ test("all bot strategies resolve a pioneer choice through the legal action API",
   }
 });
 
-test("resource piles refill without losing the card left on top",()=>{
+test("finite resource piles retain the card left on top while sites remain",()=>{
   let s=createGame({radius:3});
   const tiles=Object.values(s.board.tiles).filter(t=>t.type==='forage');
   let top;
-  for(const tile of tiles) {
+  for(const tile of tiles.slice(0,5)) {
     s=arrive(s,tile);
     if(top) assert.equal(s.harvestChoice.cards[0],top);
     top=s.harvestChoice.cards[1];

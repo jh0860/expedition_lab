@@ -6,6 +6,8 @@ import {
   hazards,
   guardians,
   resources,
+  resourceStock,
+  cardEffect,
   startingDeck,
   marketDeck,
 } from "./content.js";
@@ -22,9 +24,20 @@ function shuffle(state, array) {
   }
   return array;
 }
+function protectedDiscardIndices(state,p) {
+  const counts=new Map();
+  for(const id of state.turn?.playedCards || []) counts.set(id,(counts.get(id)||0)+1);
+  const held=new Set();
+  for(let i=p.discard.length-1;i>=0;i--) {const id=p.discard[i];if(counts.get(id)>0){held.add(i);counts.set(id,counts.get(id)-1);}}
+  return held;
+}
 function draw(state, p, count = Math.max(0, 5 - p.hand.length)) {
   for (let i = 0; i < count; i++) {
-    if (!p.deck.length) p.deck = shuffle(state, p.discard.splice(0));
+    if (!p.deck.length) {
+      const held=protectedDiscardIndices(state,p), eligible=p.discard.filter((_,index)=>!held.has(index));
+      p.discard=p.discard.filter((_,index)=>held.has(index));
+      p.deck=shuffle(state,eligible);
+    }
     if (!p.deck.length) break;
     p.hand.push(p.deck.pop());
   }
@@ -37,6 +50,7 @@ function begin(state) {
     health: 0,
     scoutBonus: Boolean(p.recruitSite),
     remoteBanking: false,
+    playedCards: [],
     cardEnergy: 0,
     rewardEnergy: 0,
   };
@@ -69,6 +83,7 @@ export function createGame(options = {}) {
     cleared: [],
     harvested: [],
     resourceDecks: {},
+    resourceTaken: {},
     harvestChoice: null,
     owners: {},
     log: [],
@@ -108,6 +123,7 @@ export function createGame(options = {}) {
   )
     throw Error("Unknown bot strategy in player configuration.");
   setupMarket(state);
+  for (const [type,stock] of Object.entries(resourceStock)) {state.resourceDecks[type]=shuffle(state,[...stock]);state.resourceTaken[type]=[];}
   begin(state);
   return state;
 }
@@ -118,8 +134,9 @@ export function legalActions(s) {
   if (s.harvestChoice) return s.harvestChoice.cards.map((_,index)=>({type:"chooseHarvest",index}));
   if (s.encounter) {
     p.hand.forEach((id, index) => {
-      if (!cards[id].teleport && !cards[id].seize)
-        actions.push({ type: "play", index });
+      if (cards[id].destroyHand) p.hand.forEach((_,destroyIndex)=>{if(destroyIndex!==index)actions.push({type:"play",index,destroyIndex});});
+      else if (cards[id].choice) for (const mode of ["energy","power"]) actions.push({type:"play",index,mode});
+      else if (!cards[id].teleport && !cards[id].seize) actions.push({ type: "play", index });
     });
     actions.push({ type: "resolveCombat" });
     return actions;
@@ -167,9 +184,10 @@ export function legalActions(s) {
         });
   }
   p.hand.forEach((id, index) => {
-    if (cards[id].teleport) {
+    if (cards[id].destroyHand) p.hand.forEach((_,destroyIndex)=>{if(destroyIndex!==index)add("play",{index,destroyIndex});});
+    else if (cards[id].teleport) {
       Object.values(s.board.tiles)
-        .filter((tile) => tile.type === "guild")
+        .filter((tile) => tile.type === "guild" && p.visited.includes(tile.id))
         .forEach((tile) => add("play", { index, tile: tile.id }));
     } else if (cards[id].seize) {
       Object.values(s.board.tiles)
@@ -183,7 +201,8 @@ export function legalActions(s) {
             add("play", { index, tile: tile.id, troop: "scout" });
           } else add("play", { index, tile: tile.id });
         });
-    } else add("play", { index });
+    } else if (cards[id].choice) for (const mode of ["energy","power"]) add("play",{index,mode});
+    else add("play", { index });
   });
   add("end");
   return actions;
@@ -232,22 +251,21 @@ function occupied(s, vertex) {
 function spend(s, p, cost) {
   p.treasure -= cost;
 }
-function resourceDraw(s, type) {
-  const deck=s.resourceDecks[type] ||= [];
-  if (!deck.length) deck.push(...shuffle(s,[...resources[type]]));
-  return deck.pop();
-}
+function resourceDraw(s,type) { return s.resourceDecks[type].pop(); }
 function rewardSite(s, p, tile, say) {
   if (resources[tile.type] && !p.visited.includes(tile.id)) {
     p.visited.push(tile.id);
-    if (!s.harvested.includes(tile.id)) {
-      s.harvested.push(tile.id);
+    const pioneer=!s.harvested.includes(tile.id);
+    if(pioneer)s.harvested.push(tile.id);
+    const deck=s.resourceDecks[tile.type];
+    if(!deck.length){say(`${tile.type} reward pile is exhausted.`);return;}
+    if(pioneer && deck.length>=2) {
       s.harvestChoice={tile:tile.id,cards:[resourceDraw(s,tile.type),resourceDraw(s,tile.type)]};
       say(`pioneered a ${tile.type} site: choose one of the top two reward cards.`);
     } else {
       const id=resourceDraw(s,tile.type);
-      p.discard.push(id);
-      say(`acquired ${cards[id].name}.`);
+      p.discard.push(id);s.resourceTaken[tile.type].push(id);
+      say(`acquired ${cards[id].name}${pioneer ? " (last card in pile)" : ""}.`);
     }
   }
 }
@@ -269,9 +287,10 @@ export function applyAction(state, action) {
     const choice=s.harvestChoice, type=s.board.tiles[choice.tile].type;
     const id=choice.cards[action.index], other=choice.cards[1-action.index];
     p.discard.push(id);
-    s.resourceDecks[type].push(other);
+    if(other) s.resourceDecks[type].push(other);
+    s.resourceTaken[type].push(id);
     s.harvestChoice=null;
-    say(`chose ${cards[id].name} as pioneer; left ${cards[other].name} on top.`);
+    say(`chose ${cards[id].name} as pioneer; ${other ? `left ${cards[other].name} on top` : "the pile is now exhausted"}.`);
   }
   if (action.type === "move") {
     p.position = action.to;
@@ -339,9 +358,13 @@ export function applyAction(state, action) {
   }
   if (action.type === "play") {
     const id = p.hand.splice(action.index, 1)[0],
-      card = cards[id];
+      card = cardEffect(cards[id],action);
+    if(card.destroyHand) {
+      const target=p.hand.splice(action.destroyIndex-(action.destroyIndex>action.index?1:0),1)[0];
+      s.destroyed.push(target);say(`destroyed ${cards[target].name} from hand.`);
+    }
     if (card.singleUse || card.destroyOnPlay) s.destroyed.push(id);
-    else p.discard.push(id);
+    else { p.discard.push(id);s.turn.playedCards.push(id); }
     s.turn.movement += card.movement || 0;
     s.turn.cardEnergy += card.movement || 0;
     s.turn.power += card.power || 0;
@@ -365,7 +388,9 @@ export function applyAction(state, action) {
     }
   }
   if (action.type === "deposit") {
+    const protectedCard=(action.zone || "hand") === "discard" && protectedDiscardIndices(s,p).has(action.index);
     const id = p[action.zone || "hand"].splice(action.index, 1)[0];
+    if(protectedCard)s.turn.playedCards.splice(s.turn.playedCards.lastIndexOf(id),1);
     if (p.bot === "courierReplacement" && !cards[id].singleUse)
       p.courierReplacements.push(id);
     if (cards[id].singleUse) s.market.deposited.push(id);
@@ -387,6 +412,7 @@ export function applyAction(state, action) {
 function endTurn(s) {
   const p = s.players[s.active];
   p.discard.push(...p.hand.splice(0));
+  s.turn.playedCards=[];
   draw(s, p);
   restockMarket(s);
   if (p.extraTurns > 0) p.extraTurns--;
@@ -414,9 +440,10 @@ function chooseBasicBot(s) {
         a.type === type &&
         (type !== "deposit" ||
           cards[p[a.zone || "hand"][a.index]].value >= 3) &&
+        (type !== "play" || !cards[p.hand[a.index]].destroyHand || cards[p.hand[a.destroyIndex]].value<=1) &&
         (type !== "play" ||
           !cards[p.hand[a.index]].teleport ||
-          !p.visited.includes(a.tile)),
+          p.position !== `t:${a.tile}`),
     );
     if (action) return action;
   }
@@ -428,7 +455,7 @@ function chooseBasicBot(s) {
     valuable || p.treasure >= 4
       ? [`t:${p.base}`]
       : Object.values(s.board.tiles)
-          .filter((t) => resources[t.type] && !p.visited.includes(t.id))
+          .filter((t) => resources[t.type] && s.resourceDecks[t.type].length && !p.visited.includes(t.id))
           .map((t) => `t:${t.id}`);
   if (targets.includes(p.position)) return { type: "end" };
   const queue = [{ at: p.position, first: null }],
@@ -479,7 +506,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -493,16 +520,37 @@ export function loadGame(save) {
   state.harvested ??= [...new Set(state.players.flatMap(p=>p.visited || []))].filter(id=>resources[state.board.tiles[id]?.type]);
   state.resourceDecks ??= {};
   state.harvestChoice ??= null;
+  if(!state.resourceTaken) {
+    state.resourceTaken={};
+    for(const [type,stock] of Object.entries(resourceStock)) {
+      const available=[...stock],take=id=>{const i=available.indexOf(id);if(i<0)return false;available.splice(i,1);return true;};
+      const owned=[...state.players.flatMap(p=>[...p.hand,...p.deck,...p.discard]),...state.destroyed];
+      state.resourceTaken[type]=owned.filter(id=>resources[type].includes(id)&&take(id));
+      if(state.harvestChoice && state.board.tiles[state.harvestChoice.tile]?.type===type) {
+        state.harvestChoice.cards=state.harvestChoice.cards.filter(take);
+        if(!state.harvestChoice.cards.length)state.harvestChoice=null;
+      }
+      const ordered=(state.resourceDecks[type] || []).slice().reverse().filter(take).reverse();
+      state.resourceDecks[type]=[...shuffle(state,available),...ordered];
+    }
+  }
+
   if (!Array.isArray(state.harvested) || state.harvested.some(id=>!resources[state.board.tiles[id]?.type]) ||
       !state.resourceDecks || typeof state.resourceDecks !== "object" || Array.isArray(state.resourceDecks) ||
       Object.entries(state.resourceDecks).some(([type,deck])=>!resources[type] || !Array.isArray(deck) || deck.some(id=>!resources[type].includes(id))))
     throw Error("Invalid resource piles in save.");
   if (state.harvestChoice) {
     const choice=state.harvestChoice, type=state.board.tiles[choice.tile]?.type;
-    if (!resources[type] || !Array.isArray(choice.cards) || choice.cards.length !== 2 || choice.cards.some(id=>!resources[type].includes(id)) ||
+    if (!resources[type] || !Array.isArray(choice.cards) || ![1,2].includes(choice.cards.length) || choice.cards.some(id=>!resources[type].includes(id)) ||
         state.encounter || !state.harvested.includes(choice.tile) || !state.players[state.active]?.visited.includes(choice.tile) ||
         state.players[state.active]?.position !== `t:${choice.tile}` || !Array.isArray(state.resourceDecks[type]))
       throw Error("Invalid pioneer choice in save.");
+  }
+  for(const [type,stock] of Object.entries(resourceStock)) {
+    if(!Array.isArray(state.resourceTaken[type]) || state.resourceTaken[type].some(id=>!resources[type].includes(id)) || !Array.isArray(state.resourceDecks[type])) throw Error("Invalid finite resource stock in save.");
+    const pending=state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards : [];
+    const all=[...state.resourceDecks[type],...state.resourceTaken[type],...pending];
+    if(stock.some(id=>all.filter(x=>x===id).length>stock.filter(x=>x===id).length)) throw Error("Resource stock exceeds rarity counts.");
   }
   if (save.version < 8) {
     state.config.takeoverCost = 3;
@@ -511,6 +559,8 @@ export function loadGame(save) {
       if (guardians[type]) state.encounter={tile:state.encounter.tile,...guardians[type]};
     }
   }
+  state.turn.playedCards ??= [];
+  if(!Array.isArray(state.turn.playedCards) || state.turn.playedCards.some(id=>!cards[id]))throw Error("Invalid played-card history in save.");
   state.turn.cardEnergy ??= 0;
   state.turn.rewardEnergy ??= 0;
   if (![state.turn.cardEnergy,state.turn.rewardEnergy].every(n=>Number.isFinite(n)&&n>=0)) throw Error("Invalid Energy sources in save.");
@@ -592,7 +642,7 @@ export function loadGame(save) {
       ...state.market.deposited,
     ].some((id) => !marketDeck.includes(id)) ||
     state.destroyed.some(
-      (id) => !cards[id] || !(cards[id].singleUse || cards[id].destroyOnPlay),
+      (id) => !cards[id],
     ) ||
     state.players.some(
       (p) => !Number.isInteger(p.extraTurns) || p.extraTurns < 0,

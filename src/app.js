@@ -9,7 +9,7 @@ import { effectMessages, renderTurnStatus, createEffectToasts } from "./turn-fee
 import { marketAccess, renderMarket } from "./market-panel.js";
 import { renderActionMenu, travelDescription, travelKey } from "./action-menu.js";
 import { botStrategies } from "./bots.js";
-import { cards, playerStats, guardians } from "./content.js";
+import { cards, playerStats, guardians, resources } from "./content.js";
 import { tileColors, tileIconUrl } from "./tile-art.js";
 import { flowerOutlines } from "./flower-outlines.js";
 import { renderExpedition } from "./expedition-panel.js";
@@ -25,6 +25,8 @@ const toasts=createEffectToasts(()=>{
   return root || $("effect-toasts");
 });
 function targetLabel(action) {
+  if(action.destroyIndex !== undefined) return `Destroy ${cards[state.players[state.active].hand[action.destroyIndex]].name} (hand card ${action.destroyIndex+1})`;
+  if(action.mode) return action.mode === "energy" ? "+1 Energy" : "+2 Power and +1 Health";
   const tile = state.board.tiles[action.tile];
   return cards[state.players[state.active].hand[action.index]].seize
     ? `${tile.type === "training" ? "Training Camp" : "Recruitment Site"} ${tile.id} · ${state.owners[tile.id] === undefined ? "unowned" : `Player ${state.owners[tile.id] + 1}`}`
@@ -107,6 +109,7 @@ function render() {
   });
   renderExpedition($("details"), state, colors[state.active]);
   renderTurnStatus($("turn-status"),state);
+  $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${{forage:"Foraging",guild:"Guild",mine:"Mine"}[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
   renderMarket($("market"), state, actions, act);
   $("market-access").textContent = marketAccess(state, actions);
   $("market-tray").classList.toggle("can-buy", actions.some(a=>a.type === "buy"));
@@ -128,7 +131,7 @@ function render() {
     $("played-cards").append(caption);
   }
   renderActionMenu($("actions"), state, actions, {onAction: act, label});
-  $("action-count").textContent = $("actions").querySelectorAll(".action-menu-option").length || "";
+  $("action-count").textContent = $("actions").querySelectorAll(".action-menu-option:not(:disabled)").length || "";
   const end = actions.find(a => a.type === "end");
   $("end-turn").disabled = !end;
   $("end-turn").title = state.harvestChoice ? "Choose your pioneer reward first" : state.encounter ? "Resolve combat before ending your turn" : state.winner !== null ? "Game finished" : "Finish your turn and draw a new hand";
@@ -183,7 +186,7 @@ function render() {
     );
     title.textContent = guardians[t.type]
       ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
-      : t.type;
+      : t.type === "mountain" ? "Mountain · Impassable" : t.type;
     poly.append(title);
     element("polygon", {
       points: poly.getAttribute("points"),
@@ -210,6 +213,13 @@ function render() {
       class: "terrain-icon",
       "aria-hidden": "true",
     });
+    if(resources[t.type]) {
+      const visitors=state.players.map((player,index)=>player.visited.includes(t.id)?index:null).filter(index=>index!==null);
+      for(const [order,index] of visitors.entries()) {
+        const dot=element("circle",{cx:t.x+(order-(visitors.length-1)/2)*.25,cy:t.y+.52,r:.09,fill:colors[index],class:"visited-site-marker","data-player":index+1});
+        const description=document.createElementNS("http://www.w3.org/2000/svg","title");description.textContent=`Player ${index+1} already harvested this site`;dot.append(description);
+      }
+    }
     if (state.cleared.includes(t.id))
       element("text", { x: t.x, y: t.y + 0.68, class: "cleared" }).textContent =
         "✓";
@@ -232,6 +242,9 @@ function render() {
       "data-flower": flower.id,
       "aria-hidden": "true",
     });
+  }
+  for(const tile of tiles.filter(t=>t.type === "mountain")) {
+    element("polygon",{points:tile.vertices.map(id=>{const v=state.board.vertices[id];return `${tile.x+(v.x-tile.x)*.93},${tile.y+(v.y-tile.y)*.93}`;}).join(" "),class:"impassable-outline","aria-hidden":"true"});
   }
   // Only explicit destination targets receive clicks. Tile faces are passive.
   const preview = element("g", {
@@ -452,7 +465,7 @@ $("turn").onclick = () => {
 };
 $("save").onclick = () => {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 8, state })], {
+    new Blob([JSON.stringify({ version: 10, state })], {
       type: "application/json",
     }),
   );

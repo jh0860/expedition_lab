@@ -3,10 +3,12 @@ import { cardArtwork } from "./card-art.js";
 
 function identity(card) {
   if (card.treasure || card.name === "Trinket" || card.name === "Relic") return "treasure";
-  if (card.teleport || card.draw || card.extraTurn || card.seize || card.remoteBanking) return "arcane";
+  if (card.choice) return "energy";
+  if (card.teleport || card.extraTurn || card.seize || card.remoteBanking) return "arcane";
   if (card.movement) return "energy";
   if (card.power) return "power";
   if (card.health) return "health";
+  if (card.draw) return "arcane";
   return "coin";
 }
 function textElement(tag, className, text) {
@@ -18,11 +20,14 @@ function textElement(tag, className, text) {
 export function describeCard(card) {
   const lines = ["movement", "power", "health"].filter(k => card[k]).map(k =>
     `+${card[k]} ${k === "movement" ? "Energy" : k[0].toUpperCase() + k.slice(1)}`);
-  if (card.teleport) lines.push("Move to any Guild.");
+  if (card.choice) lines.push("Choose one: +1 Energy or +2 Power and +1 Health.");
+  if (card.destroyHand) lines.push("Destroy a card from your hand.");
+  if (card.teleport) lines.push("Move to a Guild you have already explored.");
   if (card.extraTurn) lines.push("Take an extra turn after this turn ends.");
-  if (card.draw) lines.push(`Draw ${card.draw} cards.`);
+  if (card.draw) lines.push(`Draw ${card.draw} card${card.draw === 1 ? "" : "s"}.`);
   if (card.treasure) lines.push(`Gain ${card.treasure} carried treasure.`);
   if (card.seize) lines.push("Take ownership of any Recruitment Site or Training Camp.");
+  if (card.singleUse || card.destroyOnPlay) lines.push("Destroy this card after use.");
   if (card.remoteBanking) lines.push("Convert treasure and cards anywhere this turn. Pay normal conversion costs.");
   return lines;
 }
@@ -37,10 +42,10 @@ export function cardFace(id) {
   const rules = textElement("span", "card-rules", "");
   describeCard(card).forEach(line => rules.append(textElement("span", "", line)));
   fragment.append(rules);
-  if (card.singleUse)
-    fragment.append(textElement("span", "card-lifetime", "Destroy after playing"));
   const footer = textElement("span", "card-value", "");
-  footer.append(textElement("strong", "", `${card.value}`));
+  const rarity=textElement("span",`card-rarity rarity-${card.rarity}`,"");
+  rarity.setAttribute("role","img"); rarity.setAttribute("aria-label",`${card.rarity} rarity`); rarity.title=`${card.rarity[0].toUpperCase()+card.rarity.slice(1)} · ${ {common:3,uncommon:2,rare:1}[card.rarity]} copies in resource stock (starter deck unchanged)`;
+  footer.append(rarity,textElement("strong", "", `${card.value}`));
   footer.setAttribute("aria-label", `Conversion value: ${card.value} Standing`);
   footer.title = `Convert for ${card.value} Standing`;
   fragment.append(footer);
@@ -129,9 +134,9 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget }) {
     if (selected !== null && choices(selected).length) {
       const available = choices(selected);
       controls.append(textElement("span", "selected-card-name", cards[context.hand[selected]].name));
-      if (available[0].tile) {
+      if (available[0].tile || available[0].mode || available[0].destroyIndex !== undefined) {
         const select = document.createElement("select");
-        select.setAttribute("aria-label", "Card destination");
+        select.setAttribute("aria-label", available[0].destroyIndex !== undefined ? "Card to destroy" : available[0].mode ? "Card effect" : "Card destination");
         available.forEach((a, i) => {
           const option = textElement("option", "", targetLabel(a));
           option.value = i; select.append(option);
