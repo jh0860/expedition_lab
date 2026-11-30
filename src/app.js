@@ -1,5 +1,6 @@
 import {
   createGame,
+  previewCombat,
   legalActions,
   applyAction,
   chooseBot,
@@ -14,10 +15,13 @@ import { tileColors, tileIconUrl } from "./tile-art.js";
 import { flowerOutlines } from "./flower-outlines.js";
 import { renderExpedition } from "./expedition-panel.js";
 import { createCardHand, cardFace } from "./card-hand.js";
+import { renderCombatTable, updateCombatHealth, animateStrike } from "./combat-table.js";
 let state = createGame();
+let combatPlaying=false, combatSkip=false;
 const colors = ["#f0bd62", "#7ac9d6", "#de91b1", "#adce77"];
 const $ = (id) => document.getElementById(id);
 let playedCards = [];
+let tableOpen=false;
 const toasts=createEffectToasts(()=>{
   const dialog=document.querySelector("dialog[open]");
   let root=dialog?.querySelector(".effect-toast-stack");
@@ -31,8 +35,24 @@ function targetLabel(action) {
     ? `${tile.type === "training" ? "Training Camp" : "Recruitment Site"} ${tile.id} · ${state.owners[tile.id] === undefined ? "unowned" : `Player ${state.owners[tile.id] + 1}`}`
     : `Guild ${tile.id} · ${state.players[state.active].visited.includes(tile.id) ? "visited" : "unvisited"}`;
 }
+// Dismissing the tray consumes board clicks, avoiding accidental movement.
+// Other table controls remain one-click accessible while the tray is open.
+document.addEventListener("click",event=>{
+  if(!tableOpen || $("table-dock").contains(event.target))return;
+  closeTable();
+  if(!event.target.closest("[data-hand-action]")){event.preventDefault();event.stopImmediatePropagation();}
+},true);
 const worldHand = createCardHand($("hand"), {onPlay: act, targetLabel, dropTarget: () => $("world-playzone")});
 const combatHand = createCardHand($("combat-hand"), {onPlay: act, targetLabel, dropTarget: () => $("combat-playzone")});
+function closeTable() {
+  tableOpen=false;$("table-content").hidden=true;$("toggle-table").setAttribute("aria-expanded","false");worldHand.reset();
+}
+function openTable() {
+  if(state.encounter || state.harvestChoice || state.handChoice || state.discardChoice)return;
+  closeActions();closeMarket();tableOpen=true;$("table-content").hidden=false;$("toggle-table").setAttribute("aria-expanded","true");worldHand.open();
+}
+$("toggle-table").onclick=()=>tableOpen?closeTable():openTable();
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&tableOpen){closeTable();$("toggle-table").focus();}},true);
 function handContext(actions) {
   const p = state.players[state.active];
   return {hand:p.hand, actions, owner:`${state.active}:${state.round}`, playerLabel:`Player ${state.active+1}'s hand`, deckCount:p.deck.length, discardCount:p.discard.length};
@@ -50,8 +70,10 @@ function closeMarket() {
   $("close-market").hidden = true;
   $("market-content").inert = true;
 }
-function resetTable() { toasts.clear(); playedCards = []; worldHand.reset(); combatHand.reset(); closeActions(); closeMarket(); }
+function resetTable() { closeTable();toasts.clear(); playedCards = []; worldHand.reset(); combatHand.reset(); closeActions(); closeMarket(); }
 function act(action) {
+  if(combatPlaying)return;
+  if(action.type==="resolveCombat") { void resolveAnimatedCombat();return; }
   try {
     const before = state;
     const played = action.type === "play" ? before.players[before.active].hand[action.index] : null;
@@ -108,6 +130,9 @@ function render() {
   });
   renderExpedition($("details"), state, colors[state.active]);
   renderTurnStatus($("turn-status"),state);
+  $("toggle-table").textContent=`Cards & stats · ${p.hand.length} cards`;
+  $("toggle-table").disabled=Boolean(state.encounter || state.harvestChoice || state.handChoice || state.discardChoice);
+  if($("toggle-table").disabled)closeTable();
   $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${{forage:"Foraging",guild:"Guild",mine:"Mine"}[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
   renderMarket($("market"), state, actions, act);
   $("market-access").textContent = marketAccess(state, actions);
@@ -130,7 +155,16 @@ function render() {
     $("played-cards").append(caption);
   }
   renderActionMenu($("actions"), state, actions, {onAction: act, label});
-  $("action-count").textContent = $("actions").querySelectorAll(".action-menu-option:not(:disabled)").length || "";
+  const playable=new Set(actions.filter(a=>a.type === "play").map(a=>a.index)).size;
+  const mapOptions=$("actions").querySelectorAll(".action-menu-option:not(:disabled)").length;
+  const availableCount=state.encounter || state.harvestChoice || state.handChoice || state.discardChoice ? 0 : mapOptions+playable;
+  $("action-count").textContent=availableCount || "";
+  $("action-count").hidden=!availableCount;
+  $("toggle-actions").classList.toggle("has-actions",availableCount>0);
+  $("toggle-actions").title=availableCount?`${mapOptions} available map/conversion options and ${playable} playable hand cards`:"No actions currently available";
+  if(playable && !state.encounter) {
+    const open=document.createElement("button");open.className="open-hand-action";open.textContent=`Play cards from hand (${playable} playable)`;open.onclick=openTable;$("actions").prepend(open);
+  }
   const end = actions.find(a => a.type === "end");
   $("end-turn").disabled = !end;
   $("end-turn").title = state.handChoice ? "Choose a hand card first" : state.discardChoice ? "Finish discarding for Unburden first" : state.harvestChoice ? "Choose your pioneer reward first" : state.encounter ? "Resolve combat before ending your turn" : state.winner !== null ? "Game finished" : "Finish your turn and draw a new hand";
@@ -176,16 +210,16 @@ function render() {
           return `${v.x},${v.y}`;
         })
         .join(" "),
-      fill: tileColors[t.type],
-      class: `tile terrain-${t.type} ${a ? "legal" : ""}`,
+      fill: t.id===p.base ? "#39342b" : tileColors[t.type],
+      class: `tile terrain-${t.type} ${t.id===p.base?"active-base":""} ${a ? "legal" : ""}`,
     });
 
     const title = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "title",
     );
-    title.textContent = guardians[t.type]
-      ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
+    title.textContent = t.id===p.base ? `Player ${state.active+1} base · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
+      ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].speed} Speed · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
       : t.type === "mountain" ? "Mountain · Impassable" : t.type;
     poly.append(title);
     element("polygon", {
@@ -210,9 +244,10 @@ function render() {
       y: t.y - 1,
       width: 2,
       height: 2,
-      class: "terrain-icon",
+      class: `terrain-icon ${t.id===p.base?"active-base-icon":""}`,
       "aria-hidden": "true",
     });
+    if(t.id===p.base)element("text",{x:t.x,y:t.y+.63,class:"home-marker",fill:colors[state.active]}).textContent="HOME";
     if(resources[t.type]) {
       const visitors=state.players.map((player,index)=>player.visited.includes(t.id)?index:null).filter(index=>index!==null);
       for(const [order,index] of visitors.entries()) {
@@ -416,14 +451,59 @@ function renderCombat() {
   const player = state.players[state.active];
   const troop = playerStats(player);
   $("combat-title").textContent = monster.name;
-  $("combat-stats").textContent =
-    `Your troop: ${troop.power + state.turn.power} Power · ${troop.health + state.turn.health} Health · 2 Speed. ` +
-    `Monster: ${monster.power} Power · ${monster.health} Health · ${monster.speed} Speed. ` +
-    `Reward: ${monster.loot} treasure + ${monster.energy || 0} Energy (carry limit applies to treasure). ` +
-    `This turn: +${state.turn.power} Power, +${state.turn.health} Health from cards.`;
+  renderCombatTable($("combat-arena"), {
+    troop:{power:troop.power+state.turn.power,health:troop.health+state.turn.health,speed:troop.speed+state.turn.speed},
+    monster,tier:state.board.tiles[monster.tile].type,player:state.active,bonuses:state.turn,
+  });
+  $("combat-status").textContent="Prepare your troop, then fight. Health includes all current bonuses.";
+  $("resolve-combat").textContent="Fight";$("resolve-combat").disabled=false;
+  $("skip-combat").hidden=true;
   combatHand.update(handContext(legalActions(state)));
   if (!dialog.open) dialog.showModal();
 }
+async function resolveAnimatedCombat() {
+  if(combatPlaying || !state.encounter)return;
+  const before=state, fight=previewCombat(before);
+  // Validate and resolve exactly once before playback; apply after review.
+  const after=applyAction(before,{type:"resolveCombat"});
+  combatPlaying=true;combatSkip=false;
+  $("combat-hand").hidden=true;$("resolve-combat").disabled=true;
+  $("skip-combat").hidden=false;$("skip-combat").disabled=false;
+  $("combat-status").textContent=fight.first?"Your troop attacks first.":"The guardian attacks first.";
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const max={troop:fight.troop.health,guardian:before.encounter.health};
+  try {
+    for(const strike of fight.strikes) {
+      if(!combatSkip) {
+        const animation=await animateStrike($("combat-arena"),strike,{reducedMotion});
+        updateCombatHealth($("combat-arena"),strike.health,max);
+        $("combat-status").textContent=`${strike.attacker==='troop'?'Your troop':'The guardian'} deals ${strike.damage} damage.`;
+        await animation.finished;
+      } else updateCombatHealth($("combat-arena"),strike.health,max);
+    }
+  } catch(error) {
+    // Unsupported/interrupted animations must never strand a resolved fight.
+    console.warn('Combat playback unavailable',error);
+    updateCombatHealth($("combat-arena"),fight.health,max);
+  }
+  $("skip-combat").hidden=true;
+  $("combat-status").textContent=fight.won
+    ? `Victory! +${before.encounter.loot} treasure (carry limit applies), +${before.encounter.energy||0} Energy.`
+    : "Defeat. Return home, lose carried treasure, and end the turn.";
+  $("resolve-combat").textContent="Continue";$("resolve-combat").disabled=false;
+  $("resolve-combat").onclick=()=>{
+    state=after;combatPlaying=false;
+    $("resolve-combat").onclick=()=>act({type:"resolveCombat"});
+    toasts.clear();if(!fight.won)resetTable();render();
+  };
+  $("resolve-combat").focus();
+}
+$("skip-combat").onclick=()=>{combatSkip=true;$("skip-combat").disabled=true;};
+document.addEventListener('click',event=>{
+  if(combatPlaying && !event.target.closest('#resolve-combat, #skip-combat')) {
+    event.preventDefault();event.stopImmediatePropagation();
+  }
+},true);
 $("toggle-actions").onclick = () => {
   if (!$("action-menu").hidden) { closeActions(); return; }
   worldHand.reset();
@@ -503,7 +583,7 @@ $("turn").onclick = () => {
 };
 $("save").onclick = () => {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 12, state })], {
+    new Blob([JSON.stringify({ version: 13, state })], {
       type: "application/json",
     }),
   );

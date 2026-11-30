@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=519c35837677" />
-    <link rel="stylesheet" href="retro.css?v=519c35837677" />
+    <link rel="stylesheet" href="style.css?v=99f49dade63e" />
+    <link rel="stylesheet" href="retro.css?v=99f49dade63e" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -51,8 +51,11 @@
           <div id="played-cards" class="played-cards" aria-live="polite"></div>
         </div>
         <div id="table-dock">
-          <section id="turn-status" aria-label="Current turn effects"></section>
-          <section id="hand" aria-label="Your cards"></section>
+          <div id="table-content" hidden>
+            <section id="turn-status" aria-label="Current turn effects"></section>
+            <section id="hand" aria-label="Your cards"></section>
+          </div>
+          <button id="toggle-table" data-hand-action aria-expanded="false" aria-controls="table-content">Cards &amp; stats</button>
         </div>
         <div id="action-dock" class="board-panel" data-hand-action>
             <button id="toggle-actions" aria-expanded="false" aria-controls="action-menu">Actions <span id="action-count"></span></button>
@@ -96,22 +99,24 @@
     >
       <h2 id="combat-title">Encounter</h2>
       <p id="combat-help">
-        Play cards to prepare, then resolve the fight. Power and Health bonuses
+        Play cards to prepare, then resolve the fight. Power, Health, and Speed bonuses
         last for the rest of this turn. Energy bonuses remain available if you
         win.
       </p>
       <div id="combat-playzone" class="table-playzone combat-playzone">
-        <div id="combat-stats" class="combat-stats"></div>
+        <div id="combat-arena" class="combat-arena"></div>
         <div class="drop-instruction" aria-hidden="true">Release to prepare your troop</div>
       </div>
       <div id="combat-hand"></div>
       <p id="combat-note">
-        Equal Speed is decided by a coin flip when combat resolves. Defeat
+        Higher Speed attacks first; equal Speed is decided by a coin flip. Defeat
         returns you home, loses carried treasure, and ends your turn.
       </p>
-      <button id="resolve-combat" autofocus>Resolve combat</button>
+      <p id="combat-status" role="status" aria-live="polite"></p>
+      <button id="skip-combat" hidden>Skip animation</button>
+      <button id="resolve-combat" autofocus>Fight</button>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=519c35837677","./src/app.js":"./src/app.js?v=519c35837677","./src/board.js":"./src/board.js?v=519c35837677","./src/bots.js":"./src/bots.js?v=519c35837677","./src/card-art.js":"./src/card-art.js?v=519c35837677","./src/card-hand.js":"./src/card-hand.js?v=519c35837677","./src/content.js":"./src/content.js?v=519c35837677","./src/expedition-panel.js":"./src/expedition-panel.js?v=519c35837677","./src/flower-outlines.js":"./src/flower-outlines.js?v=519c35837677","./src/game.js":"./src/game.js?v=519c35837677","./src/market-panel.js":"./src/market-panel.js?v=519c35837677","./src/tile-art.js":"./src/tile-art.js?v=519c35837677","./src/turn-feedback.js":"./src/turn-feedback.js?v=519c35837677"}}</script>
-    <script type="module" src="src/app.js?v=519c35837677"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=99f49dade63e","./src/app.js":"./src/app.js?v=99f49dade63e","./src/board.js":"./src/board.js?v=99f49dade63e","./src/bots.js":"./src/bots.js?v=99f49dade63e","./src/card-art.js":"./src/card-art.js?v=99f49dade63e","./src/card-hand.js":"./src/card-hand.js?v=99f49dade63e","./src/combat-table.js":"./src/combat-table.js?v=99f49dade63e","./src/combat.js":"./src/combat.js?v=99f49dade63e","./src/content.js":"./src/content.js?v=99f49dade63e","./src/expedition-panel.js":"./src/expedition-panel.js?v=99f49dade63e","./src/flower-outlines.js":"./src/flower-outlines.js?v=99f49dade63e","./src/game.js":"./src/game.js?v=99f49dade63e","./src/market-panel.js":"./src/market-panel.js?v=99f49dade63e","./src/tile-art.js":"./src/tile-art.js?v=99f49dade63e","./src/turn-feedback.js":"./src/turn-feedback.js?v=99f49dade63e"}}</script>
+    <script type="module" src="src/app.js?v=99f49dade63e"></script>
   </body>
 </html>

@@ -8,14 +8,24 @@ import {
   resources,
   resourceStock,
   cardEffect,
+  combatOdds,
   startingDeck,
   marketDeck,
 } from "./content.js";
 import { chooseStrategy, botStrategies, courierPlan, choosePioneer, chooseDiscard, chooseHandTarget } from "./bots.js";
+import { combatSequence } from "./combat.js";
 import { buildBoard } from "./board.js";
 export function random(state) {
   state.rng = (Math.imul(state.rng, 1664525) + 1013904223) >>> 0;
   return state.rng / 4294967296;
+}
+// Preview uses a private RNG copy, so opening/animating combat never rerolls it.
+export function previewCombat(state) {
+  const p=state.players[state.active], base=playerStats(p), monster=state.encounter;
+  const troop={power:base.power+state.turn.power, health:base.health+state.turn.health, speed:base.speed+state.turn.speed};
+  const rng={rng:state.rng};
+  const first=troop.speed===monster.speed ? random(rng)<.5 : troop.speed>monster.speed;
+  return {...combatSequence(troop,monster,first),troop,rng:rng.rng};
 }
 function shuffle(state, array) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -48,6 +58,7 @@ function begin(state) {
     movement: state.config.movement + playerStats(p).movement,
     power: 0,
     health: 0,
+    speed: 0,
     scoutBonus: Boolean(p.recruitSite),
     remoteBanking: false,
     playedCards: [],
@@ -330,14 +341,11 @@ export function applyAction(state, action) {
   if (action.type === "resolveCombat") {
     const monster = s.encounter;
     const tile = s.board.tiles[monster.tile];
-    const power = playerStats(p).power + s.turn.power;
-    const health = playerStats(p).health + s.turn.health;
-    const first = random(s) < 0.5;
-    const strikes = Math.ceil(monster.health / power);
-    const hits = Math.ceil(health / monster.power);
+    const fight=previewCombat(s);
+    s.rng=fight.rng;
     s.encounter = null;
-    say(first ? "attacked first." : "the monster attacked first.");
-    if (first ? strikes <= hits : strikes < hits) {
+    say(fight.first ? "attacked first." : "the monster attacked first.");
+    if (fight.won) {
       s.cleared.push(tile.id);
       p.treasure = Math.min(s.config.carry, p.treasure + monster.loot);
       s.turn.movement += monster.energy || 0;
@@ -359,7 +367,7 @@ export function applyAction(state, action) {
   if (action.type === "recruit") {
     if (s.owners[p.position.slice(2)] !== undefined) spend(s, p, s.config.takeoverCost);
     ownRecruit(s, p, p.position.slice(2));
-    say(`claimed a Recruitment Site (Scout: +1 Energy).`);
+    say(`claimed a Recruitment Site (Scout: +1 Energy/+1 Speed).`);
   }
   if (action.type === "bank") {
     p.bank += p.treasure;
@@ -385,6 +393,7 @@ export function applyAction(state, action) {
     s.turn.cardEnergy += card.movement || 0;
     s.turn.power += card.power || 0;
     s.turn.health += card.health || 0;
+    s.turn.speed += card.speed || 0;
     if (card.extraTurn) p.extraTurns++;
     if (card.draw && !s.handChoice) draw(s, p, card.draw);
     if (card.treasure)
@@ -500,8 +509,7 @@ function chooseBasicBot(s) {
               const power = playerStats(p).power + s.turn.power;
               const health = playerStats(p).health + s.turn.health;
               return (
-                Math.ceil(guardians[type].health / power) <=
-                Math.ceil(health / guardians[type].power)
+                combatOdds(power,health,playerStats(p).speed+s.turn.speed,guardians[type])>=.5
               );
             })
             .map((id) => ({
@@ -524,7 +532,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -599,6 +607,12 @@ export function loadGame(save) {
   }
   state.turn.playedCards ??= [];
   if(!Array.isArray(state.turn.playedCards) || state.turn.playedCards.some(id=>!cards[id]))throw Error("Invalid played-card history in save.");
+  state.turn.speed ??= 0;
+  if(!Number.isFinite(state.turn.speed) || state.turn.speed<0)throw Error("Invalid Speed bonus in save.");
+  if(save.version<13 && state.encounter) {
+    const type=state.board.tiles[state.encounter.tile]?.type;
+    if(guardians[type])state.encounter={tile:state.encounter.tile,...guardians[type]};
+  }
   state.turn.cardEnergy ??= 0;
   state.turn.rewardEnergy ??= 0;
   if (![state.turn.cardEnergy,state.turn.rewardEnergy].every(n=>Number.isFinite(n)&&n>=0)) throw Error("Invalid Energy sources in save.");

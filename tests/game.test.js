@@ -218,7 +218,7 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 13, state }));
+  assert.throws(() => loadGame({ version: 14, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {

@@ -3,6 +3,7 @@ import { playerStats } from "./content.js";
 const icons = {
   energy: '<path d="m14 2-9 12h6l-1 8 9-12h-6z"/>',
   power: '<path d="m7 17 11-12 3-2v4L10 20m-5-8 7 7m-5-2-4 4"/>',
+  speed: '<path d="m3 7 8 5-8 5m10-10 8 5-8 5"/>',
   health: '<path d="M12 21S2 15 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 7-10 13-10 13Z"/>',
   treasure: '<path d="M3 10V7a9 5 0 0 1 18 0v14H3Zm0 0h18M7 3v18M17 3v18m-7-11v5h4v-5"/>',
   cards: '<path d="M7 7h14v15H7zM3 17V3h14M10 11h8m-8 4h6"/>',
@@ -26,7 +27,7 @@ export function renderExpedition(root, state, color) {
   heading.append(node("strong","",`Player ${state.active+1}`));
   const bonuses=node("span","expedition-bonuses");
   for (const [owned,label,title] of [
-    [p.recruitSite,"Scout","Recruitment Site: +1 Energy each turn"],
+    [p.recruitSite,"Scout","Recruitment Site: +1 Energy each turn and +1 Speed"],
     [p.camp,"Fighter","Training Camp: +1 Power and +1 Health"],
   ]) if(owned) {
     const badge=node("span","expedition-badge",label);
@@ -40,6 +41,7 @@ export function renderExpedition(root, state, color) {
     ["energy","Energy",state.turn.movement,0],
     ["power","Power",stats.power+state.turn.power,state.turn.power],
     ["health","Health",stats.health+state.turn.health,state.turn.health],
+    ["speed","Speed",stats.speed+state.turn.speed,state.turn.speed],
   ]) {
     const cell=node("div",`expedition-stat stat-${name}`);
     const term=node("dt",""); term.append(icon(name),node("span","",label));

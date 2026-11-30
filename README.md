@@ -42,15 +42,17 @@ Version 9 and newer saves preserve finite stock, cards already awarded, pending 
 
 Both Training Camps and Recruitment Sites are free when unowned, and cost 3 carried treasure to take over. Bonuses stay independent and do not stack across sites of the same type.
 
-| Guardian | Power | Health | Carried treasure | Energy on victory |
-| --- | ---: | ---: | ---: | ---: |
-| Forest | 1 | 3 | 2 | 1 |
-| Dark Forest | 3 | 6 | 5 | 2 |
-| Black Forest | 6 | 10 | 10 | 2 |
+| Guardian | Power | Health | Speed | Carried treasure | Energy on victory |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Forest | 1 | 3 | 2 | 2 | 1 |
+| Dark Forest | 3 | 6 | 3 | 5 | 1 |
+| Black Forest | 6 | 10 | 4 | 10 | 1 |
 
-All guardians have 2 Speed. Treasure rewards respect the 20 carry limit; Energy is available immediately in the current turn, including for exiting the cleared tile. Cleared forests stay cleared for everyone. Adding ordinary Forest encounters does not change which vertex paths are blocked.
+Higher Speed attacks first; equal Speed uses a coin flip. Troops have base Speed 2, with +1 from owning Scout. Wild Might and Magical Imbuement give +1 Speed this turn; Ancient Blessing gives +3 Speed this turn. Speed stacks and resets with other temporary bonuses at turn end. Health still resets for each encounter.
 
-Card plays show a brief effect popup with actual gains. A strip above the hand always displays available Energy, effective Power/Health, carried treasure, temporary card buffs, Energy gained from cards/guardians, owned Scout/Fighter bonuses, Banker permission and queued extra turns. Energy sources are cumulative gains this turn; the large Energy number shows what remains spendable. Combat also shows temporary Power/Health bonuses. Version 8 saves migrate older takeover costs and pending guardians to these rules.
+Treasure rewards respect the 20 carry limit. Energy is available immediately in the current turn, including for exiting. Entry plus exit costs 2 Energy, so each new cleared forest now costs a net 1 Energy before travel. Cleared forests stay cleared for everyone. Vertex path blocking is unchanged.
+
+Card plays show a brief effect popup with actual gains. The Cards & stats tray opens from a slim button at the bottom of the board and displays available Energy, effective Power/Health/Speed, carried treasure, temporary card buffs, Energy gained from cards/guardians, owned Scout/Fighter bonuses, Banker permission and queued extra turns. Energy sources are cumulative gains this turn; the large Energy number shows what remains spendable. Combat also shows temporary Power/Health bonuses. Version 8 saves migrate older takeover costs and pending guardians to these rules.
 
 ## Playing cards at the table
 
@@ -72,15 +74,15 @@ The Current Expedition ledger shows available Energy, effective Power and Health
 
 Convert all carried treasure to Standing for free inside your base. Convert any one owned card from hand, discard pile, or draw deck for its conversion value in Standing, paying 1 Energy. The selected card is permanently removed, the remaining draw deck is shuffled, and all other hand/discard cards stay where they are. The hand is not refilled. Draw-deck choices display alphabetically so the shuffled order is not revealed.
 
-Moving an edge, entering a tile, and exiting a tile each cost 1 Energy. Standard troops have no automatic Energy. Recruitment Sites provide Scout (+1 Energy per turn); Training Camps provide Fighter (+1 Power/+1 Health). Owning both still gives only 1 automatic Energy. Cleared forests stay cleared, with normal Energy costs and no further fights. Defeat returns the troop to base, removes carried treasure, and ends the turn; Standing, deck and owned upgrades remain.
+Moving an edge, entering a tile, and exiting a tile each cost 1 Energy. Standard troops have no automatic Energy. Recruitment Sites provide Scout (+1 Energy per turn and +1 Speed); Training Camps provide Fighter (+1 Power/+1 Health). Owning both still gives only 1 automatic Energy. Cleared forests stay cleared, with normal Energy costs and no further fights. Defeat returns the troop to base, removes carried treasure, and ends the turn; Standing, deck and owned upgrades remain.
 
 Nonconsumable cards can be played and then converted from discard in the same turn; generated bonuses remain for the turn. Unplayed cards converted from any zone provide no play effect. Purchases and site fees spend carried treasure; Standing is never part of the payment pool.
 
 ## Combat and ownership
 
-Entering an uncleared forest opens a preparation dialog. Play cards, then Resolve combat. Arcane Passage and Seize Control cannot be played in that window. World actions, including conversion, remain locked until combat resolves. Power and Health bonuses stack and last through the turn. Every fight uses full effective Health; persistent damage remains tabled.
+Entering an uncleared forest opens a preparation dialog. Play cards, then click Fight. Illustrated troop and guardian cards show effective Power, Health and Speed, with a separate current-health number and bar. Buffs update the cards during preparation. Combat plays out strike by strike: the attacker lunges, the defender flashes, and damage reduces its health at impact. Continue returns to the board after reviewing the result; Skip animation jumps to the result. Reduced-motion preferences minimize movement and flashing. Bot turn fast-forward and headless simulations still resolve immediately. Arcane Passage and Seize Control cannot be played in that window. World actions, including conversion, remain locked until combat resolves. Power and Health bonuses stack and last through the turn. Every fight uses full effective Health; persistent damage remains tabled.
 
-A player may own one Training Camp and one recruitment site. Both site types are free to claim when unowned after entering; taking either from a rival costs 3 carried treasure. Recruitment Sites grant Scout. Training Camps grant Fighter. Losing either site removes only its corresponding bonus. Ownership survives defeat. Opportunist acquires unowned sites only when it owns none of that type, and otherwise seeks rival-owned replacements.
+A player may own one Training Camp and one recruitment site. Both site types are free to claim when unowned after entering; taking either from a rival costs 3 carried treasure. Recruitment Sites grant Scout (+1 Energy/+1 Speed). Training Camps grant Fighter. Losing either site removes only its corresponding bonus. Ownership survives defeat. Opportunist acquires unowned sites only when it owns none of that type, and otherwise seeks rival-owned replacements.
 
 ## Consumable Marketplace
 
@@ -184,3 +186,5 @@ If a page still shows an older layout immediately after deployment, use Ctrl+Shi
 Version 11 saves retain pending Unburden choices. Older saves add the two new market cards to remaining stock if absent, and add the extra common Arcane Passage copy once. Card IDs retain their effects through the Alchemy/Transmute name swap.
 
 Version 12 saves preserve pending hand choices. Supply Cache, Toss and Recycle are played without a preselected target; a pop-up then shows the remaining hand. Choose one card to resolve the discard/destruction, followed by any draw effect. All other actions stay locked until that choice is complete, including in combat.
+
+Version 13 saves preserve temporary Speed. Legacy pending encounters adopt the new Speed and one-Energy rewards. The hand and turn summary start stowed; click Cards & stats to reveal/fan them, then click again or outside to stow them. An orange badge counts available map/conversion options plus distinct playable hand cards; the Actions menu includes a hand opener. The active player’s base has a darker tile/house and a player-colored HOME label.

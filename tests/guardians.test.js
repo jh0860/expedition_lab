@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createGame,applyAction,legalActions,loadGame} from "../src/game.js";
 import {guardians} from "../src/content.js";
-for(const [type,power,health,loot,energy] of [['forest',1,3,2,1],['dark',3,6,5,2],['black',6,10,10,2]]) {
+for(const [type,power,health,loot,energy] of [['forest',1,3,2,1],['dark',3,6,5,1],['black',6,10,10,1]]) {
   test(`${type} guardian has requested stats and grants capped treasure plus immediate Energy once`,()=>{
     let s=createGame();
     const tile=Object.values(s.board.tiles).find(t=>t.type===type);
     s.players[0].position=tile.vertices[0];s.players[0].treasure=19;
     s.turn.movement=1;s.turn.power=20;s.turn.health=20;
     s=applyAction(s,{type:'enter',tile:tile.id});
-    assert.deepEqual(s.encounter,{tile:tile.id,name:guardians[type].name,power,health,speed:2,loot,energy});
+    assert.deepEqual(s.encounter,{tile:tile.id,name:guardians[type].name,power,health,speed:guardians[type].speed,loot,energy});
     assert.equal(s.turn.movement,0);
     s=applyAction(s,{type:'resolveCombat'});
     assert.equal(s.players[0].treasure,20);

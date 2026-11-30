@@ -18,7 +18,7 @@ function textElement(tag, className, text) {
   return el;
 }
 export function describeCard(card) {
-  const lines = ["movement", "power", "health"].filter(k => card[k]).map(k =>
+  const lines = ["movement", "power", "health", "speed"].filter(k => card[k]).map(k =>
     `+${card[k]} ${k === "movement" ? "Energy" : k[0].toUpperCase() + k.slice(1)}`);
   if (card.choice) lines.push("Choose one: +1 Energy or +1 Power and +1 Health.");
   if (card.discardHand) lines.push("Discard a card from your hand.");
@@ -233,6 +233,7 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget }) {
       if (owner !== next.owner) expanded = false;
       owner = next.owner; context = next; selected = null; paint();
     },
+    open() { expanded=true; selected=null;paint(); },
     reset() { collapse(); owner = undefined; },
   };
 }

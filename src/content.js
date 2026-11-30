@@ -14,7 +14,7 @@ export const cards = {
   barter: { name: "Barter", treasure: 1, value: 1 },
   hike: { name: "Hike", movement: 2, value: 3 },
   supplyCache: { name: "Supply Cache", discardHand: true, draw: 2, value: 3 },
-  wildMight: { name: "Wild Might", power: 2, health: 1, value: 3 },
+  wildMight: { name: "Wild Might", power: 2, health: 1, speed: 1, value: 3 },
   trinket: { name: "Trinket", treasure: 5, destroyOnPlay: true, value: 7 },
   arcanePassage: { name: "Arcane Passage", teleport: "guild", value: 5 },
   healer: { name: "Healer", health: 5, value: 5 },
@@ -23,6 +23,7 @@ export const cards = {
     movement: 2,
     power: 2,
     health: 2,
+    speed: 1,
     value: 5,
   },
   alchemy: { name: "Transmute", treasure: 2, value: 5 },
@@ -33,6 +34,7 @@ export const cards = {
     power: 5,
     health: 5,
     movement: 6,
+    speed: 3,
     value: 10,
   },
 };
@@ -112,14 +114,14 @@ export const startingDeck = [
   ...Array(3).fill("barter"),
 ];
 export const troops = {
-  standard: { power: 1, health: 2, movement: 0 },
-  scout: { power: 1, health: 2, movement: 1 },
-  fighter: { power: 2, health: 3, movement: 0 },
+  standard: { power: 1, health: 2, movement: 0, speed: 2 },
+  scout: { power: 1, health: 2, movement: 1, speed: 3 },
+  fighter: { power: 2, health: 3, movement: 0, speed: 2 },
 };
 export const guardians = {
   forest: {name:"Forest guardian",power:1,health:3,speed:2,loot:2,energy:1},
-  dark: {name:"Dark Forest guardian",power:3,health:6,speed:2,loot:5,energy:2},
-  black: {name:"Black Forest guardian",power:6,health:10,speed:2,loot:10,energy:2},
+  dark: {name:"Dark Forest guardian",power:3,health:6,speed:3,loot:5,energy:1},
+  black: {name:"Black Forest guardian",power:6,health:10,speed:4,loot:10,energy:1},
 };
 export const hazards = new Set(Object.keys(guardians));
 export const resources = {
@@ -136,7 +138,15 @@ export function playerStats(p) {
     power: 1 + (p.camp ? 1 : 0),
     health: 2 + (p.camp ? 1 : 0),
     movement: p.recruitSite ? 1 : 0,
+    speed: 2 + (p.recruitSite ? 1 : 0),
   };
+}
+// Chance of winning a fight with full effective Health. Speed sets initiative;
+// equal Speed is the only case in which the first attack is random.
+export function combatOdds(power,health,speed,monster) {
+  const strikes=Math.ceil(monster.health/power),hits=Math.ceil(health/monster.power);
+  const first=strikes<=hits,second=strikes<hits;
+  return speed>monster.speed ? Number(first) : speed<monster.speed ? Number(second) : (Number(first)+Number(second))/2;
 }
 export function bonusKey(p) {
   return p.recruitSite

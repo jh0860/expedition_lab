@@ -6,7 +6,7 @@ export function effectMessages(before,after,action) {
   const amount=(value,label)=>{if(value>0)lines.push(`+${value} ${label}`);};
   if(action.type === "play") {
     const card=cardEffect(cards[p.hand[action.index]],action);
-    amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health");
+    amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health"); amount(card.speed || 0,"Speed");
     amount(next.treasure-p.treasure,"carried treasure");
     if(card.treasure && next.treasure===p.treasure) lines.push("Treasure capacity full");
     if(card.draw && !card.destroyHand && !card.discardHand) amount(next.hand.length-p.hand.length+(card.destroyHand || card.discardHand ? 2 : 1),"cards drawn");
@@ -34,7 +34,7 @@ export function effectMessages(before,after,action) {
   }
   if(["claim","recruit"].includes(action.type)) {
     const a=playerStats(p),b=playerStats(next);
-    amount(b.power-a.power,"Power");amount(b.health-a.health,"Health");
+    amount(b.power-a.power,"Power");amount(b.health-a.health,"Health");amount(b.speed-a.speed,"Speed");
     amount(after.turn.movement-before.turn.movement,"Energy");
     return {title:action.type === "claim" ? "Fighter bonus secured" : "Scout bonus secured",lines};
   }
@@ -43,13 +43,14 @@ export function effectMessages(before,after,action) {
 export function turnSummary(state) {
   const p=state.players[state.active], stats=playerStats(p);
   return {
-    energy:state.turn.movement,power:stats.power+state.turn.power,health:stats.health+state.turn.health,treasure:p.treasure,
+    energy:state.turn.movement,power:stats.power+state.turn.power,health:stats.health+state.turn.health,speed:stats.speed+state.turn.speed,treasure:p.treasure,
     effects:[
       state.turn.power ? `+${state.turn.power} Power this turn` : null,
+      state.turn.speed ? `+${state.turn.speed} Speed this turn` : null,
       state.turn.health ? `+${state.turn.health} Health this turn` : null,
       state.turn.cardEnergy ? `Cards: +${state.turn.cardEnergy} Energy gained` : null,
       state.turn.rewardEnergy ? `Guardians: +${state.turn.rewardEnergy} Energy gained` : null,
-      p.recruitSite ? "Scout: +1 Energy each turn" : null,
+      p.recruitSite ? "Scout: +1 Energy / +1 Speed" : null,
       p.camp ? "Fighter: +1 Power / +1 Health" : null,
       state.turn.remoteBanking ? "Banker: convert anywhere" : null,
       p.extraTurns ? `${p.extraTurns} extra turn${p.extraTurns===1?"":"s"} queued` : null,
@@ -59,7 +60,7 @@ export function turnSummary(state) {
 export function renderTurnStatus(root,state) {
   const summary=turnSummary(state);root.replaceChildren();
   const row=document.createElement("div");row.className="turn-status-values";
-  for(const [key,label] of [["energy","Energy"],["power","Power"],["health","Health"],["treasure","Treasure"]]) {
+  for(const [key,label] of [["energy","Energy"],["power","Power"],["health","Health"],["speed","Speed"],["treasure","Treasure"]]) {
     const cell=document.createElement("span"),value=document.createElement("strong"),name=document.createElement("span");
     value.textContent=summary[key];name.textContent=label;cell.append(value,name);row.append(cell);
   }

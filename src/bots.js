@@ -1,4 +1,4 @@
-import { cards, playerStats, resources, hazards, guardians, cardEffect } from "./content.js";
+import { cards, playerStats, resources, hazards, guardians, cardEffect, combatOdds } from "./content.js";
 
 // Strategy weights are provisional. Decisions are deterministic and use no RNG.
 export const botStrategies = {
@@ -139,7 +139,7 @@ const courierInvestment = {
   },
 };
 
-const effectKeys = ["movement", "power", "health", "treasure", "draw"];
+const effectKeys = ["movement", "power", "health", "treasure", "draw", "speed"];
 const hasEffect = (id) =>
   !cards[id].destroyOnPlay && (cards[id].choice || cards[id].teleport || effectKeys.some((key) => cards[id][key]));
 function upgrades(better, weaker) {
@@ -214,9 +214,7 @@ export function chooseHandTarget(s,actions) {
 export function chooseDiscard(s,actions) {
   const p=s.players[s.active];
   if(s.encounter) {
-    const strikes=Math.ceil(s.encounter.health/(playerStats(p).power+s.turn.power));
-    const hits=Math.ceil((playerStats(p).health+s.turn.health)/s.encounter.power);
-    if(strikes>=hits)return actions.find(a=>a.type==="finishDiscard");
+    if(combatOdds(playerStats(p).power+s.turn.power,playerStats(p).health+s.turn.health,playerStats(p).speed+s.turn.speed,s.encounter)<1)return actions.find(a=>a.type==="finishDiscard");
   }
   return actions.find(a=>a.type==="discardForEnergy" && !(cards[p.hand[a.index]].draw || cards[p.hand[a.index]].treasure || (cards[p.hand[a.index]].movement||0)>=2)) || actions.find(a=>a.type==="finishDiscard");
 }
@@ -328,14 +326,8 @@ export function chooseStrategy(s, actions, strategy) {
   if (s.encounter) {
     // Only spend enough combat cards to guarantee victory; retain Energy/treasure
     // in hand until the world window returns (unless attached to a needed buff).
-    const strikes = Math.ceil(
-      s.encounter.health / (playerStats(p).power + s.turn.power),
-    );
-    const hits = Math.ceil(
-      (playerStats(p).health + s.turn.health) / s.encounter.power,
-    );
-    if (strikes >= hits) {
-      const buff = playWhere((card) => card.power || card.health);
+    if (combatOdds(playerStats(p).power+s.turn.power,playerStats(p).health+s.turn.health,playerStats(p).speed+s.turn.speed,s.encounter)<1) {
+      const buff = playWhere((card) => card.power || card.health || card.speed);
       if (buff) return buff;
     }
     return actions.find((a) => a.type === "resolveCombat");
@@ -514,9 +506,9 @@ export function chooseStrategy(s, actions, strategy) {
     s.turn.health +
     p.hand.reduce((n, id) => n + (cards[id].health || 0), 0);
   const allowedFight = (type) => {
-    const attacks = Math.ceil(guardians[type].health / power);
-    const hits = Math.ceil(health / guardians[type].power);
-    return profile.risk ? attacks <= hits : attacks < hits;
+    const speed=playerStats(p).speed+s.turn.speed+p.hand.reduce((sum,id)=>sum+(cards[id].speed || 0),0);
+    const odds=combatOdds(power,health,speed,guardians[type]);
+    return profile.risk ? odds>=.5 : odds===1;
   };
   const urgentHome =
     p.bank + p.treasure + depositValue >= s.config.goal ||

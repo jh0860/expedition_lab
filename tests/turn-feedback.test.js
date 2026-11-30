@@ -8,7 +8,7 @@ test('card feedback reports actual capped treasure, and the HUD keeps temporary 
   s.players[0].treasure=19;
   const before=s;
   s=applyAction(s,{type:'play',index:0});
-  assert.deepEqual(effectMessages(before,s,{type:'play',index:0}).lines,['+6 Energy','+5 Power','+5 Health']);
+  assert.deepEqual(effectMessages(before,s,{type:'play',index:0}).lines,['+6 Energy','+5 Power','+5 Health','+3 Speed']);
   const beforeTreasure=s;
   s=applyAction(s,{type:'play',index:0});
   assert.deepEqual(effectMessages(beforeTreasure,s,{type:'play',index:0}).lines,['+1 carried treasure']);
@@ -24,7 +24,7 @@ test('HUD distinguishes owned site bonuses, temporary buffs, Banker and queued e
   s.turn.movement=3;s.turn.power=2;s.turn.health=5;s.turn.remoteBanking=true;s.turn.rewardEnergy=2;
   const info=turnSummary(s);
   assert.equal(info.power,4);assert.equal(info.health,8);
-  assert.ok(info.effects.includes('Scout: +1 Energy each turn'));
+  assert.ok(info.effects.includes('Scout: +1 Energy / +1 Speed'));
   assert.ok(info.effects.includes('Fighter: +1 Power / +1 Health'));
   assert.ok(info.effects.includes('+2 Power this turn'));
   assert.ok(info.effects.includes('Guardians: +2 Energy gained'));
