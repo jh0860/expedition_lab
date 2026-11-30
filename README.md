@@ -16,23 +16,25 @@ Open http://localhost:8080. Select a seed, player count and map size, then choos
 
 The first player to harvest each individual Foraging Site, Guild, or Mine looks at the top two cards of its shared resource pile and chooses one for their discard pile. The other card stays on top, so the next harvest of that resource type receives it (or sees it among a new pioneer choice). Later visitors to the same tile receive the top card normally; each player still harvests each tile only once.
 
-Resource piles are finite, shuffled once at game setup, and shared by all sites of the same type. Common cards (green dot) have 3 copies, uncommon cards (blue dot) 2, and rare cards (red dot) 1. There are 20 Foraging cards, 18 Guild cards, and 6 Mine cards. No pile refills, including after a card is destroyed or converted. The first harvest at a tile chooses between two if available; if only one remains, take it directly; an empty pile gives no card. Board guide shows remaining stock.
+Resource piles are finite, shuffled once at game setup, and shared by all sites of the same type. Common cards (green dot) have 3 copies, uncommon cards (blue dot) 2, and rare cards (red dot) 1. There are 20 Foraging cards, 19 Guild cards, and 6 Mine cards. No pile refills, including after a card is destroyed or converted. The first harvest at a tile chooses between two if available; if only one remains, take it directly; an empty pile gives no card. Board guide shows remaining stock.
 
 | Pile | Common · 3 each | Uncommon · 2 each | Rare · 1 each |
 | --- | --- | --- | --- |
 | Foraging | Hike, Supply Cache, Wild Might, Clear the Way, Toss | Trinket | Gold Panning, Bolster, Momentum |
-| Guild | Healer, Alchemy, Recycle | Arcane Passage, Magical Imbuement, Serene Focus | Transmutate, Empower, Refresh |
+| Guild | Healer, Transmute, Recycle, Arcane Passage | Magical Imbuement, Serene Focus | Alchemy, Empower, Refresh |
 | Mine | Precious Cache | Ancient Blessing | Relic |
 
-Clear the Way chooses +1 Energy or +2 Power/+1 Health on play. Gold Panning gives +1 treasure and draws one; Bolster gives +2 Power/+1 Health and draws one; Momentum gives +1 Energy and draws one. Transmutate gives +2 treasure and draws one; Empower gives +3 Power/+1 Health and draws one; Refresh gives +2 Energy and draws one. Serene Focus draws two. New Foraging cards convert for 3 Standing; new Guild cards convert for 5. Starter cards are common, but retain the fixed 5 Wander / 2 Strike / 3 Barter starting deck; market cards are rare and remain single-copy stock.
+Clear the Way chooses +1 Energy or +1 Power/+1 Health. Gold Panning gives +1 treasure and draws one; Bolster gives +1 Power/+1 Health and draws one; Momentum gives +1 Energy and draws one. Transmute gives +2 treasure; rare Alchemy gives +2 treasure and draws one (their names were swapped without changing their effects, rarities or other properties). Empower gives +2 Power/+2 Health and draws one; Refresh gives +2 Energy and draws one. Serene Focus draws two. Resource card conversion values are unchanged. Starter cards retain the fixed 5 Wander / 2 Strike / 3 Barter starting deck.
+
+Supply Cache requires discarding another hand card, then draws two; it no longer grants Health. Discarded cards are eligible for reshuffles immediately, while played reusable cards remain held out until turn end. Strike gives +1 Power/+1 Health; Wild Might gives +2 Power/+1 Health; Healer gives +5 Health; Magical Imbuement gives +2 Energy/+2 Power/+2 Health; Ancient Blessing gives +6 Energy/+5 Power/+5 Health.
 
 Arcane Passage only teleports to a Guild that the active player has previously visited. Another player's exploration does not unlock it. Reach new Guilds on foot. Teleporting to an explored Guild does not harvest it again.
 
 Toss (common Foraging, conversion 3) destroys another card from your hand. Recycle (common Guild, conversion 5) destroys another card from your hand, then draws one. Choose the hand target when playing; neither card can be played alone. Destruction is permanent, yields no Standing, and never returns a card to resource stock. Both Toss and Recycle are reusable.
 
-All printed Power effects increased by 1 and now also give at least +1 Health. Existing Health effects increased by 1. Health-only cards still give no Power. Site/troop/guardian stats are unchanged. Destroy-on-use cards explicitly say so inside their rules box, including Trinket, Relic and market cards.
+Health bonuses increase full effective Health for every encounter that turn with no base-Health cap: Healer gives a standard troop 7 effective Health, or 8 with Fighter. Damage does not persist between fights. Site/troop/guardian stats are unchanged. Destroy-on-use cards explicitly say so inside their rules box, including Trinket, Relic and market cards.
 
-Mountains have a thin grey inset border indicating impassability. Foraging Sites, Guilds and Mines show a small player-colored dot for every player who has already harvested there. The Actions menu keeps unaffordable local options visible, greyed out with the missing Energy/treasure amount. Disabled choices are not legal engine actions.
+Mountains have a thin grey border on their exact hex edges, drawn in a dedicated layer over all tile and black flower borders. Shared mountain edges are drawn only once for consistent thickness; the wider black flower outlines remain visible around the grey line. Foraging Sites, Guilds and Mines show a small player-colored dot for every player who has already harvested there. The Actions menu keeps unaffordable local options visible, greyed out with the missing Energy/treasure amount. Disabled choices are not legal engine actions.
 
 Played reusable cards enter discard and can still be converted, but are held out of reshuffles until turn end. Draw cards can reshuffle other discarded cards normally. This prevents reusable draw cards from recycling themselves indefinitely in one turn. The pioneer choice pauses all other game actions and costs no additional Energy.
 
@@ -82,18 +84,22 @@ A player may own one Training Camp and one recruitment site. Both site types are
 
 ## Consumable Marketplace
 
-One shared six-card market deck has one copy of each unique card. Two offers are visible. Buy from a vertex bordering a Marketplace using carried treasure; buying costs no Energy and puts the card in discard. Vacant slots refill only at turn end, including before a Time Lord extra turn. Exhausted stock does not recycle.
+One shared eight-card market deck has one copy of each unique card. Two offers are visible. Buy from a vertex bordering a Marketplace using carried treasure; buying costs no Energy and puts the card in discard. Vacant slots refill only at turn end, including before a Time Lord extra turn. Exhausted stock does not recycle.
 
 | Card           | Price | Effect                                                |
 | -------------- | ----: | ----------------------------------------------------- |
-| Time Lord      |     4 | Extra turn after normal cleanup and reset             |
-| Journey        |     3 | +5 Energy                                             |
-| Omnipotence    |     3 | Draw three cards                                      |
-| Strike It Rich |     5 | +10 carried treasure, subject to carrying capacity    |
-| Seize Control  |     4 | Take ownership of a Camp or recruitment site          |
-| Banker         |     3 | Convert carried treasure and cards anywhere this turn |
+| Time Lord | 5 | Take an extra turn after the current turn |
+| Journey | 5 | +5 Energy |
+| Omnipotence | 5 | Draw three cards |
+| Strike It Rich | 5 | +10 carried treasure |
+| Seize Control | 5 | Take ownership of any Camp or Recruitment Site |
+| Banker | 5 | Convert treasure/cards remotely this turn, paying normal costs |
+| Unburden | 5 | Discard any number of hand cards; +2 Energy per discarded card |
+| Home Sweet Home | 5 | Return to base, then draw one card |
 
-Every market card is destroyed on play, like exile, and cannot then be converted. An unused copy can instead be converted for Standing equal to its purchase price. Banker converts carried treasure for free; each remote card conversion still costs 1 Energy and shuffles the remaining draw deck. The card named Banker keeps its name.
+Unburden opens a mandatory decision window: discard cards individually for +2 Energy each, then finish; zero cards is allowed. No other actions can occur until the choice is finished. It works during combat preparation. Home Sweet Home works on the world map, keeps carried treasure and bonuses, and does not automatically convert treasure; it cannot bypass combat. Both new cards convert for 5 Standing. Existing market conversion values remain unchanged despite all purchase prices becoming 5.
+
+Every market card is destroyed on play, like exile, and cannot then be converted. An unused copy can instead be converted for its printed conversion value in Standing. Banker converts carried treasure for free; each remote card conversion still costs 1 Energy and shuffles the remaining draw deck. The card named Banker keeps its name.
 
 ## Courier's investment and conversion plan
 
@@ -174,3 +180,5 @@ Save v6 migrates any unspent Coin in an older unfinished turn into the active pl
 Before uploading changed source files, run `npm run refresh-assets`. This updates asset URLs from the contents of the current files, including nested JavaScript modules and textures, so browsers request matching versions. Upload the updated `index.html` along with the source, styles, and `assets/` folder. The generated import map preserves relative project URLs such as `/expedition_lab/`; no bundler is required. Run the command again after further edits.
 
 If a page still shows an older layout immediately after deployment, use Ctrl+Shift+R (Windows) or Command+Shift+R (Mac). An incognito/private window can help check whether the ordinary browser has cached an older release. Existing game saves are unaffected.
+
+Version 11 saves retain pending Unburden choices. Older saves add the two new market cards to remaining stock if absent, and add the extra common Arcane Passage copy once. Card IDs retain their effects through the Alchemy/Transmute name swap.

@@ -100,7 +100,7 @@ test("cards played in the decision window affect the pending fight", () => {
   state.turn.movement = 1;
   state = applyAction(state, { type: "enter", tile: tile.id });
   state = applyAction(state, { type: "play", index: 0 });
-  assert.equal(state.turn.power, 3);
+  assert.equal(state.turn.power, 2);
   assert.equal(state.players[0].hand.length, 1);
   assert.ok(state.encounter);
   const restored = JSON.parse(JSON.stringify(state));
@@ -112,7 +112,7 @@ test("cards played in the decision window affect the pending fight", () => {
   assert.equal(result.encounter, null);
   assert.ok(result.cleared.includes(tile.id));
   assert.equal(result.active, 0);
-  assert.equal(result.turn.power, 3);
+  assert.equal(result.turn.power, 2);
   assert.equal(result.players[0].treasure, 2);
 });
 
@@ -218,12 +218,12 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 11, state }));
+  assert.throws(() => loadGame({ version: 12, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {
   const { cards, startingDeck, resources } = await import("../src/content.js");
-  assert.equal(Object.keys(cards).length, 30);
+  assert.equal(Object.keys(cards).length, 32);
   assert.deepEqual(
     startingDeck.reduce(
       (counts, id) => ({ ...counts, [id]: (counts[id] || 0) + 1 }),
@@ -287,9 +287,9 @@ test("income cards produce spendable carried treasure that converts to Standing"
   s = applyAction(s, {type:"recruit",troop:"scout"});
   assert.equal(s.players[0].treasure,5);
   s = applyAction(s, {type:"play",index:0});
-  assert.equal(s.turn.health,6);
-  assert.equal(s.turn.power,6);
-  assert.equal(s.turn.movement,6);
+  assert.equal(s.turn.health,5);
+  assert.equal(s.turn.power,5);
+  assert.equal(s.turn.movement,7);
   s.players[0].position = `t:${s.players[0].base}`;
   s = applyAction(s, {type:"bank"});
   assert.equal(s.players[0].bank,5);
@@ -311,7 +311,7 @@ test("Health cards affect the pending combat without granting permanent Health",
   s = applyAction(s, { type: "resolveCombat" });
   assert.equal(s.active, 0);
   assert.ok(s.cleared.includes(tile.id));
-  assert.equal(s.turn.health, 7);
+  assert.equal(s.turn.health, 6);
   s = applyAction(s, { type: "end" });
   assert.equal(s.turn.health, 0);
 });

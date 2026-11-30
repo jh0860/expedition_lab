@@ -203,6 +203,15 @@ export function courierDeposits(p) {
   return selected;
 }
 
+export function chooseDiscard(s,actions) {
+  const p=s.players[s.active];
+  if(s.encounter) {
+    const strikes=Math.ceil(s.encounter.health/(playerStats(p).power+s.turn.power));
+    const hits=Math.ceil((playerStats(p).health+s.turn.health)/s.encounter.power);
+    if(strikes>=hits)return actions.find(a=>a.type==="finishDiscard");
+  }
+  return actions.find(a=>a.type==="discardForEnergy" && !(cards[p.hand[a.index]].draw || cards[p.hand[a.index]].treasure || (cards[p.hand[a.index]].movement||0)>=2)) || actions.find(a=>a.type==="finishDiscard");
+}
 export function choosePioneer(s, actions, strategy) {
   if (strategy !== "basic" && !Object.hasOwn(botStrategies,strategy)) throw Error("Unknown bot strategy");
   const p=s.players[s.active], profile=botStrategies[strategy];
@@ -218,6 +227,7 @@ export function choosePioneer(s, actions, strategy) {
 }
 
 export function chooseStrategy(s, actions, strategy) {
+  if(s.discardChoice)return chooseDiscard(s,actions);
   if (s.harvestChoice) return choosePioneer(s,actions,strategy);
   const baseProfile = botStrategies[strategy];
   if (!baseProfile) throw Error(`Unknown bot strategy: ${strategy}`);
@@ -295,13 +305,18 @@ export function chooseStrategy(s, actions, strategy) {
   const playWhere = (predicate) =>
     plays.find(
       (a) =>
-        !cards[p.hand[a.index]].teleport && !cards[p.hand[a.index]].destroyHand &&
+        !cards[p.hand[a.index]].teleport && !cards[p.hand[a.index]].destroyHand && !cards[p.hand[a.index]].discardHand && !cards[p.hand[a.index]].discardAny && !cards[p.hand[a.index]].returnBase &&
         predicate(cardEffect(cards[p.hand[a.index]],a), a),
     );
   const destroy=plays.filter(a=>cards[p.hand[a.index]].destroyHand && cards[p.hand[a.destroyIndex]].value<=1 &&
     (p.hand[a.destroyIndex]!=="wander" || totalMovement>6))
     .sort((a,b)=>(cards[p.hand[a.destroyIndex]].movement || 0)-(cards[p.hand[b.destroyIndex]].movement || 0))[0];
   if(destroy)return destroy;
+  const discard=plays.filter(a=>cards[p.hand[a.index]].discardHand).sort((a,b)=>{
+    const score=a=>{const c=cards[p.hand[a.discardIndex]];return c.value+3*(s.encounter?(c.power||0)+(c.health||0):(c.movement||0));};
+    return score(a)-score(b);
+  })[0];
+  if(discard)return discard;
   const timeLord = playWhere((card) => card.extraTurn);
   if (timeLord) return timeLord;
   const drawCards = playWhere((card) => card.draw);
@@ -446,6 +461,7 @@ export function chooseStrategy(s, actions, strategy) {
               strikeItRich: 22,
               seizeControl: 26,
             };
+  marketPriorities.unburden=20;marketPriorities.homeSweetHome=24;
   const marketOptions = s.market.offers.filter(
     (id) => id && cards[id].cost <= spendable,
   );
@@ -505,6 +521,8 @@ export function chooseStrategy(s, actions, strategy) {
     urgentHome ||
     p.treasure >= profile.bankAt ||
     depositValue >= profile.homeValue;
+  const home=plays.find(a=>cards[p.hand[a.index]].returnBase);
+  if(home && returnHome && !atBase)return home;
   const targetValue = (tile) => {
     if (tile.id === p.base)
       return returnHome
@@ -625,6 +643,8 @@ export function chooseStrategy(s, actions, strategy) {
     if (exact) return exact;
     const movement = playWhere((card) => card.movement);
     if (movement) return movement;
+    const unburden=plays.find(a=>cards[p.hand[a.index]].discardAny && p.hand.length>1);
+    if(unburden)return unburden;
   }
   return { type: "end" };
 }

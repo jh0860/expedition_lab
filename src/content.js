@@ -10,28 +10,29 @@ export const defaults = {
 };
 export const cards = {
   wander: { name: "Wander", movement: 1, value: 1 },
-  strike: { name: "Strike", power: 1, value: 1 },
+  strike: { name: "Strike", power: 1, health: 1, value: 1 },
   barter: { name: "Barter", treasure: 1, value: 1 },
   hike: { name: "Hike", movement: 2, value: 3 },
-  supplyCache: { name: "Supply Cache", health: 2, value: 3 },
-  wildMight: { name: "Wild Might", power: 2, value: 3 },
+  supplyCache: { name: "Supply Cache", discardHand: true, draw: 2, value: 3 },
+  wildMight: { name: "Wild Might", power: 2, health: 1, value: 3 },
   trinket: { name: "Trinket", treasure: 5, destroyOnPlay: true, value: 7 },
   arcanePassage: { name: "Arcane Passage", teleport: "guild", value: 5 },
   healer: { name: "Healer", health: 5, value: 5 },
   magicalImbuement: {
     name: "Magical Imbuement",
-    movement: 3,
-    power: 1,
+    movement: 2,
+    power: 2,
+    health: 2,
     value: 5,
   },
-  alchemy: { name: "Alchemy", treasure: 2, value: 5 },
+  alchemy: { name: "Transmute", treasure: 2, value: 5 },
   preciousCache: { name: "Precious Cache", treasure: 5, value: 10 },
   relic: { name: "Relic", treasure: 20, destroyOnPlay: true, value: 25 },
   ancientBlessing: {
     name: "Ancient Blessing",
     power: 5,
     health: 5,
-    movement: 5,
+    movement: 6,
     value: 10,
   },
 };
@@ -42,8 +43,12 @@ export const marketDeck = [
   "strikeItRich",
   "seizeControl",
   "banker",
+  "unburden",
+  "homeSweetHome",
 ];
 Object.assign(cards, {
+  unburden: {name:"Unburden",discardAny:true,cost:5,value:5,singleUse:true},
+  homeSweetHome: {name:"Home Sweet Home",returnBase:true,draw:1,cost:5,value:5,singleUse:true},
   timeLord: {
     name: "Time Lord",
     extraTurn: true,
@@ -86,23 +91,20 @@ Object.assign(cards, {
   recycle:{name:"Recycle",destroyHand:true,draw:1,value:5,rarity:"common"},
   clearTheWay:{name:"Clear the Way",choice:true,value:3,rarity:"common"},
   goldPanning:{name:"Gold Panning",treasure:1,draw:1,value:3,rarity:"rare"},
-  bolster:{name:"Bolster",power:1,draw:1,value:3,rarity:"rare"},
+  bolster:{name:"Bolster",power:1,health:1,draw:1,value:3,rarity:"rare"},
   momentum:{name:"Momentum",movement:1,draw:1,value:3,rarity:"rare"},
   sereneFocus:{name:"Serene Focus",draw:2,value:5,rarity:"uncommon"},
-  transmutate:{name:"Transmutate",treasure:2,draw:1,value:5,rarity:"rare"},
-  empower:{name:"Empower",power:2,draw:1,value:5,rarity:"rare"},
+  transmutate:{name:"Alchemy",treasure:2,draw:1,value:5,rarity:"rare"},
+  empower:{name:"Empower",power:2,health:2,draw:1,value:5,rarity:"rare"},
   refresh:{name:"Refresh",movement:2,draw:1,value:5,rarity:"rare"},
 });
-for(const id of ["wander","strike","barter","hike","supplyCache","wildMight","healer","alchemy","preciousCache"]) cards[id].rarity="common";
-for(const id of ["trinket","arcanePassage","magicalImbuement","ancientBlessing"]) cards[id].rarity="uncommon";
+for(const id of ["wander","strike","barter","hike","supplyCache","wildMight","healer","alchemy","preciousCache","arcanePassage"]) cards[id].rarity="common";
+for(const id of ["trinket","magicalImbuement","ancientBlessing"]) cards[id].rarity="uncommon";
 for(const id of ["relic",...marketDeck]) cards[id].rarity="rare";
-// Upgrade printed combat effects once; site/troop bonuses are unchanged.
-for(const card of Object.values(cards)) {
-  if(card.power || card.health) {if(card.power)card.power++;card.health=(card.health || 0)+1;}
-}
+for(const id of marketDeck) cards[id].cost=5;
 export const rarityCopies={common:3,uncommon:2,rare:1};
 export function cardEffect(card,action) {
-  return card.choice ? {...card,movement:action.mode === "energy" ? 1 : 0,power:action.mode === "power" ? 2 : 0,health:action.mode === "power" ? 1 : 0} : card;
+  return card.choice ? {...card,movement:action.mode === "energy" ? 1 : 0,power:action.mode === "power" ? 1 : 0,health:action.mode === "power" ? 1 : 0} : card;
 }
 export const startingDeck = [
   ...Array(5).fill("wander"),

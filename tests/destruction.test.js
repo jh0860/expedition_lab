@@ -33,10 +33,10 @@ test('every destroy-on-use card describes self-destruction inside its rules text
  assert.ok(!describeCard(cards.toss).some(text=>text.includes('this card after use')));
  assert.match(describeCard(cards.recycle).join(' '),/Destroy a card from your hand\. Draw 1 card/);
 });
-test('combat card changes add Health but never add Power to a Health-only card',()=>{
- const expected={strike:[2,1],wildMight:[3,1],supplyCache:[0,3],healer:[0,6],magicalImbuement:[2,1],ancientBlessing:[6,6],bolster:[2,1],empower:[3,1]};
+test('combat card stat profiles match the current roster',()=>{
+ const expected={strike:[1,1],wildMight:[2,1],supplyCache:[0,0],healer:[0,5],magicalImbuement:[2,2],ancientBlessing:[5,5],bolster:[1,1],empower:[2,2]};
  for(const [id,stats] of Object.entries(expected))assert.deepEqual([cards[id].power||0,cards[id].health||0],stats,id);
- assert.deepEqual([cardEffect(cards.clearTheWay,{mode:'power'}).power,cardEffect(cards.clearTheWay,{mode:'power'}).health],[2,1]);
+ assert.deepEqual([cardEffect(cards.clearTheWay,{mode:'power'}).power,cardEffect(cards.clearTheWay,{mode:'power'}).health],[1,1]);
  assert.equal(cardEffect(cards.clearTheWay,{mode:'energy'}).health,0);
  assert.equal(resourceStock.forage.filter(id=>id==='toss').length,3);
  assert.equal(resourceStock.guild.filter(id=>id==='recycle').length,3);

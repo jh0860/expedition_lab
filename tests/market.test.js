@@ -34,10 +34,10 @@ function conserve(s) {
   assert.deepEqual(ids.sort(), [...marketDeck].sort());
 }
 
-test("market starts with two unique offers and four cards in reserve", () => {
+test("market starts with two unique offers and six cards in reserve", () => {
   const s = createGame();
   assert.equal(s.market.offers.filter(Boolean).length, 2);
-  assert.equal(s.market.deck.length, 4);
+  assert.equal(s.market.deck.length, 6);
   conserve(s);
 });
 
@@ -50,14 +50,14 @@ test("purchases spend carried treasure, never Standing, and wait for restock", (
   s.players[0].treasure = 5;
   s = applyAction(s, { type: "buy", index: 0 });
   assert.ok(!("coin" in s.turn));
-  assert.equal(s.players[0].treasure, 1);
+  assert.equal(s.players[0].treasure, 0);
   assert.equal(s.players[0].bank, 100);
   assert.ok(s.players[0].discard.includes("timeLord"));
   assert.equal(s.market.offers[0], null);
-  assert.equal(s.market.deck.length, 4);
+  assert.equal(s.market.deck.length, 6);
   s = applyAction(s, { type: "end" });
   assert.ok(s.market.offers[0]);
-  assert.equal(s.market.deck.length, 3);
+  assert.equal(s.market.deck.length, 5);
   conserve(s);
 });
 
@@ -70,7 +70,7 @@ test("the finite market never recycles used or converted cards", () => {
     s.destroyed.push(id);
   }
   s.players[0].position = marketVertex(s);
-  s.players[s.active].treasure += 3;
+  s.players[s.active].treasure += 5;
   s = applyAction(s, { type: "buy", index: 0 });
   s = applyAction(s, { type: "end" });
   assert.deepEqual(s.market.offers, [null, null]);
@@ -118,7 +118,7 @@ test("Time Lord grants a fresh turn after cleanup and market restocking", () => 
   s.turn.movement = 9;
   s.turn.power = 5;
   s.turn.health = 3;
-  s.players[s.active].treasure += 4;
+  s.players[s.active].treasure += 5;
   s.turn.remoteBanking = true;
   s = applyAction(s, { type: "end" });
   assert.equal(s.active, 0);
@@ -244,7 +244,7 @@ test("all strategies can buy and use market cards rather than converting them fo
     offer(s, ["journey", "timeLord"]);
     s.players[0].position = marketVertex(s);
     s.players[0].hand = [];
-    s.players[s.active].treasure += 4;
+    s.players[s.active].treasure += 5;
     assert.equal(chooseBot(s).type, "buy");
     s = createGame({ bots: [bot, "builder"] });
     s.players[0].hand = [];

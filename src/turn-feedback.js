@@ -9,7 +9,10 @@ export function effectMessages(before,after,action) {
     amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health");
     amount(next.treasure-p.treasure,"carried treasure");
     if(card.treasure && next.treasure===p.treasure) lines.push("Treasure capacity full");
-    if(card.draw) amount(next.hand.length-p.hand.length+(card.destroyHand?2:1),"cards drawn");
+    if(card.draw) amount(next.hand.length-p.hand.length+(card.destroyHand || card.discardHand ? 2 : 1),"cards drawn");
+    if(card.discardHand) lines.push(`Discarded ${cards[p.hand[action.discardIndex]].name}`);
+    if(card.discardAny) lines.push("Choose cards to discard for +2 Energy each");
+    if(card.returnBase) lines.push("Returned to base");
     if(card.destroyHand) lines.push(`Destroyed ${cards[p.hand[action.destroyIndex]].name}`);
     if(card.extraTurn) lines.push("Extra turn queued");
     if(card.remoteBanking) lines.push("Convert anywhere this turn");
@@ -17,6 +20,7 @@ export function effectMessages(before,after,action) {
     if(card.seize) lines.push("Site ownership secured");
     return {title:card.name,lines};
   }
+  if(action.type === "discardForEnergy")return {title:"Unburden",lines:[`Discarded ${cards[p.hand[action.index]].name}`,"+2 Energy"]};
   if(action.type === "resolveCombat" && after.cleared.includes(before.encounter.tile)) {
     amount(next.treasure-p.treasure,"carried treasure");
     amount(before.encounter.energy || 0,"Energy");

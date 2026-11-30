@@ -42,7 +42,7 @@ test("Courier shifts when its reusable engine is ready, but Journey does not qua
   p.deck = [];
   p.discard = [];
   assert.equal(courierPlan(s, p), "invest");
-  p.hand.push("magicalImbuement");
+  p.hand.push("magicalImbuement", "wander");
   assert.equal(courierPlan(s, p), "convert");
 });
 

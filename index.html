@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=16397e5662a4" />
-    <link rel="stylesheet" href="retro.css?v=16397e5662a4" />
+    <link rel="stylesheet" href="style.css?v=85f62d9cff23" />
+    <link rel="stylesheet" href="retro.css?v=85f62d9cff23" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -78,6 +78,12 @@
         </section>
       </aside>
     </main>
+    <dialog id="discard-choice" aria-labelledby="discard-choice-title">
+      <h2 id="discard-choice-title">Unburden</h2>
+      <p id="discard-choice-note"></p>
+      <div id="discard-choice-cards"></div>
+      <button id="finish-discard">Finish discarding</button>
+    </dialog>
     <dialog id="harvest" aria-labelledby="harvest-title" aria-describedby="harvest-help">
       <h2 id="harvest-title">Pioneer bonus</h2>
       <p id="harvest-help">You are first to harvest this site. Choose one card for your discard pile; the other stays on top of this resource pile.</p>
@@ -105,7 +111,7 @@
       </p>
       <button id="resolve-combat" autofocus>Resolve combat</button>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=16397e5662a4","./src/app.js":"./src/app.js?v=16397e5662a4","./src/board.js":"./src/board.js?v=16397e5662a4","./src/bots.js":"./src/bots.js?v=16397e5662a4","./src/card-art.js":"./src/card-art.js?v=16397e5662a4","./src/card-hand.js":"./src/card-hand.js?v=16397e5662a4","./src/content.js":"./src/content.js?v=16397e5662a4","./src/expedition-panel.js":"./src/expedition-panel.js?v=16397e5662a4","./src/flower-outlines.js":"./src/flower-outlines.js?v=16397e5662a4","./src/game.js":"./src/game.js?v=16397e5662a4","./src/market-panel.js":"./src/market-panel.js?v=16397e5662a4","./src/tile-art.js":"./src/tile-art.js?v=16397e5662a4","./src/turn-feedback.js":"./src/turn-feedback.js?v=16397e5662a4"}}</script>
-    <script type="module" src="src/app.js?v=16397e5662a4"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=85f62d9cff23","./src/app.js":"./src/app.js?v=85f62d9cff23","./src/board.js":"./src/board.js?v=85f62d9cff23","./src/bots.js":"./src/bots.js?v=85f62d9cff23","./src/card-art.js":"./src/card-art.js?v=85f62d9cff23","./src/card-hand.js":"./src/card-hand.js?v=85f62d9cff23","./src/content.js":"./src/content.js?v=85f62d9cff23","./src/expedition-panel.js":"./src/expedition-panel.js?v=85f62d9cff23","./src/flower-outlines.js":"./src/flower-outlines.js?v=85f62d9cff23","./src/game.js":"./src/game.js?v=85f62d9cff23","./src/market-panel.js":"./src/market-panel.js?v=85f62d9cff23","./src/tile-art.js":"./src/tile-art.js?v=85f62d9cff23","./src/turn-feedback.js":"./src/turn-feedback.js?v=85f62d9cff23"}}</script>
+    <script type="module" src="src/app.js?v=85f62d9cff23"></script>
   </body>
 </html>

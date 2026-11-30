@@ -25,8 +25,9 @@ const toasts=createEffectToasts(()=>{
   return root || $("effect-toasts");
 });
 function targetLabel(action) {
+  if(action.discardIndex !== undefined) return `Discard ${cards[state.players[state.active].hand[action.discardIndex]].name} (hand card ${action.discardIndex+1})`;
   if(action.destroyIndex !== undefined) return `Destroy ${cards[state.players[state.active].hand[action.destroyIndex]].name} (hand card ${action.destroyIndex+1})`;
-  if(action.mode) return action.mode === "energy" ? "+1 Energy" : "+2 Power and +1 Health";
+  if(action.mode) return action.mode === "energy" ? "+1 Energy" : "+1 Power and +1 Health";
   const tile = state.board.tiles[action.tile];
   return cards[state.players[state.active].hand[action.index]].seize
     ? `${tile.type === "training" ? "Training Camp" : "Recruitment Site"} ${tile.id} · ${state.owners[tile.id] === undefined ? "unowned" : `Player ${state.owners[tile.id] + 1}`}`
@@ -115,7 +116,7 @@ function render() {
   $("market-tray").classList.toggle("can-buy", actions.some(a=>a.type === "buy"));
   $("market-stock").textContent = `${state.market.deck.length} in reserve · Restocks at turn end. Purchases go to your discard pile. Pay with carried treasure.`;
   if (state.encounter || state.winner !== null) closeMarket();
-  $("hand").hidden = Boolean(state.encounter || state.harvestChoice);
+  $("hand").hidden = Boolean(state.encounter || state.harvestChoice || state.discardChoice);
   worldHand.update(handContext(actions));
   $("played-cards").replaceChildren();
   if (playedCards.length) {
@@ -134,7 +135,7 @@ function render() {
   $("action-count").textContent = $("actions").querySelectorAll(".action-menu-option:not(:disabled)").length || "";
   const end = actions.find(a => a.type === "end");
   $("end-turn").disabled = !end;
-  $("end-turn").title = state.harvestChoice ? "Choose your pioneer reward first" : state.encounter ? "Resolve combat before ending your turn" : state.winner !== null ? "Game finished" : "Finish your turn and draw a new hand";
+  $("end-turn").title = state.discardChoice ? "Finish discarding for Unburden first" : state.harvestChoice ? "Choose your pioneer reward first" : state.encounter ? "Resolve combat before ending your turn" : state.winner !== null ? "Game finished" : "Finish your turn and draw a new hand";
   if (state.encounter || state.winner !== null) closeActions();
   $("log").replaceChildren();
   state.log
@@ -147,6 +148,7 @@ function render() {
     });
   renderCombat();
   renderHarvest();
+  renderDiscardChoice();
   const svg = $("board");
   svg.replaceChildren();
   $("destination").textContent =
@@ -243,9 +245,24 @@ function render() {
       "aria-hidden": "true",
     });
   }
+  // One overlay above every terrain/flower border. Use actual hex edges and
+  // draw shared edges once so neighboring mountains have the same line weight.
+  const impassableEdges=new Map();
   for(const tile of tiles.filter(t=>t.type === "mountain")) {
-    element("polygon",{points:tile.vertices.map(id=>{const v=state.board.vertices[id];return `${tile.x+(v.x-tile.x)*.93},${tile.y+(v.y-tile.y)*.93}`;}).join(" "),class:"impassable-outline","aria-hidden":"true"});
+    tile.vertices.forEach((from,index,vertices)=>{
+      const to=vertices[(index+1)%vertices.length];
+      impassableEdges.set([from,to].sort().join("|"),[from,to]);
+    });
   }
+  const borderOverlay=element("g",{class:"impassable-border-layer","aria-hidden":"true","pointer-events":"none"});
+  const greyEdges=element("path",{
+    d:[...impassableEdges.values()].map(([from,to])=>{
+      const a=state.board.vertices[from],b=state.board.vertices[to];
+      return `M${a.x},${a.y}L${b.x},${b.y}`;
+    }).join(" "),
+    class:"impassable-outline",
+  });
+  borderOverlay.append(greyEdges);
   // Only explicit destination targets receive clicks. Tile faces are passive.
   const preview = element("g", {
     class: "move-preview",
@@ -349,6 +366,23 @@ function render() {
     });
   });
 }
+function renderDiscardChoice() {
+  const dialog=$("discard-choice");
+  if(!state.discardChoice) {if(dialog.open)dialog.close();return;}
+  closeActions();closeMarket();worldHand.reset();combatHand.reset();
+  $("discard-choice-note").textContent=`Discarded ${state.discardChoice.discarded} cards · gained ${state.discardChoice.discarded*2} Energy. Choose more cards, or finish.`;
+  $("discard-choice-cards").replaceChildren();
+  state.players[state.active].hand.forEach((id,index)=>{
+    const button=document.createElement("button"),{fragment,type}=cardFace(id);
+    button.className="game-card market-card";button.dataset.type=type;button.append(fragment);
+    button.setAttribute("aria-label",`Discard ${cards[id].name} for +2 Energy`);
+    button.onclick=()=>act({type:"discardForEnergy",index});
+    $("discard-choice-cards").append(button);
+  });
+  if(!dialog.open)dialog.showModal();
+}
+$("discard-choice").addEventListener("cancel",event=>event.preventDefault());
+$("finish-discard").onclick=()=>act({type:"finishDiscard"});
 function renderHarvest() {
   const dialog=$("harvest");
   if (!state.harvestChoice) { if(dialog.open) dialog.close(); return; }
@@ -465,7 +499,7 @@ $("turn").onclick = () => {
 };
 $("save").onclick = () => {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 10, state })], {
+    new Blob([JSON.stringify({ version: 11, state })], {
       type: "application/json",
     }),
   );

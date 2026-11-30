@@ -18,7 +18,7 @@ for (const [id, cash, value] of [["trinket", 5, 7], ["relic", 20, 25]]) {
     assert.equal(s.players[0].bank, cash);
     assert.equal(s.turn.movement, 0);
     const finiteMarket = [...s.market.deck, ...s.market.offers.filter(Boolean), ...s.market.deposited, ...s.destroyed.filter(x => marketDeck.includes(x))];
-    assert.equal(finiteMarket.length, 6);
+    assert.equal(finiteMarket.length, 8);
     s = createGame();
     s.players[0].hand = [id];
     s.turn.movement = 1;

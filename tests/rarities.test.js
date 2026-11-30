@@ -7,12 +7,12 @@ const count=(list,id)=>list.filter(x=>x===id).length;
 function visit(s,tile){s.players[s.active].position=tile.vertices[0];s.turn.movement=1;return applyAction(s,{type:'enter',tile:tile.id});}
 test('finite setup has exact rarity multiplicities and fixed starter/market counts',()=>{
  const s=createGame();
- for(const [type,total] of [['forage',20],['guild',18],['mine',6]]) {
+ for(const [type,total] of [['forage',20],['guild',19],['mine',6]]) {
   assert.equal(s.resourceDecks[type].length,total);
   for(const id of resources[type])assert.equal(count(s.resourceDecks[type],id),rarityCopies[cards[id].rarity]);
  }
  assert.equal(s.players[0].hand.length+s.players[0].deck.length,10);
- assert.equal(s.market.deck.length+s.market.offers.filter(Boolean).length,6);
+ assert.equal(s.market.deck.length+s.market.offers.filter(Boolean).length,8);
  assert.ok(Object.values(cards).every(card=>rarityCopies[card.rarity]));
 });
 test('pioneer takes the final card directly and empty piles never refill for another visitor',()=>{
@@ -35,7 +35,7 @@ test('pioneer may see identical copies and only the chosen copy leaves the finit
  assert.deepEqual(s.resourceDecks.forage,['hike']);assert.deepEqual(s.players[0].discard,['hike']);
  assert.deepEqual(loadGame({version:9,state:s}),s);
 });
-for(const [id,stat,value,draw] of [['goldPanning','treasure',1,1],['bolster','power',2,1],['momentum','movement',1,1],['sereneFocus',null,0,2],['transmutate','treasure',2,1],['empower','power',3,1],['refresh','movement',2,1]])test(`${id} grants its resource and draws the requested cards`,()=>{
+for(const [id,stat,value,draw] of [['goldPanning','treasure',1,1],['bolster','power',1,1],['momentum','movement',1,1],['sereneFocus',null,0,2],['transmutate','treasure',2,1],['empower','power',2,1],['refresh','movement',2,1]])test(`${id} grants its resource and draws the requested cards`,()=>{
  let s=createGame();s.players[0].hand=[id];s.players[0].deck=['barter','strike','wander'];
  s=applyAction(s,{type:'play',index:0});
  assert.equal(s.players[0].hand.length,draw);
@@ -50,7 +50,7 @@ test('Clear the Way requires exactly one explicit mode, on the map and in combat
   assert.deepEqual(plays,[{type:'play',index:0,mode:'energy'},{type:'play',index:0,mode:'power'}]);
   assert.throws(()=>applyAction(s,{type:'play',index:0}));
   s=applyAction(s,{type:'play',index:0,mode});
-  assert.equal(s.turn.movement,mode==='energy'?1:0);assert.equal(s.turn.power,mode==='power'?2:0);
+  assert.equal(s.turn.movement,mode==='energy'?1:0);assert.equal(s.turn.power,mode==='power'?1:0);
  }
  assert.match(describeCard(cards.clearTheWay).join(' '),/Choose one/);
 });

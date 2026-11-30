@@ -4,7 +4,7 @@ import { cardArtwork } from "./card-art.js";
 function identity(card) {
   if (card.treasure || card.name === "Trinket" || card.name === "Relic") return "treasure";
   if (card.choice) return "energy";
-  if (card.teleport || card.extraTurn || card.seize || card.remoteBanking) return "arcane";
+  if (card.teleport || card.returnBase || card.discardAny || card.extraTurn || card.seize || card.remoteBanking) return "arcane";
   if (card.movement) return "energy";
   if (card.power) return "power";
   if (card.health) return "health";
@@ -20,7 +20,10 @@ function textElement(tag, className, text) {
 export function describeCard(card) {
   const lines = ["movement", "power", "health"].filter(k => card[k]).map(k =>
     `+${card[k]} ${k === "movement" ? "Energy" : k[0].toUpperCase() + k.slice(1)}`);
-  if (card.choice) lines.push("Choose one: +1 Energy or +2 Power and +1 Health.");
+  if (card.choice) lines.push("Choose one: +1 Energy or +1 Power and +1 Health.");
+  if (card.discardHand) lines.push("Discard a card from your hand.");
+  if (card.discardAny) lines.push("Discard any number of cards from your hand. +2 Energy for each card discarded.");
+  if (card.returnBase) lines.push("Return to your base.");
   if (card.destroyHand) lines.push("Destroy a card from your hand.");
   if (card.teleport) lines.push("Move to a Guild you have already explored.");
   if (card.extraTurn) lines.push("Take an extra turn after this turn ends.");
@@ -134,9 +137,9 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget }) {
     if (selected !== null && choices(selected).length) {
       const available = choices(selected);
       controls.append(textElement("span", "selected-card-name", cards[context.hand[selected]].name));
-      if (available[0].tile || available[0].mode || available[0].destroyIndex !== undefined) {
+      if (available[0].tile || available[0].mode || available[0].destroyIndex !== undefined || available[0].discardIndex !== undefined) {
         const select = document.createElement("select");
-        select.setAttribute("aria-label", available[0].destroyIndex !== undefined ? "Card to destroy" : available[0].mode ? "Card effect" : "Card destination");
+        select.setAttribute("aria-label", available[0].discardIndex !== undefined ? "Card to discard" : available[0].destroyIndex !== undefined ? "Card to destroy" : available[0].mode ? "Card effect" : "Card destination");
         available.forEach((a, i) => {
           const option = textElement("option", "", targetLabel(a));
           option.value = i; select.append(option);

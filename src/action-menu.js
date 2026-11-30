@@ -12,7 +12,7 @@ export function travelDescription(state, action) {
 }
 // Presentation-only unavailable choices never enter the legal action API.
 export function unavailableActions(state,actions) {
-  if(state.winner !== null || state.encounter || state.harvestChoice)return [];
+  if(state.winner !== null || state.encounter || state.harvestChoice || state.discardChoice)return [];
   const p=state.players[state.active], rows=[],known=new Set(actions.map(a=>JSON.stringify(a)));
   const add=(action,reason)=>{if(!known.has(JSON.stringify(action)))rows.push({action,reason});};
   const onTile=p.position.startsWith("t:"),tile=onTile?state.board.tiles[p.position.slice(2)]:null;

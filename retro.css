@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=16397e5662a4");
-  --paper-grain: url("assets/mottled-parchment.svg?v=16397e5662a4");
+  --grain: url("assets/rough-stone.svg?v=85f62d9cff23");
+  --paper-grain: url("assets/mottled-parchment.svg?v=85f62d9cff23");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {
@@ -332,7 +332,13 @@ summary { cursor: pointer; font: 14px/1.4 Georgia,serif; color: #dec891; }
 .card-rarity.rarity-common { background: #63ba55; }
 .card-rarity.rarity-uncommon { background: #568fdf; }
 .card-rarity.rarity-rare { background: #d8544d; }
-.impassable-outline { fill: none; stroke: #969994; stroke-width: .045; pointer-events: none; }
+.impassable-outline { fill: none; stroke: #969994; stroke-width: .035; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .visited-site-marker { stroke: #080b08; stroke-width: .035; pointer-events: none; }
 .action-menu-option:disabled { opacity: .48; cursor: not-allowed; filter: saturate(.35); }
 .action-menu-option:disabled:hover { background: var(--grain),#34382d; }
+#discard-choice { width: min(780px,calc(100vw - 28px)); max-height: 90dvh; overflow-y: auto; padding: 20px; color: #e6d8b3; border: 4px ridge #85836c; background: var(--grain),#353b2e; }
+#discard-choice::backdrop { background: #080b08c9; }
+#discard-choice-note { font: 16px/1.5 Georgia,serif; }
+#discard-choice-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,165px)); justify-content: center; gap: 12px; }
+#discard-choice-cards .game-card { width: 100%; min-height: 244px; text-align: left; }
+#finish-discard { position: sticky; bottom: 0; display: block; margin: 15px auto 0; min-width: 190px; font-size: 15px; }
