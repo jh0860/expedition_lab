@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame,applyAction,legalActions,loadGame} from '../src/game.js';
+import {isExplored,resources} from '../src/content.js';
+for(const type of Object.keys(resources))test(`${type}: exploration records harvesting, globally and personally`,()=>{
+ let s=createGame();const tile=Object.values(s.board.tiles).find(t=>t.type===type);
+ s.players[0].position=tile.vertices[0];s.turn.movement=2;
+ assert.equal(isExplored(s,tile.id),false);
+ assert.equal(isExplored(s,tile.id,0),false);
+ s=applyAction(s,{type:'enter',tile:tile.id});
+ assert.equal(isExplored(s,tile.id),true);assert.equal(isExplored(s,tile.id,0),true);assert.equal(isExplored(s,tile.id,1),false);
+ if(s.harvestChoice)s=applyAction(s,{type:'chooseHarvest',index:0});
+ s=loadGame({version:13,state:s});assert.equal(isExplored(s,tile.id),true);
+ assert.equal(isExplored(s,s.players[0].base),false);
+});
+test('Passage to a Guild explored only by a rival grants your first reward without another pioneer bonus',()=>{
+ let s=createGame();const guild=Object.values(s.board.tiles).find(t=>t.type==='guild');
+ s.players[0].position=guild.vertices[0];s.turn.movement=1;
+ s=applyAction(s,{type:'enter',tile:guild.id});s=applyAction(s,{type:'chooseHarvest',index:0});
+ const top=s.resourceDecks.guild.at(-1),count=s.resourceDecks.guild.length;
+ s=applyAction(s,{type:'end'});s.players[1].hand=['arcanePassage'];
+ assert.equal(isExplored(s,guild.id,1),false);
+ assert.ok(legalActions(s).some(a=>a.type==='play' && a.tile===guild.id));
+ s=applyAction(s,{type:'play',index:0,tile:guild.id});
+ assert.equal(s.players[1].position,`t:${guild.id}`);assert.equal(isExplored(s,guild.id,1),true);
+ assert.equal(s.harvestChoice,null);assert.deepEqual(s.players[1].discard,['arcanePassage',top]);
+ assert.equal(s.resourceDecks.guild.length,count-1);assert.equal(s.turn.movement,0);
+ s.players[1].hand=['arcanePassage'];s=applyAction(s,{type:'play',index:0,tile:guild.id});
+ assert.equal(s.resourceDecks.guild.length,count-1);
+});

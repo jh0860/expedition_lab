@@ -293,16 +293,26 @@ export function drawIcon(ctx, type, x, y, size) {
     ctx.fillText("E", labelR, 0);
     ctx.fillText("W", -labelR, 0);
   } else if (type === "TOWN") {
-    // House silhouette
+    // A low, thatched expedition hut; TOWN remains the saved terrain key.
+    ctx.fillStyle = "#bba57e";
+    ctx.fillRect(-s * 0.48, 0, s * 0.96, s * 0.53);
     ctx.beginPath();
-    ctx.moveTo(0, -s * 0.75);
-    ctx.lineTo(s * 0.65, -s * 0.1);
-    ctx.lineTo(-s * 0.65, -s * 0.1);
-    ctx.closePath();
+    ctx.ellipse(0, s * 0.53, s * 0.48, s * 0.16, 0, 0, Math.PI);
     ctx.fill();
-    ctx.fillRect(-s * 0.45, -s * 0.1, s * 0.9, s * 0.85);
-    ctx.fillStyle = "#6a6050";
-    ctx.fillRect(-s * 0.15, s * 0.2, s * 0.3, s * 0.55);
+    ctx.fillStyle = "#d7c28d";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.22, -s * 0.6);
+    ctx.lineTo(s * 0.2, -s * 0.6);
+    ctx.lineTo(s * 0.76, s * 0.12);
+    ctx.quadraticCurveTo(0, s * 0.37, -s * 0.76, s * 0.12);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#8b774e";ctx.lineWidth=.7;
+    for(const offset of [-.4,0,.4]) {
+      ctx.beginPath();ctx.moveTo(offset*s*.35,-s*.43);
+      ctx.lineTo(offset*s*1.45,s*.13);ctx.stroke();
+    }
+    ctx.fillStyle = "#40392c";
+    ctx.fillRect(-s * 0.13, s * 0.28, s * 0.26, s * 0.36);
   }
 
   ctx.restore();

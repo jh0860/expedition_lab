@@ -68,7 +68,7 @@ test('converting a played card removes its reshuffle protection without returnin
  const stock=[...s.resourceDecks.forage];
  s=applyAction(s,{type:'play',index:0});assert.deepEqual(s.turn.playedCards,['momentum']);
  s=applyAction(s,{type:'deposit',zone:'discard',index:0});
- assert.deepEqual(s.turn.playedCards,[]);assert.equal(s.players[0].bank,3);
+ assert.deepEqual(s.turn.playedCards,[]);assert.equal(s.players[0].bank,1);
  assert.deepEqual(s.resourceDecks.forage,stock);
 });
 test('legacy stock migration counts owned cards and keeps the previous next reward on top',()=>{

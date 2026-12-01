@@ -23,9 +23,9 @@ export function describeCard(card) {
   if (card.choice) lines.push("Choose one: +1 Energy or +1 Power and +1 Health.");
   if (card.discardHand) lines.push("Discard a card from your hand.");
   if (card.discardAny) lines.push("Discard any number of cards from your hand. +2 Energy for each card discarded.");
-  if (card.returnBase) lines.push("Return to your base.");
-  if (card.destroyHand) lines.push("Destroy a card from your hand.");
-  if (card.teleport) lines.push("Move to a Guild you have already explored.");
+  if (card.returnBase) lines.push("Return to your home hut.");
+  if (card.destroyHand) lines.push(card.destroyPlayed ? "Destroy a card from your hand or cards played this turn, including Toss." : "Destroy a card from your hand.");
+  if (card.teleport) lines.push("Move to any explored Guild.");
   if (card.extraTurn) lines.push("Take an extra turn after this turn ends.");
   if (card.draw) lines.push(`Draw ${card.draw} card${card.draw === 1 ? "" : "s"}.`);
   if (card.treasure) lines.push(`Gain ${card.treasure} carried treasure.`);

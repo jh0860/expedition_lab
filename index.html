@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=99f49dade63e" />
-    <link rel="stylesheet" href="retro.css?v=99f49dade63e" />
+    <link rel="stylesheet" href="style.css?v=354e012d6772" />
+    <link rel="stylesheet" href="retro.css?v=354e012d6772" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -16,7 +16,10 @@
           <strong id="status" aria-live="polite"></strong>
           <details class="table-help">
             <summary>Board guide</summary>
+            <p class="setting-intro">In a land new to your kingdom, ancient guardians watch the forests and established settlements, Guilds, and camps hold knowledge you have yet to discover. You are one of several explorers competing for the Crown’s favor. Set out from your encampment, uncover its secrets, and return with discoveries and treasure.</p>
+            <p id="standing-help"></p>
             <p id="resource-stock"></p>
+            <p>Explored means harvested by any player. Explored by you means harvested by your troop. Colored dots show who explored a resource tile. Arcane Passage reaches any explored Guild.</p>
             <p>Play cards for Energy. Moving, entering, and exiting each cost 1 Energy. Hover or focus a gold destination to preview it.</p>
             <p>Forests have guardians: Forest 1 Power / 3 Health; Dark 3 / 6; Black 6 / 10. Mountain blocked. Black outlines group each seven-hex flower.</p>
           </details>
@@ -89,7 +92,7 @@
     </dialog>
     <dialog id="harvest" aria-labelledby="harvest-title" aria-describedby="harvest-help">
       <h2 id="harvest-title">Pioneer bonus</h2>
-      <p id="harvest-help">You are first to harvest this site. Choose one card for your discard pile; the other stays on top of this resource pile.</p>
+      <p id="harvest-help">You are first to explore (harvest) this site. Choose one card for your discard pile; the other stays on top of this resource pile.</p>
       <div id="harvest-cards"></div>
     </dialog>
     <dialog
@@ -99,7 +102,7 @@
     >
       <h2 id="combat-title">Encounter</h2>
       <p id="combat-help">
-        Play cards to prepare, then resolve the fight. Power, Health, and Speed bonuses
+        Play cards to prepare, then fight or flee to your entry vertex at no additional Energy cost. Power, Health, and Speed bonuses
         last for the rest of this turn. Energy bonuses remain available if you
         win.
       </p>
@@ -107,6 +110,7 @@
         <div id="combat-arena" class="combat-arena"></div>
         <div class="drop-instruction" aria-hidden="true">Release to prepare your troop</div>
       </div>
+      <div id="combat-wallet" class="combat-wallet" aria-label="Carried treasure"></div>
       <div id="combat-hand"></div>
       <p id="combat-note">
         Higher Speed attacks first; equal Speed is decided by a coin flip. Defeat
@@ -114,9 +118,9 @@
       </p>
       <p id="combat-status" role="status" aria-live="polite"></p>
       <button id="skip-combat" hidden>Skip animation</button>
-      <button id="resolve-combat" autofocus>Fight</button>
+      <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=99f49dade63e","./src/app.js":"./src/app.js?v=99f49dade63e","./src/board.js":"./src/board.js?v=99f49dade63e","./src/bots.js":"./src/bots.js?v=99f49dade63e","./src/card-art.js":"./src/card-art.js?v=99f49dade63e","./src/card-hand.js":"./src/card-hand.js?v=99f49dade63e","./src/combat-table.js":"./src/combat-table.js?v=99f49dade63e","./src/combat.js":"./src/combat.js?v=99f49dade63e","./src/content.js":"./src/content.js?v=99f49dade63e","./src/expedition-panel.js":"./src/expedition-panel.js?v=99f49dade63e","./src/flower-outlines.js":"./src/flower-outlines.js?v=99f49dade63e","./src/game.js":"./src/game.js?v=99f49dade63e","./src/market-panel.js":"./src/market-panel.js?v=99f49dade63e","./src/tile-art.js":"./src/tile-art.js?v=99f49dade63e","./src/turn-feedback.js":"./src/turn-feedback.js?v=99f49dade63e"}}</script>
-    <script type="module" src="src/app.js?v=99f49dade63e"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=354e012d6772","./src/app.js":"./src/app.js?v=354e012d6772","./src/board.js":"./src/board.js?v=354e012d6772","./src/bots.js":"./src/bots.js?v=354e012d6772","./src/card-art.js":"./src/card-art.js?v=354e012d6772","./src/card-hand.js":"./src/card-hand.js?v=354e012d6772","./src/combat-table.js":"./src/combat-table.js?v=354e012d6772","./src/combat.js":"./src/combat.js?v=354e012d6772","./src/content.js":"./src/content.js?v=354e012d6772","./src/expedition-panel.js":"./src/expedition-panel.js?v=354e012d6772","./src/flower-outlines.js":"./src/flower-outlines.js?v=354e012d6772","./src/game.js":"./src/game.js?v=354e012d6772","./src/market-panel.js":"./src/market-panel.js?v=354e012d6772","./src/tile-art.js":"./src/tile-art.js?v=354e012d6772","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=354e012d6772","./src/turn-feedback.js":"./src/turn-feedback.js?v=354e012d6772"}}</script>
+    <script type="module" src="src/app.js?v=354e012d6772"></script>
   </body>
 </html>

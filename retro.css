@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=99f49dade63e");
-  --paper-grain: url("assets/mottled-parchment.svg?v=99f49dade63e");
+  --grain: url("assets/rough-stone.svg?v=354e012d6772");
+  --paper-grain: url("assets/mottled-parchment.svg?v=354e012d6772");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {
@@ -402,3 +402,36 @@ summary { cursor: pointer; font: 14px/1.4 Georgia,serif; color: #dec891; }
   .combat-card-note { font-size:10px; min-height:39px; }
 }
 @media(prefers-reduced-motion:reduce) { .health-fill { transition:none; } }
+
+/* Wooden coin pieces and a secured Standing dial echo the tabletop resources. */
+.coin-supply { display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:9px;max-width:240px; }
+.table-coin { display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;box-sizing:border-box;border-radius:50%;font:bold 10px Georgia,serif; }
+.coin-slot { border:1px solid #665b42;background:#191c16;color:transparent;box-shadow:inset 1px 1px 3px #0009; }
+.coin-slot.is-filled,.flying-coin { border:2px ridge #bd9850;background:var(--grain),radial-gradient(circle at 35% 30%,#d6b56b,#9b7138 65%,#60401f);color:#59401c;box-shadow:inset 0 0 0 1px #e1be733f,1px 2px 2px #0009; }
+.standing-owner { font-size:11px;color:#d0c4a6;margin-bottom:5px; }
+.standing-row { display:flex;align-items:center;gap:10px; }
+.standing-dial { display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 4px;border:3px ridge #a5a08b;border-radius:50%;background:var(--grain),radial-gradient(#484d42,#20271f);box-shadow:inset 0 0 0 2px #161c16,1px 2px 4px #0009; }
+.standing-number { font:bold 23px Georgia,serif;color:#ece1be;font-variant-numeric:tabular-nums; }
+.standing-caption { font:15px Georgia,serif;color:#e4d3a7; }
+.standing-caption small { display:block;margin-top:3px;font:10px Verdana,sans-serif;color:#b8b69e; }
+.standing-track { height:4px;background:#171e16;margin-top:7px;border:1px inset #706e58; }
+.standing-track span { display:block;height:100%;background:#91a27c; }
+.score { padding:9px 11px; }
+.combat-wallet { max-width:250px;margin:10px auto;padding:8px 12px;border:2px inset #89785b;background:var(--grain),#2c2c23;text-align:center; }
+.combat-wallet .coin-supply { margin-left:auto;margin-right:auto; }
+.treasure-effects { position:fixed;inset:0;z-index:10000;pointer-events:none;overflow:hidden; }
+.treasure-effects * { pointer-events:none; }
+.flying-coin { position:absolute;width:25px;height:25px;font-size:14px;will-change:transform,opacity; }
+.flying-coin.conversion-seal { border-radius:4px;background:var(--paper-grain),#b6b69b;border-color:#d8d5b9;color:#3d5138; }
+.treasure-receipt { position:absolute;top:clamp(80px,15vh,160px);right:18px;max-width:min(310px,calc(100vw - 36px));padding:11px 15px;border:3px ridge #a28d5d;border-radius:3px 6px 4px 3px;background:var(--grain),#2d3027f2;box-shadow:2px 5px 12px #0009;color:#e5cb8b;font:bold 15px/1.4 Georgia,serif; }
+.treasure-receipt small { display:block;color:#bcc8a9;font:12px/1.5 Georgia,serif; }
+.transaction-card,.transaction-convert { color:#d2dfbd; }
+.transaction-lost,.transaction-spend,.transaction-capacity { color:#d7b998;font-size:13px; }
+@media(max-width:600px) {
+  .treasure-receipt { top:12px;right:12px;max-width:calc(100vw - 24px);font-size:14px; }
+}
+.combat-decisions { display:flex;gap:10px;align-items:stretch;margin-top:8px; }
+.combat-decisions #resolve-combat { flex:1;width:auto;margin:0; }
+#flee-combat { flex:1;padding:10px;border:3px outset #85816b;background:var(--grain),#3b4035;color:#e0d5b4; }
+#flee-combat[hidden] { display:none; }
+@media(max-width:480px) { .combat-decisions { flex-direction:column-reverse; } }

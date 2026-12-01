@@ -1,3 +1,4 @@
+import { renderCoinSupply } from "./treasure-feedback.js";
 import { playerStats } from "./content.js";
 
 const icons = {
@@ -61,7 +62,7 @@ export function renderExpedition(root, state, color) {
   meter.setAttribute("role","meter"); meter.setAttribute("aria-label","Treasure carrying capacity");
   meter.setAttribute("aria-valuemin","0"); meter.setAttribute("aria-valuemax",String(state.config.carry)); meter.setAttribute("aria-valuenow",String(p.treasure));
   const fill=node("span",""); fill.style.width=`${Math.min(100,p.treasure/state.config.carry*100)}%`; meter.append(fill);
-  purse.append(purseTop,meter); root.append(purse);
+  purse.append(purseTop,meter); renderCoinSupply(purse,p.treasure,state.config.carry,state.active); root.append(purse);
 
   const piles=node("dl","expedition-piles");
   for(const [label,count] of [["Hand",p.hand.length],["Draw pile",p.deck.length],["Discard",p.discard.length]]) {

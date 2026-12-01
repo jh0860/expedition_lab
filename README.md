@@ -2,6 +2,12 @@
 
 A dependency-free JavaScript prototype for a competitive exploration and deckbuilding game. Browser pass-and-play and Node simulations use the same rules engine.
 
+## Setting
+
+In a land new to your kingdom, ancient guardians watch the forests and established settlements, Guilds, and camps hold knowledge you have yet to discover. You are one of several explorers competing for the Crown’s favor. Set out from your encampment, uncover its secrets, and return with discoveries and treasure. The first explorer to reach 50 Standing earns the Crown’s favor and wins.
+
+The land is inhabited; it is new to the explorers’ kingdom, not uninhabited. The central settlement is an expedition encampment, with a marketplace and a home hut for each explorer. Standing represents favor with the Crown.
+
 ## Run locally
 
 Use Node 20.11 or newer. Extract the download and run this command from the folder containing package.json:
@@ -14,7 +20,7 @@ Open http://localhost:8080. Select a seed, player count and map size, then choos
 
 ## Pioneer rewards
 
-The first player to harvest each individual Foraging Site, Guild, or Mine looks at the top two cards of its shared resource pile and chooses one for their discard pile. The other card stays on top, so the next harvest of that resource type receives it (or sees it among a new pioneer choice). Later visitors to the same tile receive the top card normally; each player still harvests each tile only once.
+The first player to harvest each individual Foraging Site, Guild, or Mine looks at the top two cards of its shared resource pile and chooses one for their discard pile. The other card stays on top, so the next harvest of that resource type receives it (or sees it among a new pioneer choice). Later players exploring the same tile receive the top card normally; each player still harvests each tile only once.
 
 Resource piles are finite, shuffled once at game setup, and shared by all sites of the same type. Common cards (green dot) have 3 copies, uncommon cards (blue dot) 2, and rare cards (red dot) 1. There are 20 Foraging cards, 19 Guild cards, and 6 Mine cards. No pile refills, including after a card is destroyed or converted. The first harvest at a tile chooses between two if available; if only one remains, take it directly; an empty pile gives no card. Board guide shows remaining stock.
 
@@ -24,13 +30,15 @@ Resource piles are finite, shuffled once at game setup, and shared by all sites 
 | Guild | Healer, Transmute, Recycle, Arcane Passage | Magical Imbuement, Serene Focus | Alchemy, Empower, Refresh |
 | Mine | Precious Cache | Ancient Blessing | Relic |
 
-Clear the Way chooses +1 Energy or +1 Power/+1 Health. Gold Panning gives +1 treasure and draws one; Bolster gives +1 Power/+1 Health and draws one; Momentum gives +1 Energy and draws one. Transmute gives +2 treasure; rare Alchemy gives +2 treasure and draws one (their names were swapped without changing their effects, rarities or other properties). Empower gives +2 Power/+2 Health and draws one; Refresh gives +2 Energy and draws one. Serene Focus draws two. Resource card conversion values are unchanged. Starter cards retain the fixed 5 Wander / 2 Strike / 3 Barter starting deck.
+Clear the Way chooses +1 Energy or +1 Power/+1 Health. Gold Panning gives +1 treasure and draws one; Bolster gives +1 Power/+1 Health and draws one; Momentum gives +1 Energy and draws one. Transmute gives +2 treasure; rare Alchemy gives +2 treasure and draws one (their names were swapped without changing their effects, rarities or other properties). Empower gives +2 Power/+2 Health and draws one; Refresh gives +2 Energy and draws one. Serene Focus draws two. Ordinary Foraging cards convert for 1 Standing, Guild cards for 2, and Mine cards for 10; Trinket remains 7 and Relic 25. Starter cards retain the fixed 5 Wander / 2 Strike / 3 Barter starting deck.
 
 Supply Cache opens a discard-choice pop-up after being played, then draws two after your selection; it no longer grants Health. Discarded cards are eligible for reshuffles immediately, while played reusable cards remain held out until turn end. Strike gives +1 Power/+1 Health; Wild Might gives +2 Power/+1 Health; Healer gives +5 Health; Magical Imbuement gives +2 Energy/+2 Power/+2 Health; Ancient Blessing gives +6 Energy/+5 Power/+5 Health.
 
-Arcane Passage only teleports to a Guild that the active player has previously visited. Another player's exploration does not unlock it. Reach new Guilds on foot. Teleporting to an explored Guild does not harvest it again.
+**Explored** means a resource tile (Foraging Site, Guild, or Mine) has been harvested by at least one player. **Explored by you** means your own troop has harvested it. Revealing a tile or standing on an adjacent vertex does not explore it. Each player may harvest each resource tile once; a depleted pile still records that player’s exploration but awards no card.
 
-Toss (common Foraging, conversion 3) destroys another card from your hand. Recycle (common Guild, conversion 5) destroys another card from your hand, then draws one. Play the card, then choose another hand card from the pop-up; neither card can be played alone. Destruction is permanent, yields no Standing, and never returns a card to resource stock. Both Toss and Recycle are reusable.
+Arcane Passage teleports to any explored Guild, including one explored only by another player. Unexplored Guilds must first be reached without Passage. If the destination has not been explored by you, arrival harvests it for you and grants the usual top card if stock remains; it does not grant another pioneer bonus. Returning to a Guild explored by you grants no further card. Teleportation costs no Energy; exiting costs 1 Energy. Player-colored dots identify who has explored each resource tile.
+
+Toss (common Foraging, conversion 1) destroys exactly one card from your hand or cards you played this turn, including Toss itself. It draws no cards and can be played alone to destroy itself. Choose the target after playing Toss; the pop-up labels cards as In hand or Played this turn. Effects already generated by a destroyed card remain for the turn. Older discard cards, draw-deck cards, opponents’ cards and already-destroyed cards cannot be targeted. Recycle (common Guild, conversion 2) still destroys another hand card, then draws one, and cannot be played alone. Destruction is permanent, yields no Standing, and never returns a card to resource stock. Toss remains reusable unless destroyed.
 
 Health bonuses increase full effective Health for every encounter that turn with no base-Health cap: Healer gives a standard troop 7 effective Health, or 8 with Fighter. Damage does not persist between fights. Site/troop/guardian stats are unchanged. Destroy-on-use cards explicitly say so inside their rules box, including Trinket, Relic and market cards.
 
@@ -38,14 +46,14 @@ Mountains have a thin grey border on their exact hex edges, drawn in a dedicated
 
 Played reusable cards enter discard and can still be converted, but are held out of reshuffles until turn end. Draw cards can reshuffle other discarded cards normally. This prevents reusable draw cards from recycling themselves indefinitely in one turn. The pioneer choice pauses all other game actions and costs no additional Energy.
 
-Version 9 and newer saves preserve finite stock, cards already awarded, pending choices, and played-card reshuffle protection. Legacy saves reconstruct finite stock from known owned/destroyed cards, keeping valid remaining pile order; older converted cards cannot be reconstructed. New games give the exact listed stock. Previously visited resource tiles remain harvested.
+Version 9 and newer saves preserve finite stock, cards already awarded, pending choices, and played-card reshuffle protection. Legacy saves reconstruct finite stock from known owned/destroyed cards, keeping valid remaining pile order; older converted cards cannot be reconstructed. New games give the exact listed stock. Previously harvested resource tiles remain explored.
 
 Both Training Camps and Recruitment Sites are free when unowned, and cost 3 carried treasure to take over. Bonuses stay independent and do not stack across sites of the same type.
 
 | Guardian | Power | Health | Speed | Carried treasure | Energy on victory |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Forest | 1 | 3 | 2 | 2 | 1 |
-| Dark Forest | 3 | 6 | 3 | 5 | 1 |
+| Dark Forest | 3 | 6 | 3 | 3 | 1 |
 | Black Forest | 6 | 10 | 4 | 10 | 1 |
 
 Higher Speed attacks first; equal Speed uses a coin flip. Troops have base Speed 2, with +1 from owning Scout. Wild Might and Magical Imbuement give +1 Speed this turn; Ancient Blessing gives +3 Speed this turn. Speed stacks and resets with other temporary bonuses at turn end. Health still resets for each encounter.
@@ -64,6 +72,12 @@ The fantasy skin uses mottled olive-gray stone frames and panels, subtly worn ed
 
 The Current Expedition ledger shows available Energy, effective Power and Health (including site and card bonuses), carried treasure with its capacity bar, and separate hand/draw/discard counts. Ownership badges and active Banker permission appear when applicable.
 
+## Physical treasure feedback
+
+Carried treasure appears as wooden coin tokens in a twenty-slot supply, including a compact supply in combat. Each player has a separate stone Standing counter and progress track. Gaining treasure sends a brief stream of coins toward the supply; converting treasure moves coins toward Standing and counts the dial upward. Converting a card uses a parchment seal instead of coins, making clear that the card awards Standing directly. Purchases and defeat show treasure spent or lost. Receipts use actual amounts after the carry limit, with excess treasure explicitly left behind. Combat rewards animate when Continue returns to the board.
+
+Feedback is brief, ignores pointer input, and never delays actions or changes rules/save data. Reduced-motion preferences omit flights and use immediate counters. Starting/loading a game clears transient effects. Bot action steps show feedback; full-turn fast-forward and headless simulations retain their immediate resolution.
+
 ## Resources and conversion
 
 | Resource         | Purpose                                                                 |
@@ -71,6 +85,8 @@ The Current Expedition ledger shows available Energy, effective Power and Health
 | Standing         | Abstract victory progress. Reach 50 to win. Secure and cannot be spent. |
 | Carried treasure | Persistent currency that can be spent or lost on defeat.                |
 | Energy           | Temporary action resource supplied by cards and the Scout bonus.     |
+
+Card conversion values are based on source: starter cards 1 Standing, ordinary Foraging cards 1, Guild cards 2, ordinary Mine cards 10, marketplace cards 5. Trinket is 7 and Relic is 25. All card conversions still cost 1 Energy, including played cards; already-generated effects remain for the turn. Carried-treasure effects are unchanged. Existing saves use these current card values without changing Standing already earned.
 
 Convert all carried treasure to Standing for free inside your base. Convert any one owned card from hand, discard pile, or draw deck for its conversion value in Standing, paying 1 Energy. The selected card is permanently removed, the remaining draw deck is shuffled, and all other hand/discard cards stay where they are. The hand is not refilled. Draw-deck choices display alphabetically so the shuffled order is not revealed.
 
@@ -80,7 +96,7 @@ Nonconsumable cards can be played and then converted from discard in the same tu
 
 ## Combat and ownership
 
-Entering an uncleared forest opens a preparation dialog. Play cards, then click Fight. Illustrated troop and guardian cards show effective Power, Health and Speed, with a separate current-health number and bar. Buffs update the cards during preparation. Combat plays out strike by strike: the attacker lunges, the defender flashes, and damage reduces its health at impact. Continue returns to the board after reviewing the result; Skip animation jumps to the result. Reduced-motion preferences minimize movement and flashing. Bot turn fast-forward and headless simulations still resolve immediately. Arcane Passage and Seize Control cannot be played in that window. World actions, including conversion, remain locked until combat resolves. Power and Health bonuses stack and last through the turn. Every fight uses full effective Health; persistent damage remains tabled.
+Entering an uncleared forest opens a preparation dialog. Play cards, then click Fight or Flee. Flee returns to the exact vertex used to enter, costs no additional Energy, does not refund entry Energy, leaves the guardian uncleared, and keeps your turn, treasure and played-card bonuses. It is available only during preparation, before Fight is clicked. It cannot move you to a different vertex or bypass the forest. Illustrated troop and guardian cards show effective Power, Health and Speed, with a separate current-health number and bar. Buffs update the cards during preparation. Combat plays out strike by strike: the attacker lunges, the defender flashes, and damage reduces its health at impact. Continue returns to the board after reviewing the result; Skip animation jumps to the result. Reduced-motion preferences minimize movement and flashing. Bot turn fast-forward and headless simulations still resolve immediately. Arcane Passage and Seize Control cannot be played in that window. World actions, including conversion, remain locked until you fight or flee. Power and Health bonuses stack and last through the turn. Every fight uses full effective Health; persistent damage remains tabled.
 
 A player may own one Training Camp and one recruitment site. Both site types are free to claim when unowned after entering; taking either from a rival costs 3 carried treasure. Recruitment Sites grant Scout (+1 Energy/+1 Speed). Training Camps grant Fighter. Losing either site removes only its corresponding bonus. Ownership survives defeat. Opportunist acquires unowned sites only when it owns none of that type, and otherwise seeks rival-owned replacements.
 
@@ -99,9 +115,9 @@ One shared eight-card market deck has one copy of each unique card. Two offers a
 | Unburden | 5 | Discard any number of hand cards; +2 Energy per discarded card |
 | Home Sweet Home | 5 | Return to base, then draw one card |
 
-Unburden opens a mandatory decision window: discard cards individually for +2 Energy each, then finish; zero cards is allowed. No other actions can occur until the choice is finished. It works during combat preparation. Home Sweet Home works on the world map, keeps carried treasure and bonuses, and does not automatically convert treasure; it cannot bypass combat. Both new cards convert for 5 Standing. Existing market conversion values remain unchanged despite all purchase prices becoming 5.
+Unburden opens a mandatory decision window: discard cards individually for +2 Energy each, then finish; zero cards is allowed. No other actions can occur until the choice is finished. It works during combat preparation. Home Sweet Home works on the world map, keeps carried treasure and bonuses, and does not automatically convert treasure; it cannot bypass combat. All eight marketplace cards cost 5 carried treasure to buy and convert for 5 Standing.
 
-Every market card is destroyed on play, like exile, and cannot then be converted. An unused copy can instead be converted for its printed conversion value in Standing. Banker converts carried treasure for free; each remote card conversion still costs 1 Energy and shuffles the remaining draw deck. The card named Banker keeps its name.
+Every market card is destroyed on play, like exile, and cannot then be converted. An unused copy can instead be converted for 5 Standing, paying the normal 1 Energy conversion cost. Banker converts carried treasure for free; each remote card conversion still costs 1 Energy and shuffles the remaining draw deck. The card named Banker keeps its name.
 
 ## Courier's investment and conversion plan
 
@@ -172,7 +188,7 @@ Trinket can be played and destroyed for 5 carried treasure, or converted normall
 
 ## Unified treasure economy
 
-Barter, Alchemy, and Precious Cache now generate 1, 2, and 5 carried treasure respectively. There is no separate Coin pool. Treasure is persistent, spendable, limited to 20, vulnerable to defeat, and freely convertible to Standing at base or under Banker. Income cards remain reusable; converting the card itself still costs 1 Energy and removes it for its original Standing value. Converting treasure remains free, including treasure generated at base. The central-town conversion alternative is not implemented.
+Barter, Alchemy, and Precious Cache now generate 1, 2, and 5 carried treasure respectively. There is no separate Coin pool. Treasure is persistent, spendable, limited to 20, vulnerable to defeat, and freely convertible to Standing at base or under Banker. Income cards remain reusable; converting the card itself still costs 1 Energy and removes it for its original Standing value. Converting treasure remains free, including treasure generated at base. The central-encampment conversion alternative is not implemented.
 
 Save v6 migrates any unspent Coin in an older unfinished turn into the active player’s carried treasure, capped at capacity, and removes the old pool. Bots evaluate recurring treasure income separately from destroy-on-play treasure cards. Replacement upgrades compare recurring income amounts; Trinket and Relic cannot replace reusable income cards. Reports before `treasure-economy-comparison.md` use the earlier currency rules.
 
@@ -185,6 +201,8 @@ If a page still shows an older layout immediately after deployment, use Ctrl+Shi
 
 Version 11 saves retain pending Unburden choices. Older saves add the two new market cards to remaining stock if absent, and add the extra common Arcane Passage copy once. Card IDs retain their effects through the Alchemy/Transmute name swap.
 
-Version 12 saves preserve pending hand choices. Supply Cache, Toss and Recycle are played without a preselected target; a pop-up then shows the remaining hand. Choose one card to resolve the discard/destruction, followed by any draw effect. All other actions stay locked until that choice is complete, including in combat.
+Version 12 saves preserve pending hand choices. Supply Cache, Toss and Recycle are played without a preselected target; a pop-up then shows eligible targets (the remaining hand, plus cards played this turn for Toss). Choose one card to resolve the discard/destruction, followed by any draw effect. All other actions stay locked until that choice is complete, including in combat.
 
-Version 13 saves preserve temporary Speed. Legacy pending encounters adopt the new Speed and one-Energy rewards. The hand and turn summary start stowed; click Cards & stats to reveal/fan them, then click again or outside to stow them. An orange badge counts available map/conversion options plus distinct playable hand cards; the Actions menu includes a hand opener. The active player’s base has a darker tile/house and a player-colored HOME label.
+Version 13 saves preserve temporary Speed. Legacy pending encounters adopt the new Speed and one-Energy rewards. The hand and turn summary start stowed; click Cards & stats to reveal/fan them, then click again or outside to stow them. An orange badge counts available map/conversion options plus distinct playable hand cards; the Actions menu includes a hand opener. The active player’s base has a darker tile/hut and a player-colored HOME label.
+
+Version 14 saves record the encounter entry vertex, including after preparation cards are played. Older pending encounters without a recorded entry can still be fought, but cannot offer a reliable Flee destination; future encounters record it normally.

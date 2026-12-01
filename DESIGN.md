@@ -1,14 +1,20 @@
 # Working prototype decisions
 
+## Setting
+
+In a land new to your kingdom, ancient guardians watch the forests and established settlements, Guilds, and camps hold knowledge you have yet to discover. You are one of several explorers competing for the Crown’s favor. Set out from your encampment, uncover its secrets, and return with discoveries and treasure. The first explorer to reach 50 Standing earns the Crown’s favor and wins.
+
+The land is inhabited; it is new to the explorers’ kingdom, not uninhabited. The central settlement is an expedition encampment, with a marketplace and a home hut for each explorer. Standing represents favor with the Crown.
+
 ## Terminology
 
-**Standing** is abstract victory progress. Reach 50 Standing to win. Standing is secure, survives defeat, and cannot be spent. **Treasure** is carried currency that can be spent or lost on defeat. **Convert treasure** transfers all carried treasure to Standing for free at base. **Convert a card** permanently removes one owned card from hand, discard, or draw deck and gains its conversion value in Standing for 1 Energy. Only the remaining draw deck is shuffled; other hand/discard cards stay in place. Banker permits both kinds of conversion remotely for the current turn, with their normal costs.
+**Standing** represents favor with the Crown and is abstract victory progress. Reach 50 Standing to win. Standing is secure, survives defeat, and cannot be spent. **Treasure** is carried currency that can be spent or lost on defeat. **Convert treasure** transfers all carried treasure to Standing for free at base. **Convert a card** permanently removes one owned card from hand, discard, or draw deck and gains its conversion value in Standing for 1 Energy. Only the remaining draw deck is shuffled; other hand/discard cards stay in place. Banker permits both kinds of conversion remotely for the current turn, with their normal costs.
 
 **Energy** replaces Movement as the turn resource used for travel and card conversion. Moving an edge, entering a tile, exiting a tile, or converting a card each costs 1 Energy. There is no default Energy grant; cards and the Scout bonus provide it. There is no separate Coin resource. The renamed terms do not change these action costs or the 50-point target.
 
 ## Implemented baseline
 
-One troop per player. Five cards in hand. Standard troops begin each turn with zero Energy. Cards generate Energy, pooled for the turn. Moving along an edge, entering a tile, exiting a tile, and converting one card at base each cost 1 Energy. Unspent Energy expires at turn end. Mountains are impassable and edges between two mountain/hazard tiles are blocked. Town has unrestricted occupancy. Other vertices hold one troop.
+One troop per player. Five cards in hand. Standard troops begin each turn with zero Energy. Cards generate Energy, pooled for the turn. Moving along an edge, entering a tile, exiting a tile, and converting one card at base each cost 1 Energy. Unspent Energy expires at turn end. Mountains are impassable and edges between two mountain/hazard tiles are blocked. The central encampment has unrestricted occupancy. Other vertices hold one troop.
 
 Resource sites grant one card per player into the discard pile. Cards can be played from hand or permanently converted from hand, discard, or draw deck at home. Inventory travels with the troop. Standing is secure. Defeat returns the same troop home, removes carried treasure, preserves its upgrade and deck, and ends the turn with normal hand cleanup.
 
@@ -36,7 +42,7 @@ Multiple troops, roaming monsters, raiding and defenses, Cave/Chest/Artifact, Cl
 
 ## Combat preparation window
 
-An uncleared hazard reveals its encounter before initiative is rolled. The player may play any number of cards other than Arcane Passage and Seize Control from hand, then chooses Resolve combat. The fight then resolves automatically. Travel, exit, conversions, purchases, and ending the turn are unavailable during preparation. Escape cannot dismiss the dialog. Power and Health remain active for the turn after victory. Arcane Passage is unavailable during combat preparation; it cannot bypass a pending encounter. There is no mid-attack response window in this implementation.
+An uncleared hazard reveals its encounter before initiative is rolled. The player may play any number of cards other than Arcane Passage and Seize Control from hand, then chooses Fight or Flee. Flee returns to the exact entry vertex without an additional Energy cost or entry refund; the guardian remains uncleared, treasure and played bonuses are retained, and the turn continues. Flee is available only before combat starts and never exits to a different vertex. The fight then resolves automatically. Travel, exit, conversions, purchases, and ending the turn are unavailable during preparation. Escape cannot dismiss the dialog. Power and Health remain active for the turn after victory. Arcane Passage is unavailable during combat preparation; it cannot bypass a pending encounter. There is no mid-attack response window in this implementation.
 
 ## Unified Energy update
 
@@ -49,14 +55,14 @@ Focus has been merged into Energy. Only the Scout bonus from an owned Recruitmen
 | Wander            | +1 Energy                      |                1 | 5 in starting deck |
 | Strike            | +1 Power                       |                1 | 2 in starting deck |
 | Barter            | +1 carried treasure                        |                1 | 3 in starting deck |
-| Hike              | +2 Energy                      |                3 | Foraging sites     |
-| Supply Cache      | +2 Health                      |                3 | Foraging sites     |
-| Wild Might        | +2 Power                       |                3 | Foraging sites     |
+| Hike              | +2 Energy                      |                1 | Foraging sites     |
+| Supply Cache      | +2 Health                      |                1 | Foraging sites     |
+| Wild Might        | +2 Power                       |                1 | Foraging sites     |
 | Trinket           | Destroy: +5 carried treasure                           |                7 | Foraging sites     |
-| Arcane Passage    | Move troop to any Guild        |                5 | Guilds             |
-| Healer            | +5 Health                      |                5 | Guilds             |
-| Magical Imbuement | +3 Energy, +1 Power            |                5 | Guilds             |
-| Alchemy           | +2 carried treasure                        |                5 | Guilds             |
+| Arcane Passage    | Move troop to any explored Guild        |                2 | Guilds             |
+| Healer            | +5 Health                      |                2 | Guilds             |
+| Magical Imbuement | +3 Energy, +1 Power            |                2 | Guilds             |
+| Alchemy           | +2 carried treasure                        |                2 | Guilds             |
 | Precious Cache    | +5 carried treasure                        |               10 | Mines              |
 | Relic             | Destroy: +20 carried treasure                           |               25 | Mines              |
 | Ancient Blessing  | +5 Power, +5 Health, +5 Energy |               10 | Mines              |
@@ -67,7 +73,7 @@ Resource sites award one uniformly random card from their respective pool, once 
 
 Energy, Power, and Health generated by cards last only for the current turn. Health adds to combat Health for every fight that turn; it does not create persistent wounds. Treasure from Barter (+1), Alchemy (+2), and Precious Cache (+5) persists between turns, fills the 20 carrying capacity, is lost on defeat, and can be spent or freely converted to Standing at base. Overflow is lost. These three cards remain reusable. Coin has been removed.
 
-Arcane Passage selects any Guild tile center from anywhere outside combat, with no Energy cost. Arriving grants the usual first-visit Guild reward, into discard. Revisiting grants no additional card. Teleporting to the current Guild is permitted. Leaving the destination still costs 1 Energy. It is unavailable during combat preparation.
+Explored is a rules term for a resource tile (Foraging Site, Guild, or Mine) harvested by any player. Guilds explored by you are those harvested by your own troop. Visibility alone does not count. Harvesting an exhausted pile records exploration without awarding a card. Arcane Passage selects any explored Guild tile center from anywhere outside combat, with no Energy cost. A Guild explored only by another player is a valid destination; arriving harvests it for you, granting the usual top card into discard if stock remains. The pioneer bonus has already been claimed. Returning to a Guild explored by you grants no additional card. Teleporting to the current explored Guild is permitted. Leaving still costs 1 Energy. Passage is unavailable during combat preparation.
 
 The victory target is 50 Standing. A Relic converts for 25 Standing, half the target. Existing saves keep the victory target recorded when they were created; start a new game to use 50.
 
@@ -162,6 +168,10 @@ Bots initially liquidate these cards away from base when the entire payout fits,
 
 ## Unified treasure economy
 
-Barter, Alchemy, and Precious Cache now generate 1, 2, and 5 carried treasure respectively. There is no separate Coin pool. Treasure is persistent, spendable, limited to 20, vulnerable to defeat, and freely convertible to Standing at base or under Banker. Income cards remain reusable; converting the card itself still costs 1 Energy and removes it for its original Standing value. Converting treasure remains free, including treasure generated at base. The central-town conversion alternative is not implemented.
+Barter, Alchemy, and Precious Cache now generate 1, 2, and 5 carried treasure respectively. There is no separate Coin pool. Treasure is persistent, spendable, limited to 20, vulnerable to defeat, and freely convertible to Standing at base or under Banker. Income cards remain reusable; converting the card itself still costs 1 Energy and removes it for its original Standing value. Converting treasure remains free, including treasure generated at base. The central-encampment conversion alternative is not implemented.
 
 Save v6 migrates any unspent Coin in an older unfinished turn into the active player’s carried treasure, capped at capacity, and removes the old pool. Bots evaluate recurring treasure income separately from destroy-on-play treasure cards. Replacement upgrades compare recurring income amounts; Trinket and Relic cannot replace reusable income cards. Reports before `treasure-economy-comparison.md` use the earlier currency rules.
+
+Toss: common Foraging card, conversion value 1. After playing, destroy exactly one card from your hand or cards played this turn, including Toss itself. There is no draw effect. Already-generated bonuses remain active. The current-turn played-card protection identifies eligible reusable cards in discard; older discard cards and already-destroyed consumables are excluded. The choice is mandatory, works in combat, and blocks other actions until resolved. Recycle retains its existing hand-only target and draw-one effect.
+
+Current card conversion values: starters 1 Standing; ordinary Foraging cards 1; Guild cards 2; ordinary Mine cards 10; marketplace cards 5. Trinket remains 7 and Relic 25. Card conversion costs 1 Energy from any owned zone at base or under Banker, including cards already played this turn; effects are retained. Treasure conversion remains free. Lower card values do not change play effects or rarity counts.

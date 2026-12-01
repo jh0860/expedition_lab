@@ -1,6 +1,6 @@
 import { cards } from "./content.js";
 
-const terrainNames = { town:"Town", forest:"Forest", dark:"Dark Forest", black:"Black Forest", mountain:"Mountain", forage:"Foraging Site", guild:"Guild", mine:"Mine", training:"Training Camp", recruit:"Recruitment Site", market:"Marketplace" };
+const terrainNames = { town:"Encampment hut", forest:"Forest", dark:"Dark Forest", black:"Black Forest", mountain:"Mountain", forage:"Foraging Site", guild:"Guild", mine:"Mine", training:"Training Camp", recruit:"Recruitment Site", market:"Marketplace" };
 export const travelKey = a => a.type === "enter" ? `tile:${a.tile}` : `vertex:${a.to}`;
 export function travelDescription(state, action) {
   const p=state.players[state.active];

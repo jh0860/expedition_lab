@@ -57,7 +57,7 @@ test('requested stat values, name-only swap, common Passage and uniform market p
  assert.equal(cards.alchemy.name,'Transmute');assert.equal(cards.alchemy.rarity,'common');assert.equal(cards.alchemy.draw,undefined);
  assert.equal(cards.transmutate.name,'Alchemy');assert.equal(cards.transmutate.rarity,'rare');assert.equal(cards.transmutate.draw,1);
  assert.equal(resourceStock.guild.filter(id=>id==='arcanePassage').length,3);assert.equal(resourceStock.guild.length,19);
- assert.equal(marketDeck.length,8);for(const id of marketDeck){assert.equal(cards[id].cost,5);assert.equal(cards[id].singleUse,true);}
+ assert.equal(marketDeck.length,8);for(const id of marketDeck){assert.equal(cards[id].cost,5);assert.equal(cards[id].value,5);assert.equal(cards[id].singleUse,true);}
  const s=createGame();assert.equal(playerStats(s.players[0]).health+cards.healer.health,7);
 });
 test('legacy saves receive the two new market cards and the extra common Passage once',()=>{

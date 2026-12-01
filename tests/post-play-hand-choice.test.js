@@ -8,7 +8,7 @@ for(const [id,kind,drawCount] of [['supplyCache','discard',2],['toss','destroy',
  s=applyAction(s,{type:'play',index:0});
  assert.deepEqual(s.handChoice,{card:id,kind,draw:drawCount});
  assert.deepEqual(s.players[0].hand,['wander','barter']);assert.deepEqual(s.players[0].deck,['hike','healer']);
- assert.deepEqual(legalActions(s),[{type:'chooseHandCard',index:0},{type:'chooseHandCard',index:1}]);
+ assert.deepEqual(legalActions(s),[{type:'chooseHandCard',index:0},{type:'chooseHandCard',index:1},...(id==='toss'?[{type:'choosePlayedCard',index:0}]:[])]);
  assert.throws(()=>applyAction(s,{type:'end'}));assert.throws(()=>applyAction(s,{type:'play',index:0}));
  if(combat)assert.throws(()=>applyAction(s,{type:'resolveCombat'}));
  assert.deepEqual(loadGame({version:12,state:s}),s);

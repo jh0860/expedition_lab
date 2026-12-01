@@ -213,7 +213,7 @@ test("an unused consumable can be converted but its effect is not activated", ()
   give(s, "timeLord");
   s.turn.movement = 1;
   s = applyAction(s, { type: "deposit", index: 0 });
-  assert.equal(s.players[0].bank, 4);
+  assert.equal(s.players[0].bank, 5);
   assert.equal(s.players[0].extraTurns, 0);
   assert.deepEqual(s.market.deposited, ["timeLord"]);
   conserve(s);

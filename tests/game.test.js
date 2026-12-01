@@ -81,7 +81,7 @@ test("entering a hazard reveals the encounter and locks world actions", () => {
   assert.equal(state.active, 0);
   assert.ok(
     legalActions(state).every((action) =>
-      ["play", "resolveCombat"].includes(action.type),
+      ["play", "flee", "resolveCombat"].includes(action.type),
     ),
   );
   assert.throws(() => applyAction(state, { type: "end" }));
@@ -149,7 +149,7 @@ test("converting costs Energy and competes with leaving base", () => {
   assert.ok(!legalActions(state).some((a) => a.type === "deposit"));
   state = applyAction(state, { type: "play", index: 1 });
   state = applyAction(state, { type: "deposit", index: 0 });
-  assert.equal(state.players[0].bank, 3);
+  assert.equal(state.players[0].bank, 1);
   assert.equal(state.turn.movement, 0);
   assert.ok(!legalActions(state).some((a) => a.type === "exit"));
 });
@@ -218,7 +218,7 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 14, state }));
+  assert.throws(() => loadGame({ version: 15, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {
@@ -316,15 +316,15 @@ test("Health cards affect the pending combat without granting permanent Health",
   assert.equal(s.turn.health, 0);
 });
 
-test("Arcane Passage only reaches Guilds explored by this player, without a second reward", () => {
+test("Arcane Passage reaches Guilds explored by any player, without repeat personal rewards", () => {
   let s=createGame();
   s.players[0].hand=["arcanePassage"];
   const guilds=Object.values(s.board.tiles).filter(t=>t.type === "guild");
   assert.equal(legalActions(s).filter(a=>a.type === "play").length,0);
   s.players[1].visited.push(guilds[0].id);
-  assert.equal(legalActions(s).filter(a=>a.type === "play").length,0);
+  assert.deepEqual(legalActions(s).filter(a=>a.type === "play"),[{type:"play",index:0,tile:guilds[0].id}]);
   s.players[0].visited.push(guilds[1].id);
-  assert.deepEqual(legalActions(s).filter(a=>a.type === "play"),[{type:"play",index:0,tile:guilds[1].id}]);
+  assert.deepEqual(legalActions(s).filter(a=>a.type === "play"),guilds.slice(0,2).map(t=>({type:"play",index:0,tile:t.id})));
   s=applyAction(s,{type:"play",index:0,tile:guilds[1].id});
   assert.equal(s.players[0].position,`t:${guilds[1].id}`);
   assert.equal(s.turn.movement,0);

@@ -24,7 +24,7 @@ test('Scout has independent permanent Speed and Energy bonuses; card Speed stack
  assert.equal(s.active,0);assert.equal(s.turn.speed,0);assert.equal(turnSummary(s).speed,3);
 });
 test('all forest victories grant one Energy, with existing treasure and distinct Speed tiers',()=>{
- assert.deepEqual(Object.values(guardians).map(g=>[g.speed,g.loot,g.energy]),[[2,2,1],[3,5,1],[4,10,1]]);
+ assert.deepEqual(Object.values(guardians).map(g=>[g.speed,g.loot,g.energy]),[[2,2,1],[3,3,1],[4,10,1]]);
  assert.deepEqual([cards.wildMight.speed,cards.magicalImbuement.speed,cards.ancientBlessing.speed],[1,1,3]);
 });
 test('legacy saves upgrade pending guardian initiative/rewards and retain a valid current Speed bonus',()=>{
@@ -33,4 +33,11 @@ test('legacy saves upgrade pending guardian initiative/rewards and retain a vali
  delete s.turn.speed;
  s=loadGame({version:12,state:s});assert.equal(s.turn.speed,0);assert.equal(s.encounter.speed,4);assert.equal(s.encounter.energy,1);
  assert.deepEqual(loadGame({version:13,state:s}),s);
+});
+
+test('pending Dark Forest fights in current saves use the reduced treasure reward',()=>{
+ const s=createGame();const tile=Object.values(s.board.tiles).find(t=>t.type==='dark');
+ s.encounter={tile:tile.id,...guardians.dark,loot:5};
+ const loaded=loadGame({version:13,state:s});
+ assert.equal(loaded.encounter.loot,3);assert.equal(loaded.encounter.energy,1);
 });

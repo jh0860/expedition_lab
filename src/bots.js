@@ -1,4 +1,4 @@
-import { cards, playerStats, resources, hazards, guardians, cardEffect, combatOdds } from "./content.js";
+import { cards, playerStats, resources, hazards, guardians, isExplored, cardEffect, combatOdds } from "./content.js";
 
 // Strategy weights are provisional. Decisions are deterministic and use no RNG.
 export const botStrategies = {
@@ -206,7 +206,13 @@ export function courierDeposits(p) {
 export function chooseHandTarget(s,actions) {
   const p=s.players[s.active];
   const score=a=>{
-    const card=cards[p.hand[a.index]];
+    const id=a.type==="choosePlayedCard"?p.discard[a.index]:p.hand[a.index],card=cards[id];
+    if(cards[s.handChoice.card].destroyPlayed) {
+      const energy=[...p.hand,...p.deck,...p.discard].reduce((n,id)=>n+(cards[id].movement || (cards[id].choice?1:0)),0);
+      if(id==="wander" && energy-1<5)return 100;
+      if(id==="toss")return 2;
+      return (["wander","strike","barter"].includes(id)?0:10+card.value)+(a.type==="choosePlayedCard"?0:2);
+    }
     return card.value+3*(s.encounter?(card.power||0)+(card.health||0):(card.movement||0));
   };
   return [...actions].sort((a,b)=>score(a)-score(b))[0];
@@ -259,7 +265,7 @@ export function chooseStrategy(s, actions, strategy) {
     // Keep a functioning travel deck until the final scoring push.
     if (cards[id].movement && totalMovement - cards[id].movement < 5)
       return false;
-    if (cards[id].value === 1) return id !== "wander"; // trim starter combat/income only near the finish
+    if (["wander","strike","barter"].includes(id)) return id !== "wander"; // trim starter combat/income only near the finish
     return count(id) > (profile.keep[id] || 0);
   };
   const depositable =
@@ -274,7 +280,7 @@ export function chooseStrategy(s, actions, strategy) {
       : all.filter(
           (id) =>
             canDeposit(id) &&
-            (cards[id].value > 1 || p.bank >= s.config.goal - 5),
+            (!["wander","strike","barter"].includes(id) || p.bank >= s.config.goal - 5),
         );
   const depositValue = depositable.reduce((n, id) => n + cards[id].value, 0);
   const deposit = actions
@@ -315,7 +321,10 @@ export function chooseStrategy(s, actions, strategy) {
         !cards[p.hand[a.index]].teleport && !cards[p.hand[a.index]].destroyHand && !cards[p.hand[a.index]].discardHand && !cards[p.hand[a.index]].discardAny && !cards[p.hand[a.index]].returnBase &&
         predicate(cardEffect(cards[p.hand[a.index]],a), a),
     );
-  const destroy=plays.find(a=>cards[p.hand[a.index]].destroyHand && p.hand.some((id,index)=>index!==a.index && cards[id].value<=1 && (id!=="wander" || totalMovement>6)));
+  const destroy=plays.find(a=>cards[p.hand[a.index]].destroyHand && (
+    p.hand.some((id,index)=>index!==a.index && ["wander","strike","barter"].includes(id) && (id!=="wander" || totalMovement>6)) ||
+    (cards[p.hand[a.index]].destroyPlayed && (s.turn.playedCards.some(id=>["wander","strike","barter"].includes(id) && (id!=="wander" || totalMovement>6)) || all.filter(id=>["wander","strike","barter"].includes(id)).length===0))
+  ));
   if(destroy)return destroy;
   const discard=plays.find(a=>cards[p.hand[a.index]].discardHand);
   if(discard)return discard;
@@ -529,7 +538,7 @@ export function chooseStrategy(s, actions, strategy) {
           ? 2
           : 0;
     if (urgentHome) return 0;
-    if (resources[tile.type] && s.resourceDecks[tile.type].length && !p.visited.includes(tile.id))
+    if (resources[tile.type] && s.resourceDecks[tile.type].length && !isExplored(s,tile.id,s.active))
       return profile[tile.type];
     if (
       tile.type === "training" &&

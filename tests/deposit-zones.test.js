@@ -38,7 +38,7 @@ test("a played card can be converted from discard without removing its turn bonu
   s = applyAction(s, { type: "deposit", zone: "discard", index: 0 });
   assert.equal(s.turn.movement, 1);
   assert.equal(s.turn.power, 2);
-  assert.equal(s.players[0].bank, 5);
+  assert.equal(s.players[0].bank, 2);
   assert.equal(s.players[0].discard.length, 0);
   assert.deepEqual(loadGame({ version: 3, state: s }), s);
 });

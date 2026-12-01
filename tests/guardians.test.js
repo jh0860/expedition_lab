@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createGame,applyAction,legalActions,loadGame} from "../src/game.js";
 import {guardians} from "../src/content.js";
-for(const [type,power,health,loot,energy] of [['forest',1,3,2,1],['dark',3,6,5,1],['black',6,10,10,1]]) {
+for(const [type,power,health,loot,energy] of [['forest',1,3,2,1],['dark',3,6,3,1],['black',6,10,10,1]]) {
   test(`${type} guardian has requested stats and grants capped treasure plus immediate Energy once`,()=>{
     let s=createGame();
     const tile=Object.values(s.board.tiles).find(t=>t.type===type);

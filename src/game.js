@@ -6,6 +6,7 @@ import {
   hazards,
   guardians,
   resources,
+  isExplored,
   resourceStock,
   cardEffect,
   combatOdds,
@@ -40,6 +41,9 @@ function protectedDiscardIndices(state,p) {
   const held=new Set();
   for(let i=p.discard.length-1;i>=0;i--) {const id=p.discard[i];if(counts.get(id)>0){held.add(i);counts.set(id,counts.get(id)-1);}}
   return held;
+}
+export function playedCardIndices(state) {
+  return [...protectedDiscardIndices(state,state.players[state.active])].sort((a,b)=>a-b);
 }
 function draw(state, p, count = Math.max(0, 5 - p.hand.length)) {
   for (let i = 0; i < count; i++) {
@@ -91,6 +95,7 @@ export function createGame(options = {}) {
     round: 1,
     winner: null,
     encounter: null,
+    encounterEntry: null,
     cleared: [],
     harvested: [],
     resourceDecks: {},
@@ -144,15 +149,19 @@ export function legalActions(s) {
   if (s.winner !== null) return [];
   const p = s.players[s.active],
     actions = [];
-  if(s.handChoice)return p.hand.map((_,index)=>({type:"chooseHandCard",index}));
+  if(s.handChoice)return [
+    ...p.hand.map((_,index)=>({type:"chooseHandCard",index})),
+    ...(cards[s.handChoice.card].destroyPlayed?playedCardIndices(s).map(index=>({type:"choosePlayedCard",index})):[]),
+  ];
   if(s.discardChoice)return [...p.hand.map((_,index)=>({type:"discardForEnergy",index})),{type:"finishDiscard"}];
   if (s.harvestChoice) return s.harvestChoice.cards.map((_,index)=>({type:"chooseHarvest",index}));
   if (s.encounter) {
     p.hand.forEach((id, index) => {
-      if(cards[id].discardHand || cards[id].destroyHand) {if(p.hand.length>1)actions.push({type:"play",index});}
+      if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || p.hand.length>1)actions.push({type:"play",index});}
       else if (cards[id].choice) for (const mode of ["energy","power"]) actions.push({type:"play",index,mode});
       else if (!cards[id].teleport && !cards[id].seize && !cards[id].returnBase) actions.push({ type: "play", index });
     });
+    if(s.encounterEntry)actions.push({type:"flee"});
     actions.push({ type: "resolveCombat" });
     return actions;
   }
@@ -199,10 +208,10 @@ export function legalActions(s) {
         });
   }
   p.hand.forEach((id, index) => {
-    if(cards[id].discardHand || cards[id].destroyHand) {if(p.hand.length>1)add("play",{index});}
+    if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || p.hand.length>1)add("play",{index});}
     else if (cards[id].teleport) {
       Object.values(s.board.tiles)
-        .filter((tile) => tile.type === "guild" && p.visited.includes(tile.id))
+        .filter((tile) => tile.type === "guild" && isExplored(s,tile.id))
         .forEach((tile) => add("play", { index, tile: tile.id }));
     } else if (cards[id].seize) {
       Object.values(s.board.tiles)
@@ -268,7 +277,7 @@ function spend(s, p, cost) {
 }
 function resourceDraw(s,type) { return s.resourceDecks[type].pop(); }
 function rewardSite(s, p, tile, say) {
-  if (resources[tile.type] && !p.visited.includes(tile.id)) {
+  if (resources[tile.type] && !isExplored(s,tile.id,s.active)) {
     p.visited.push(tile.id);
     const pioneer=!s.harvested.includes(tile.id);
     if(pioneer)s.harvested.push(tile.id);
@@ -305,6 +314,12 @@ export function applyAction(state, action) {
     s.handChoice=null;
     if(pending.draw)draw(s,p,pending.draw);
   }
+  if(action.type === "choosePlayedCard") {
+    const pending=s.handChoice,id=p.discard.splice(action.index,1)[0];
+    s.turn.playedCards.splice(s.turn.playedCards.lastIndexOf(id),1);
+    s.destroyed.push(id);s.handChoice=null;
+    say(`destroyed played ${cards[id].name} for ${cards[pending.card].name}; its effects remain this turn.`);
+  }
   if(action.type === "discardForEnergy") {
     const id=p.hand.splice(action.index,1)[0];p.discard.push(id);
     s.turn.movement+=2;s.turn.cardEnergy+=2;s.discardChoice.discarded++;
@@ -330,20 +345,27 @@ export function applyAction(state, action) {
   }
   if (action.type === "enter") {
     const tile = s.board.tiles[action.tile];
+    const entryVertex=p.position;
     p.position = `t:${tile.id}`;
     s.turn.movement--;
     if (hazards.has(tile.type) && !s.cleared.includes(tile.id)) {
+      s.encounterEntry=entryVertex;
       s.encounter = {tile:tile.id,...guardians[tile.type]};
       say(`encountered ${s.encounter.name}.`);
     }
     rewardSite(s, p, tile, say);
+  }
+  if(action.type === "flee") {
+    p.position=s.encounterEntry;
+    s.encounter=null;s.encounterEntry=null;
+    say("fled to the entry vertex. Entry Energy stays spent; no additional cost.");
   }
   if (action.type === "resolveCombat") {
     const monster = s.encounter;
     const tile = s.board.tiles[monster.tile];
     const fight=previewCombat(s);
     s.rng=fight.rng;
-    s.encounter = null;
+    s.encounter = null;s.encounterEntry=null;
     say(fight.first ? "attacked first." : "the monster attacked first.");
     if (fight.won) {
       s.cleared.push(tile.id);
@@ -354,7 +376,7 @@ export function applyAction(state, action) {
     } else {
       p.position = `t:${p.base}`;
       p.treasure = 0;
-      say("was defeated and returned home.");
+      say("was defeated and returned to their home hut.");
       return endTurn(s);
     }
   }
@@ -386,7 +408,7 @@ export function applyAction(state, action) {
       card = cardEffect(cards[id],action);
     if(card.discardHand || card.destroyHand)s.handChoice={card:id,kind:card.destroyHand ? "destroy" : "discard",draw:card.draw || 0};
     if(card.discardAny)s.discardChoice={discarded:0};
-    if(card.returnBase) {p.position=`t:${p.base}`;say("returned to base with Home Sweet Home.");}
+    if(card.returnBase) {p.position=`t:${p.base}`;say("returned to their home hut with Home Sweet Home.");}
     if (card.singleUse || card.destroyOnPlay) s.destroyed.push(id);
     else { p.discard.push(id);s.turn.playedCards.push(id); }
     s.turn.movement += card.movement || 0;
@@ -429,7 +451,7 @@ export function applyAction(state, action) {
   updateCourierPlans(s);
   if (p.bank >= s.config.goal) {
     s.winner = s.active;
-    say("won the game.");
+    say("earned the Crown’s favor and won the game.");
   }
   if (action.type === "end") return endTurn(s);
   return s;
@@ -467,7 +489,7 @@ function chooseBasicBot(s) {
         a.type === type &&
         (type !== "deposit" ||
           cards[p[a.zone || "hand"][a.index]].value >= 3) &&
-        (type !== "play" || !cards[p.hand[a.index]].destroyHand || p.hand.some((id,index)=>index!==a.index && cards[id].value<=1)) &&
+        (type !== "play" || !cards[p.hand[a.index]].destroyHand || p.hand.some((id,index)=>index!==a.index && ["wander","strike","barter"].includes(id))) &&
         (type !== "play" ||
           !cards[p.hand[a.index]].teleport ||
           p.position !== `t:${a.tile}`),
@@ -482,7 +504,7 @@ function chooseBasicBot(s) {
     valuable || p.treasure >= 4
       ? [`t:${p.base}`]
       : Object.values(s.board.tiles)
-          .filter((t) => resources[t.type] && s.resourceDecks[t.type].length && !p.visited.includes(t.id))
+          .filter((t) => resources[t.type] && s.resourceDecks[t.type].length && !isExplored(s,t.id,s.active))
           .map((t) => `t:${t.id}`);
   if (targets.includes(p.position)) return { type: "end" };
   const queue = [{ at: p.position, first: null }],
@@ -532,7 +554,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -551,7 +573,7 @@ export function loadGame(save) {
   if(state.handChoice) {
     const pending=state.handChoice,card=cards[pending.card];
     if(!card || pending.kind !== (card.destroyHand?"destroy":card.discardHand?"discard":null) || pending.draw !== (card.draw || 0) ||
-       state.harvestChoice || state.discardChoice || !state.players[state.active]?.hand.length || !state.players[state.active].discard.includes(pending.card))
+       state.harvestChoice || state.discardChoice || (!state.players[state.active]?.hand.length && !(card.destroyPlayed && playedCardIndices(state).length)) || !state.players[state.active].discard.includes(pending.card))
       throw Error("Invalid pending hand choice in save.");
   }
 
@@ -613,6 +635,10 @@ export function loadGame(save) {
     const type=state.board.tiles[state.encounter.tile]?.type;
     if(guardians[type])state.encounter={tile:state.encounter.tile,...guardians[type]};
   }
+  // Apply the current payout to a Dark Forest fight already pending in a save.
+  if(state.encounter && state.board.tiles[state.encounter.tile]?.type === "dark")state.encounter.loot=guardians.dark.loot;
+  state.encounterEntry ??= null;
+  if(state.encounterEntry!==null && (!state.encounter || !state.board.tiles[state.encounter.tile]?.vertices.includes(state.encounterEntry)))throw Error("Invalid encounter entry vertex in save.");
   state.turn.cardEnergy ??= 0;
   state.turn.rewardEnergy ??= 0;
   if (![state.turn.cardEnergy,state.turn.rewardEnergy].every(n=>Number.isFinite(n)&&n>=0)) throw Error("Invalid Energy sources in save.");

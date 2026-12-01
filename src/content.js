@@ -12,21 +12,21 @@ export const cards = {
   wander: { name: "Wander", movement: 1, value: 1 },
   strike: { name: "Strike", power: 1, health: 1, value: 1 },
   barter: { name: "Barter", treasure: 1, value: 1 },
-  hike: { name: "Hike", movement: 2, value: 3 },
-  supplyCache: { name: "Supply Cache", discardHand: true, draw: 2, value: 3 },
-  wildMight: { name: "Wild Might", power: 2, health: 1, speed: 1, value: 3 },
+  hike: { name: "Hike", movement: 2, value: 1 },
+  supplyCache: { name: "Supply Cache", discardHand: true, draw: 2, value: 1 },
+  wildMight: { name: "Wild Might", power: 2, health: 1, speed: 1, value: 1 },
   trinket: { name: "Trinket", treasure: 5, destroyOnPlay: true, value: 7 },
-  arcanePassage: { name: "Arcane Passage", teleport: "guild", value: 5 },
-  healer: { name: "Healer", health: 5, value: 5 },
+  arcanePassage: { name: "Arcane Passage", teleport: "guild", value: 2 },
+  healer: { name: "Healer", health: 5, value: 2 },
   magicalImbuement: {
     name: "Magical Imbuement",
     movement: 2,
     power: 2,
     health: 2,
     speed: 1,
-    value: 5,
+    value: 2,
   },
-  alchemy: { name: "Transmute", treasure: 2, value: 5 },
+  alchemy: { name: "Transmute", treasure: 2, value: 2 },
   preciousCache: { name: "Precious Cache", treasure: 5, value: 10 },
   relic: { name: "Relic", treasure: 20, destroyOnPlay: true, value: 25 },
   ancientBlessing: {
@@ -54,16 +54,16 @@ Object.assign(cards, {
   timeLord: {
     name: "Time Lord",
     extraTurn: true,
-    cost: 4,
-    value: 4,
+    cost: 5,
+    value: 5,
     singleUse: true,
   },
-  journey: { name: "Journey", movement: 5, cost: 3, value: 3, singleUse: true },
+  journey: { name: "Journey", movement: 5, cost: 5, value: 5, singleUse: true },
   omnipotence: {
     name: "Omnipotence",
     draw: 3,
-    cost: 3,
-    value: 3,
+    cost: 5,
+    value: 5,
     singleUse: true,
   },
   strikeItRich: {
@@ -76,34 +76,33 @@ Object.assign(cards, {
   seizeControl: {
     name: "Seize Control",
     seize: true,
-    cost: 4,
-    value: 4,
+    cost: 5,
+    value: 5,
     singleUse: true,
   },
   banker: {
     name: "Banker",
     remoteBanking: true,
-    cost: 3,
-    value: 3,
+    cost: 5,
+    value: 5,
     singleUse: true,
   },
 });
 Object.assign(cards, {
-  toss:{name:"Toss",destroyHand:true,value:3,rarity:"common"},
-  recycle:{name:"Recycle",destroyHand:true,draw:1,value:5,rarity:"common"},
-  clearTheWay:{name:"Clear the Way",choice:true,value:3,rarity:"common"},
-  goldPanning:{name:"Gold Panning",treasure:1,draw:1,value:3,rarity:"rare"},
-  bolster:{name:"Bolster",power:1,health:1,draw:1,value:3,rarity:"rare"},
-  momentum:{name:"Momentum",movement:1,draw:1,value:3,rarity:"rare"},
-  sereneFocus:{name:"Serene Focus",draw:2,value:5,rarity:"uncommon"},
-  transmutate:{name:"Alchemy",treasure:2,draw:1,value:5,rarity:"rare"},
-  empower:{name:"Empower",power:2,health:2,draw:1,value:5,rarity:"rare"},
-  refresh:{name:"Refresh",movement:2,draw:1,value:5,rarity:"rare"},
+  toss:{name:"Toss",destroyHand:true,destroyPlayed:true,value: 1,rarity:"common"},
+  recycle:{name:"Recycle",destroyHand:true,draw:1,value: 2,rarity:"common"},
+  clearTheWay:{name:"Clear the Way",choice:true,value: 1,rarity:"common"},
+  goldPanning:{name:"Gold Panning",treasure:1,draw:1,value: 1,rarity:"rare"},
+  bolster:{name:"Bolster",power:1,health:1,draw:1,value: 1,rarity:"rare"},
+  momentum:{name:"Momentum",movement:1,draw:1,value: 1,rarity:"rare"},
+  sereneFocus:{name:"Serene Focus",draw:2,value: 2,rarity:"uncommon"},
+  transmutate:{name:"Alchemy",treasure:2,draw:1,value: 2,rarity:"rare"},
+  empower:{name:"Empower",power:2,health:2,draw:1,value: 2,rarity:"rare"},
+  refresh:{name:"Refresh",movement:2,draw:1,value: 2,rarity:"rare"},
 });
 for(const id of ["wander","strike","barter","hike","supplyCache","wildMight","healer","alchemy","preciousCache","arcanePassage"]) cards[id].rarity="common";
 for(const id of ["trinket","magicalImbuement","ancientBlessing"]) cards[id].rarity="uncommon";
 for(const id of ["relic",...marketDeck]) cards[id].rarity="rare";
-for(const id of marketDeck) cards[id].cost=5;
 export const rarityCopies={common:3,uncommon:2,rare:1};
 export function cardEffect(card,action) {
   return card.choice ? {...card,movement:action.mode === "energy" ? 1 : 0,power:action.mode === "power" ? 1 : 0,health:action.mode === "power" ? 1 : 0} : card;
@@ -120,7 +119,7 @@ export const troops = {
 };
 export const guardians = {
   forest: {name:"Forest guardian",power:1,health:3,speed:2,loot:2,energy:1},
-  dark: {name:"Dark Forest guardian",power:3,health:6,speed:3,loot:5,energy:1},
+  dark: {name:"Dark Forest guardian",power:3,health:6,speed:3,loot:3,energy:1},
   black: {name:"Black Forest guardian",power:6,health:10,speed:4,loot:10,energy:1},
 };
 export const hazards = new Set(Object.keys(guardians));
@@ -129,6 +128,13 @@ export const resources = {
   guild: ["arcanePassage", "healer", "magicalImbuement", "alchemy", "sereneFocus", "transmutate", "empower", "refresh", "recycle"],
   mine: ["preciousCache", "relic", "ancientBlessing"],
 };
+
+// A resource tile is explored once harvested. Personal harvest history retains
+// its serialized `visited` key so existing saves stay compatible.
+export function isExplored(state,tileId,player=null) {
+  if(!resources[state.board.tiles[tileId]?.type])return false;
+  return player===null ? state.players.some(p=>p.visited.includes(tileId)) : Boolean(state.players[player]?.visited.includes(tileId));
+}
 
 export const resourceStock=Object.fromEntries(Object.entries(resources).map(([type,ids])=>[type,ids.flatMap(id=>Array(rarityCopies[cards[id].rarity]).fill(id))]));
 

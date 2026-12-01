@@ -12,14 +12,16 @@ export function effectMessages(before,after,action) {
     if(card.draw && !card.destroyHand && !card.discardHand) amount(next.hand.length-p.hand.length+(card.destroyHand || card.discardHand ? 2 : 1),"cards drawn");
     if(card.discardHand) lines.push("Choose a hand card to discard");
     if(card.discardAny) lines.push("Choose cards to discard for +2 Energy each");
-    if(card.returnBase) lines.push("Returned to base");
-    if(card.destroyHand) lines.push("Choose a hand card to destroy");
+    if(card.returnBase) lines.push("Returned to your home hut");
+    if(card.destroyHand) lines.push(card.destroyPlayed?"Choose a hand or played card to destroy":"Choose a hand card to destroy");
     if(card.extraTurn) lines.push("Extra turn queued");
     if(card.remoteBanking) lines.push("Convert anywhere this turn");
     if(card.teleport) lines.push("Moved to Guild");
     if(card.seize) lines.push("Site ownership secured");
     return {title:card.name,lines};
   }
+  if(action.type === "flee")return {title:"Fled",lines:["Returned to entry vertex","No additional Energy cost; entry stays spent"]};
+  if(action.type === "choosePlayedCard")return {title:"Toss",lines:[`Destroyed ${cards[p.discard[action.index]].name}`,"Played effects remain this turn"]};
   if(action.type === "chooseHandCard") {
     const pending=before.handChoice;
     const output=[`${pending.kind === "destroy"?"Destroyed":"Discarded"} ${cards[p.hand[action.index]].name}`];
