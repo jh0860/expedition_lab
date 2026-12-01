@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=e093ed89b1f3");
-  --paper-grain: url("assets/mottled-parchment.svg?v=e093ed89b1f3");
+  --grain: url("assets/rough-stone.svg?v=7b5278bc1d84");
+  --paper-grain: url("assets/mottled-parchment.svg?v=7b5278bc1d84");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {
@@ -414,8 +414,6 @@ summary { cursor: pointer; font: 14px/1.4 Georgia,serif; color: #dec891; }
 .standing-number { font:bold 23px Georgia,serif;color:#ece1be;font-variant-numeric:tabular-nums; }
 .standing-caption { font:15px Georgia,serif;color:#e4d3a7; }
 .standing-caption small { display:block;margin-top:3px;font:10px Verdana,sans-serif;color:#b8b69e; }
-.standing-track { height:4px;background:#171e16;margin-top:7px;border:1px inset #706e58; }
-.standing-track span { display:block;height:100%;background:#91a27c; }
 .score { padding:9px 11px; }
 .combat-wallet { max-width:250px;margin:10px auto;padding:8px 12px;border:2px inset #89785b;background:var(--grain),#2c2c23;text-align:center; }
 .combat-wallet .coin-supply { margin-left:auto;margin-right:auto; }
@@ -489,3 +487,31 @@ main { align-items:start; }
 .acquisition-face .card-art { height:125px; }
 .acquisition-face .card-rules { font-size:15px;line-height:1.3;min-height:68px; }
 #acquired #dismiss-acquired { display:block;margin:20px auto 0;min-width:180px;position:sticky;bottom:0; }
+
+/* A loose hand of cards at the screen edge, with no surrounding action panel. */
+#table-dock { bottom:-100px; }
+#table-dock #hand.cards-only,#combat-hand.cards-only { background:none;border:0;border-radius:0;box-shadow:none;padding:0;pointer-events:none; }
+#hand.cards-only.is-empty,#combat-hand.cards-only.is-empty { display:none; }
+#hand.cards-only .hand-fan { height:200px;margin:0;overflow:visible;pointer-events:none; }
+#hand.cards-only .hand-card { pointer-events:auto;transform:translateX(calc(-50% + var(--card-x))) translateY(calc(20px + var(--card-y))) rotate(var(--card-angle)) scale(.68);box-shadow:1px 4px 9px #0009; }
+#hand.cards-only .hand-card:hover,#hand.cards-only .hand-card:focus-visible,#hand.cards-only .hand-card.is-selected { transform:translateX(calc(-50% + var(--card-x))) translateY(-165px) rotate(0) scale(1);z-index:46;box-shadow:0 8px 22px #000b; }
+.cards-only .hand-controls:empty { display:none; }
+#hand.cards-only .hand-controls:not(:empty) { pointer-events:auto;position:absolute;left:50%;bottom:calc(100% + 180px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:7px;border:2px ridge #85816b;background:var(--grain),#333b2d; }
+#combat-hand.cards-only .hand-fan { height:200px;pointer-events:none; }
+#combat-hand.cards-only .hand-card { pointer-events:auto;transform:translateX(calc(-50% + var(--card-x))) translateY(calc(20px + var(--card-y))) rotate(var(--card-angle)) scale(.68); }
+#combat-hand.cards-only .hand-card:hover,#combat-hand.cards-only .hand-card:focus-visible,#combat-hand.cards-only .hand-card.is-selected { transform:translateX(calc(-50% + var(--card-x))) translateY(-65px) rotate(0) scale(1);z-index:46; }
+#combat-hand.cards-only .hand-controls { pointer-events:auto; }
+.sidebar-turn-effects { margin-top:12px; }
+.sidebar-turn-effects #turn-status { width:100%;margin-top:10px;padding:8px; }
+.sidebar-turn-effects .turn-status-values { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
+.sidebar-turn-effects .turn-status-values > span { font-size:12px; }
+.sidebar-turn-effects .turn-status-effects { justify-content:start; }
+@media(max-width:600px) {
+  #table-dock { bottom:-25px; }
+  #hand.cards-only .hand-fan { height:190px; }
+  #hand.cards-only .hand-card { transform:translateX(calc(-50% + var(--card-x))) translateY(calc(35px + var(--card-y))) rotate(var(--card-angle)) scale(.68); }
+  #hand.cards-only .hand-card:hover,#hand.cards-only .hand-card:focus-visible,#hand.cards-only .hand-card.is-selected { transform:translateX(calc(-50% + var(--card-x))) translateY(-165px) rotate(0) scale(1); }
+  #hand.cards-only .hand-controls:not(:empty) { bottom:calc(100% + 170px); }
+}
+
+.cards-only::before { content:none; }

@@ -25,7 +25,6 @@ let combatPlaying=false, combatSkip=false;
 const colors = ["#f0bd62", "#7ac9d6", "#de91b1", "#adce77"];
 const $ = (id) => document.getElementById(id);
 let playedCards = [];
-let tableOpen=false;
 const toasts=createEffectToasts(()=>{
   const dialog=document.querySelector("dialog[open]");
   let root=dialog?.querySelector(".effect-toast-stack");
@@ -39,23 +38,10 @@ function targetLabel(action) {
     ? `${tile.type === "training" ? "Training Camp" : "Recruitment Site"} ${tile.id} · ${state.owners[tile.id] === undefined ? "unowned" : `Player ${state.owners[tile.id] + 1}`}`
     : `Guild ${tile.id} · ${isExplored(state,tile.id,state.active) ? "explored by you" : "explored by another player"}`;
 }
-// Stats may close independently; the hand remains fanned and usable.
-document.addEventListener("click",event=>{
-  if(tableOpen && !$("table-dock").contains(event.target))closeTable();
-},true);
 const worldHand = createCardHand($("hand"), {onPlay: act, targetLabel, dropTarget: () => $("world-playzone"),alwaysExpanded:true});
 const combatHand = createCardHand($("combat-hand"), {onPlay: act, targetLabel, dropTarget: () => $("combat-playzone"),alwaysExpanded:true});
-function closeTable() {
-  tableOpen=false;$("table-content").hidden=true;$("toggle-table").setAttribute("aria-expanded","false");$("toggle-table").textContent="Turn stats";
-}
-function openTable() {
-  if(state.encounter || state.harvestChoice || state.handChoice || state.discardChoice)return;
-  closeActions();closeMarket();tableOpen=true;$("table-content").hidden=false;$("toggle-table").setAttribute("aria-expanded","true");$("toggle-table").textContent="Hide turn stats";worldHand.open();
-}
 $("dismiss-acquired").onclick=()=>$("acquired").close();
 $("acquired").addEventListener('close',()=>$("toggle-actions").focus({preventScroll:true}));
-$("toggle-table").onclick=()=>tableOpen?closeTable():openTable();
-document.addEventListener("keydown",event=>{if(event.key==="Escape"&&tableOpen){closeTable();$("toggle-table").focus();}},true);
 function handContext(actions) {
   const p = state.players[state.active];
   return {hand:p.hand, actions, owner:`${state.active}:${state.round}`, playerLabel:`Player ${state.active+1}'s hand`, deckCount:p.deck.length, discardCount:p.discard.length};
@@ -73,7 +59,7 @@ function closeMarket() {
   $("close-market").hidden = true;
   $("market-content").inert = true;
 }
-function resetTable() { treasureFeedback.clear();closeTable();toasts.clear(); playedCards = []; worldHand.reset(); combatHand.reset(); closeActions(); closeMarket(); }
+function resetTable() { treasureFeedback.clear();toasts.clear(); playedCards = []; worldHand.reset(); combatHand.reset(); closeActions(); closeMarket(); }
 function act(action) {
   if(combatPlaying || $("acquired").open)return;
   if(action.type==="resolveCombat") { void resolveAnimatedCombat();return; }
@@ -141,9 +127,6 @@ function render() {
   });
   renderExpedition($("details"), state, colors[state.active]);
   renderTurnStatus($("turn-status"),state);
-  $("toggle-table").textContent=tableOpen?"Hide turn stats":"Turn stats";
-  $("toggle-table").disabled=Boolean(state.encounter || state.harvestChoice || state.handChoice || state.discardChoice);
-  if($("toggle-table").disabled)closeTable();
   $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${{forage:"Foraging",guild:"Guild",mine:"Mine"}[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
   renderMarket($("market"), state, actions, act);
   $("market-access").textContent = marketAccess(state, actions);

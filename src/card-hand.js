@@ -61,6 +61,7 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
   let context, expanded = alwaysExpanded, selected = null, owner, drag = null;
   let suppressClickUntil = 0;
   root.classList.add("card-hand");
+  root.classList.toggle("cards-only",alwaysExpanded);
   const heading = textElement("div", "hand-heading", "");
   const toggle = textElement(alwaysExpanded?"span":"button", "hand-toggle", "Your hand");
   if(alwaysExpanded)toggle.tabIndex=0;else toggle.type = "button";
@@ -70,7 +71,7 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
   const controls = textElement("div", "hand-controls", "");
   const hint = textElement("p", "hand-hint", "");
   hint.setAttribute("aria-live", "polite");
-  root.replaceChildren(heading, fan, controls, hint);
+  root.replaceChildren(...(alwaysExpanded?[fan,controls]:[heading,fan,controls,hint]));
   toggle.onclick = () => { expanded = alwaysExpanded || !expanded; selected = null; paint(); };
   function choices(index) {
     return context.actions.filter(a => a.type === "play" && a.index === index);
@@ -96,7 +97,7 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
     const width = Math.min(root.clientWidth - 24, window.innerWidth - 32, 1000);
     const cardWidth = window.innerWidth <= 600 ? 138 : 164;
     const count = context.hand.length;
-    const spread = Math.min(cardWidth * (alwaysExpanded ? .68 : .88), Math.max(12, (width - cardWidth) / Math.max(1, count - 1)));
+    const spread = Math.min(cardWidth * (alwaysExpanded ? .50 : .88), Math.max(12, (width - cardWidth) / Math.max(1, count - 1)));
     const fanWidth = count ? cardWidth + spread * (count - 1) : cardWidth;
     fan.style.setProperty("--fan-width", `${fanWidth}px`);
     fan.style.setProperty("--card-width", `${cardWidth}px`);
@@ -132,11 +133,12 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
       };
       fan.append(b);
     });
-    if (!count) fan.append(textElement("p", "empty-hand", "Your hand is empty. End your turn to draw again."));
+    root.classList.toggle("is-empty",!count);
+    if (!count && !alwaysExpanded) fan.append(textElement("p", "empty-hand", "Your hand is empty. End your turn to draw again."));
     hint.textContent = !count ? "" : !expanded ? "Click the stack to fan out your hand" : selected === null ? (alwaysExpanded ? "Hover to inspect · select, then click again to play" : "Select a card · click outside to restack") : !choices(selected).length ? "This card cannot be played right now." : "Click the selected card again, or drag it onto the table to play";
     if (selected !== null && choices(selected).length) {
       const available = choices(selected);
-      controls.append(textElement("span", "selected-card-name", cards[context.hand[selected]].name));
+      if(!alwaysExpanded)controls.append(textElement("span", "selected-card-name", cards[context.hand[selected]].name));
       if (available[0].tile || available[0].mode) {
         const select = document.createElement("select");
         select.setAttribute("aria-label", available[0].mode ? "Card effect" : "Card destination");
@@ -148,7 +150,7 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
       }
       const playButton = textElement("button", "play-card-button", "Play selected card");
       playButton.onclick = () => play(selected);
-      controls.append(playButton);
+      if(!alwaysExpanded)controls.append(playButton);
     }
   }
   function finishDrag(event, cancelled = false) {
@@ -168,7 +170,9 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
       const bounds = zone?.getBoundingClientRect();
       const over = bounds && event.clientX >= bounds.left && event.clientX <= bounds.right && event.clientY >= bounds.top && event.clientY <= bounds.bottom;
       const handBounds = root.getBoundingClientRect();
-      const overHand = event.clientX >= handBounds.left && event.clientX <= handBounds.right && event.clientY >= handBounds.top && event.clientY <= handBounds.bottom;
+      const overHand = (event.clientX >= handBounds.left && event.clientX <= handBounds.right && event.clientY >= handBounds.top && event.clientY <= handBounds.bottom) || [...fan.children].some(card=>{
+        const r=card.getBoundingClientRect();return event.clientX>=r.left && event.clientX<=r.right && event.clientY>=r.top && event.clientY<=r.bottom;
+      });
       if (!cancelled && over && !overHand) play(current.index);
       else paint();
     }
@@ -218,7 +222,7 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
     if (!root.hidden && event.key === "Escape" && expanded && (!alwaysExpanded || selected!==null)) {
       event.preventDefault(); event.stopPropagation();
       if (drag) finishDrag({clientX:-1,clientY:-1},true);
-      collapse(); toggle.focus();
+      collapse(); if(alwaysExpanded)fan.children[0]?.focus({preventScroll:true});else toggle.focus();
     }
   });
   let previousWidth = 0;

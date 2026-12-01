@@ -28,10 +28,8 @@ export function renderStandingScore(root,player,index,goal) {
   const row=node('div','standing-row');
   const dial=node('span','standing-dial');dial.append(node('strong','standing-number',player.bank));
   dial.setAttribute('aria-label',`${player.bank} Standing`);
-  const detail=node('span','standing-caption','Standing');detail.append(node('small','',`Goal ${goal}`));row.append(dial,detail);
-  const track=node('div','standing-track');track.setAttribute('aria-hidden','true');
-  const fill=node('span','');fill.style.width=`${Math.min(100,player.bank/goal*100)}%`;track.append(fill);
-  root.append(label,row,track);
+  const detail=node('span','standing-caption','Standing');detail.append(node('small','',`/${goal}`));row.append(dial,detail);
+  root.append(label,row);
 }
 function visibleRect(element) {
   if(!element)return null;const r=element.getBoundingClientRect();
@@ -51,7 +49,7 @@ export function createTreasureFeedback() {
       const source=action.type==='resolveCombat'?document.querySelector('.combatant.guardian'):
         action.type==='bank'?document.querySelector(`[data-treasure-purse="${state.active}"]`):
         document.querySelector('#combat[open] .hand-card.is-selected, #hand .hand-card.is-selected');
-      const r=visibleRect(source)||visibleRect(document.querySelectorAll('#board .piece')[state.active])||visibleRect(document.getElementById('toggle-table'));
+      const r=visibleRect(source)||visibleRect(document.querySelectorAll('#board .piece')[state.active])||visibleRect(document.getElementById('hand'));
       return r?center(r):{x:innerWidth*.5,y:innerHeight*.5};
     },
     show(before,after,action,source) {
