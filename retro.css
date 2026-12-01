@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=2bb97577b102");
-  --paper-grain: url("assets/mottled-parchment.svg?v=2bb97577b102");
+  --grain: url("assets/rough-stone.svg?v=fb0129911310");
+  --paper-grain: url("assets/mottled-parchment.svg?v=fb0129911310");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {
@@ -520,3 +520,14 @@ main { align-items:start; }
 #action-dock #action-menu { position:relative;inset:auto;transform:none;order:-1;grid-column:1 / -1;justify-self:end;margin:0 0 2px; }
 #action-dock #destination { position:absolute;inset:auto 0 calc(100% + 8px) auto;transform:none;width:min(340px,calc(100vw - 28px));max-width:none;margin:0;padding:4px 0;text-align:right;z-index:1; }
 #action-dock #actions { max-height:min(50dvh,calc(100dvh - 250px),440px); }
+
+/* Explicit grid tracks prevent the expanded menu's intrinsic width from
+   pushing its preview into the neighboring sidebar. Grow left from the anchor. */
+#action-dock { --action-available-width:calc(100vw - 340px);grid-template-columns:minmax(0,1fr);max-width:var(--action-available-width); }
+#action-dock:has(#action-menu:not([hidden])) { width:min(390px,var(--action-available-width)); }
+#action-dock #action-menu { width:100%;min-width:0;max-width:100%;justify-self:stretch;overflow-wrap:anywhere; }
+#action-dock #destination { width:min(340px,var(--action-available-width));max-width:var(--action-available-width);overflow-wrap:anywhere; }
+#action-dock:has(#action-menu:not([hidden])) #destination { width:100%; }
+#world-playzone > .drop-instruction,#combat-playzone > .drop-instruction { inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);height:auto;min-height:0;padding:10px 16px;border-width:2px;font:18px/1.3 Georgia,serif; }
+@media(max-width:850px) { #action-dock { --action-available-width:calc(100vw - 28px); } }
+@media(max-width:600px) { #action-dock { grid-template-columns:repeat(2,minmax(0,1fr)); } }
