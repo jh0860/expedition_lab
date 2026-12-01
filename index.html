@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=7b5278bc1d84" />
-    <link rel="stylesheet" href="retro.css?v=7b5278bc1d84" />
+    <link rel="stylesheet" href="style.css?v=2bb97577b102" />
+    <link rel="stylesheet" href="retro.css?v=2bb97577b102" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -57,6 +57,7 @@
           <section id="hand" aria-label="Your cards"></section>
         </div>
         <div id="action-dock" class="board-panel" data-hand-action>
+            <p id="destination" class="destination" aria-live="polite">Hover over a destination to preview your move.</p>
             <button id="toggle-actions" aria-expanded="false" aria-controls="action-menu">Actions <span id="action-count"></span></button>
             <button id="end-turn" class="end-turn-button">End turn</button>
             <section id="action-menu" aria-labelledby="action-menu-title" hidden>
@@ -64,9 +65,6 @@
               <div id="actions"></div>
             </section>
         </div>
-        <p id="destination" class="destination" aria-live="polite">
-          Hover over a destination to preview your move.
-        </p>
       </section>
       <aside>
         <section id="scores"></section>
@@ -123,7 +121,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=7b5278bc1d84","./src/action-menu.js":"./src/action-menu.js?v=7b5278bc1d84","./src/app.js":"./src/app.js?v=7b5278bc1d84","./src/board.js":"./src/board.js?v=7b5278bc1d84","./src/bots.js":"./src/bots.js?v=7b5278bc1d84","./src/card-art.js":"./src/card-art.js?v=7b5278bc1d84","./src/card-hand.js":"./src/card-hand.js?v=7b5278bc1d84","./src/combat-table.js":"./src/combat-table.js?v=7b5278bc1d84","./src/combat.js":"./src/combat.js?v=7b5278bc1d84","./src/content.js":"./src/content.js?v=7b5278bc1d84","./src/expedition-panel.js":"./src/expedition-panel.js?v=7b5278bc1d84","./src/flower-outlines.js":"./src/flower-outlines.js?v=7b5278bc1d84","./src/game.js":"./src/game.js?v=7b5278bc1d84","./src/market-panel.js":"./src/market-panel.js?v=7b5278bc1d84","./src/tile-art.js":"./src/tile-art.js?v=7b5278bc1d84","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=7b5278bc1d84","./src/turn-feedback.js":"./src/turn-feedback.js?v=7b5278bc1d84"}}</script>
-    <script type="module" src="src/app.js?v=7b5278bc1d84"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=2bb97577b102","./src/action-menu.js":"./src/action-menu.js?v=2bb97577b102","./src/app.js":"./src/app.js?v=2bb97577b102","./src/board.js":"./src/board.js?v=2bb97577b102","./src/bots.js":"./src/bots.js?v=2bb97577b102","./src/card-art.js":"./src/card-art.js?v=2bb97577b102","./src/card-hand.js":"./src/card-hand.js?v=2bb97577b102","./src/combat-table.js":"./src/combat-table.js?v=2bb97577b102","./src/combat.js":"./src/combat.js?v=2bb97577b102","./src/content.js":"./src/content.js?v=2bb97577b102","./src/expedition-panel.js":"./src/expedition-panel.js?v=2bb97577b102","./src/flower-outlines.js":"./src/flower-outlines.js?v=2bb97577b102","./src/game.js":"./src/game.js?v=2bb97577b102","./src/market-panel.js":"./src/market-panel.js?v=2bb97577b102","./src/tile-art.js":"./src/tile-art.js?v=2bb97577b102","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=2bb97577b102","./src/turn-feedback.js":"./src/turn-feedback.js?v=2bb97577b102"}}</script>
+    <script type="module" src="src/app.js?v=2bb97577b102"></script>
   </body>
 </html>
