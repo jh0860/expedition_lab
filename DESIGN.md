@@ -50,28 +50,36 @@ Focus has been merged into Energy. Only the Scout bonus from an owned Recruitmen
 
 ## Current card roster
 
-| Name              | Effect when played             | Conversion value | Acquisition        |
-| ----------------- | ------------------------------ | ---------------: | ------------------ |
-| Wander            | +1 Energy                      |                1 | 5 in starting deck |
-| Strike            | +1 Power                       |                1 | 2 in starting deck |
-| Barter            | +1 carried treasure                        |                1 | 3 in starting deck |
-| Hike              | +2 Energy                      |                1 | Foraging sites     |
-| Supply Cache      | +2 Health                      |                1 | Foraging sites     |
-| Wild Might        | +2 Power                       |                1 | Foraging sites     |
-| Trinket           | Destroy: +5 carried treasure                           |                7 | Foraging sites     |
-| Arcane Passage    | Move troop to any explored Guild        |                2 | Guilds             |
-| Healer            | +5 Health                      |                2 | Guilds             |
-| Magical Imbuement | +3 Energy, +1 Power            |                2 | Guilds             |
-| Alchemy           | +2 carried treasure                        |                2 | Guilds             |
-| Precious Cache    | +5 carried treasure                        |               10 | Mines              |
-| Relic             | Destroy: +20 carried treasure                           |               25 | Mines              |
-| Ancient Blessing  | +5 Power, +5 Health, +5 Energy |               10 | Mines              |
+| Name | Effect when played | Conversion value | Acquisition |
+| --- | --- | ---: | --- |
+| Wander | +1 Energy | 1 | 6 in starting deck |
+| Strike | +1 Power, +1 Health | 1 | 2 in starting deck |
+| Barter | +1 carried treasure | 1 | 2 in starting deck |
+| Hike | +2 Energy | 1 | Forage · 2 copies |
+| Supply Cache | Discard a hand card, then draw two | 1 | Forage · 2 copies |
+| Wild Might | +2 Power, +1 Health, +1 Speed | 1 | Forage · 2 copies |
+| Trinket | Destroy: +5 carried treasure | 7 | Forage · 2 copies |
+| Clear the Way | Choose +1 Energy or +1 Power/+1 Health | 1 | Forage · 3 copies |
+| Gold Panning | +1 treasure, draw one | 1 | Forage · 2 copies |
+| Bolster | +1 Power/+1 Health, draw one | 1 | Forage · 2 copies |
+| Momentum | +1 Energy, draw one | 1 | Forage · 2 copies |
+| Toss | Destroy one hand or played card, including itself | 1 | Forage · 3 copies |
+| Arcane Passage | Move to any explored Guild | 2 | Guild · 3 copies |
+| Healer | +5 Health | 2 | Guild · 2 copies |
+| Transmute | +2 treasure, draw one, then discard a hand card | 2 | Guild · 3 copies |
+| Recycle | Destroy another hand card, then draw two | 2 | Guild · 2 copies |
+| Magical Imbuement | +2 Energy, +2 Power, +1 Health, +1 Speed | 2 | Guild · 2 copies |
+| Serene Focus | Draw two | 2 | Guild · 2 copies |
+| Alchemy | +2 treasure, draw one | 2 | Guild · 2 copies |
+| Empower | +2 Power/+2 Health, draw one | 2 | Guild · 2 copies |
+| Refresh | +2 Energy, draw one | 2 | Guild · 2 copies |
+| Precious Cache | +5 treasure | 10 | Mine · 2 copies |
+| Ancient Blessing | +6 Energy, +5 Power/+5 Health, +3 Speed | 10 | Mine · 2 copies |
+| Relic | Destroy: +20 treasure | 25 | Mine · 2 copies |
 
-The starting deck has 10 cards. Draw up to five at turn cleanup, shuffling the discard pile when needed; Omnipotence is the only additional draw effect and draws three cards. Unplayed cards are discarded at cleanup. Reusable cards played go into discard immediately; Trinket, Relic, and market consumables are destroyed on play. Every listed card can be permanently converted from hand, discard, or draw deck at the player's base for its conversion value, spending 1 Energy per card. Only the selected card is removed; other hand and discard cards remain in their zones. Shuffle the remaining draw deck after every card conversion, regardless of source. A nonconsumable card may be played and then converted in the same turn because it enters discard immediately; generated bonuses remain until normal turn end. A used market card, Trinket, or Relic is destroyed, so it cannot also be converted.
+The starting deck has 10 cards; draw five at turn cleanup. Resource piles are finite and shared: 20 Foraging, 20 Guild, and 6 Mine cards, with no refill. Common (green) means three copies, uncommon (blue) means two, and rare (red) means one. Each resource tile can be harvested once per player. Its first harvest offers the pioneer choice of two cards, taking one and leaving the other on top. Played reusable cards enter discard but are excluded from reshuffling until turn end. Unplayed cards are discarded at cleanup.
 
-Resource sites award one uniformly random card from their respective pool, once per site per player, into discard. Rewards use the seeded game RNG, and pools are currently unlimited. The old Marketplace Hike purchase has been replaced by the finite consumable market.
-
-Energy, Power, and Health generated by cards last only for the current turn. Health adds to combat Health for every fight that turn; it does not create persistent wounds. Treasure from Barter (+1), Alchemy (+2), and Precious Cache (+5) persists between turns, fills the 20 carrying capacity, is lost on defeat, and can be spent or freely converted to Standing at base. Overflow is lost. These three cards remain reusable. Coin has been removed.
+Transmute draws before choosing a discard, allowing the newly drawn card as a target. Supply Cache discards first; Recycle destroys another hand card first. Recycle cannot be played alone. If Transmute has no card to draw or discard, it completes the possible effects without opening an empty choice. Card bonuses last for the turn; combat Health resets for each encounter. Treasure persists between turns up to carrying capacity 20, is lost on defeat, and can be spent or freely converted to Standing at base. Card conversion costs 1 Energy per card, from any owned zone, and shuffles the draw deck. Generated bonuses remain if a played card is converted or destroyed. Trinket, Relic, and market cards are destroyed on use. New games use the revised starter and copy counts; older saves retain their finite piles and decks while using updated card effects.
 
 Explored is a rules term for a resource tile (Foraging Site, Guild, or Mine) harvested by any player. Guilds explored by you are those harvested by your own troop. Visibility alone does not count. Harvesting an exhausted pile records exploration without awarding a card. Arcane Passage selects any explored Guild tile center from anywhere outside combat, with no Energy cost. A Guild explored only by another player is a valid destination; arriving harvests it for you, granting the usual top card into discard if stock remains. The pioneer bonus has already been claimed. Returning to a Guild explored by you grants no additional card. Teleporting to the current explored Guild is permitted. Leaving still costs 1 Energy. Passage is unavailable during combat preparation.
 
@@ -87,7 +95,7 @@ Standard has 1 Power and 2 Health. Recruitment Sites grant Scout (+1 Energy per 
 
 Power is damage per attack. Health determines how many enemy attacks the troop can survive. Played Power and Health add to the profile, stack, and last until turn end. They are not spent by fighting. There is no persistent damage tracker: each encounter uses full profile Health plus the current turn's Health bonus. Even a card named Healer therefore grants a temporary combat Health bonus, rather than healing a tracked wound. Played cards enter discard immediately, and can supply their effect again only after being drawn and played again. converting a card instead permanently removes it and gives no play effect.
 
-Current combat buffs are Strike (+1 Power), Wild Might (+2 Power), Magical Imbuement (+1 Power and +3 Energy), Supply Cache (+2 Health), Healer (+5 Health), and Ancient Blessing (+5 Power, +5 Health, +5 Energy). There are no permanent stat buffs from cards or equipment.
+Current combat buffs include Strike (+1 Power/+1 Health), Wild Might (+2 Power/+1 Health/+1 Speed), Magical Imbuement (+2 Energy/+2 Power/+1 Health/+1 Speed), Healer (+5 Health), Bolster (+1 Power/+1 Health and draw one), Empower (+2 Power/+2 Health and draw one), and Ancient Blessing (+6 Energy/+5 Power/+5 Health/+3 Speed). There are no permanent stat buffs from cards or equipment.
 
 Entering an uncleared Dark or Black Forest starts the preparation window. Dark guardians have 1 Power / 3 Health and reward 2 carried treasure; Black guardians have 3 Power / 6 Health and reward 5. All current troops and guardians have Speed 2; initiative is a seeded 50/50 roll. After preparation, attacks alternate until one side falls. The engine calculates this directly: attacks needed = ceil(enemy Health / troop Power); hits until defeat = ceil(troop Health / enemy Power). Fewer required attacks guarantees victory; equal counts means the first attacker wins. There are no responses between attacks or retreat option. Other world actions are locked during preparation; Arcane Passage cannot escape a pending encounter.
 
@@ -172,6 +180,6 @@ Barter, Alchemy, and Precious Cache now generate 1, 2, and 5 carried treasure re
 
 Save v6 migrates any unspent Coin in an older unfinished turn into the active player’s carried treasure, capped at capacity, and removes the old pool. Bots evaluate recurring treasure income separately from destroy-on-play treasure cards. Replacement upgrades compare recurring income amounts; Trinket and Relic cannot replace reusable income cards. Reports before `treasure-economy-comparison.md` use the earlier currency rules.
 
-Toss: common Foraging card, conversion value 1. After playing, destroy exactly one card from your hand or cards played this turn, including Toss itself. There is no draw effect. Already-generated bonuses remain active. The current-turn played-card protection identifies eligible reusable cards in discard; older discard cards and already-destroyed consumables are excluded. The choice is mandatory, works in combat, and blocks other actions until resolved. Recycle retains its existing hand-only target and draw-one effect.
+Toss: common Foraging card, conversion value 1. After playing, destroy exactly one card from your hand or cards played this turn, including Toss itself. There is no draw effect. Already-generated bonuses remain active. The current-turn played-card protection identifies eligible reusable cards in discard; older discard cards and already-destroyed consumables are excluded. The choice is mandatory, works in combat, and blocks other actions until resolved. Recycle retains its hand-only target and draws two after destroying another hand card.
 
 Current card conversion values: starters 1 Standing; ordinary Foraging cards 1; Guild cards 2; ordinary Mine cards 10; marketplace cards 5. Trinket remains 7 and Relic 25. Card conversion costs 1 Energy from any owned zone at base or under Banker, including cards already played this turn; effects are retained. Treasure conversion remains free. Lower card values do not change play effects or rarity counts.

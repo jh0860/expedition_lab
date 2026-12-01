@@ -218,7 +218,7 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 15, state }));
+  assert.throws(() => loadGame({ version: 16, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {
@@ -229,7 +229,7 @@ test("new roster and ten-card starter deck match the design", async () => {
       (counts, id) => ({ ...counts, [id]: (counts[id] || 0) + 1 }),
       {},
     ),
-    { wander: 5, strike: 2, barter: 3 },
+    { wander: 6, strike: 2, barter: 2 },
   );
   for (const p of createGame().players) {
     assert.equal(p.hand.length, 5);
@@ -278,7 +278,7 @@ test("income cards produce spendable carried treasure that converts to Standing"
   let s = createGame();
   const recruit = Object.values(s.board.tiles).find(t => t.type === "recruit");
   s.players[0].position = `t:${recruit.id}`;
-  s.players[0].hand = ["barter", "alchemy", "ancientBlessing"];
+  s.players[0].hand = ["barter", "transmutate", "ancientBlessing"];
   s.players[0].treasure = 2;
   s = applyAction(s, { type:"play", index:0 });
   s = applyAction(s, { type:"play", index:0 });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createGame, applyAction, loadGame} from "../src/game.js";
 import {cards} from "../src/content.js";
 
-for (const [id, amount] of [["barter",1],["alchemy",2],["preciousCache",5]]) {
+for (const [id, amount] of [["barter",1],["transmutate",2],["preciousCache",5]]) {
   test(`${id} generates persistent carried treasure and remains reusable`, () => {
     let s = createGame();
     s.players[0].hand = [id];

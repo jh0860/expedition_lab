@@ -52,11 +52,11 @@ test('Home Sweet Home returns with treasure, draws one and is unavailable as a c
  s=applyAction(s,{type:'enter',tile:forest.id});assert.ok(!legalActions(s).some(a=>a.type==='play'));
 });
 test('requested stat values, name-only swap, common Passage and uniform market prices are exact',()=>{
- for(const [id,e,p,h] of [['strike',0,1,1],['wildMight',0,2,1],['bolster',0,1,1],['healer',0,0,5],['magicalImbuement',2,2,2],['empower',0,2,2],['ancientBlessing',6,5,5]])
+ for(const [id,e,p,h] of [['strike',0,1,1],['wildMight',0,2,1],['bolster',0,1,1],['healer',0,0,5],['magicalImbuement',2,2,1],['empower',0,2,2],['ancientBlessing',6,5,5]])
    assert.deepEqual([cards[id].movement||0,cards[id].power||0,cards[id].health||0],[e,p,h],id);
- assert.equal(cards.alchemy.name,'Transmute');assert.equal(cards.alchemy.rarity,'common');assert.equal(cards.alchemy.draw,undefined);
- assert.equal(cards.transmutate.name,'Alchemy');assert.equal(cards.transmutate.rarity,'rare');assert.equal(cards.transmutate.draw,1);
- assert.equal(resourceStock.guild.filter(id=>id==='arcanePassage').length,3);assert.equal(resourceStock.guild.length,19);
+ assert.equal(cards.alchemy.name,'Transmute');assert.equal(cards.alchemy.rarity,'common');assert.equal(cards.alchemy.draw,1);
+ assert.equal(cards.transmutate.name,'Alchemy');assert.equal(cards.transmutate.rarity,'uncommon');assert.equal(cards.transmutate.draw,1);
+ assert.equal(resourceStock.guild.filter(id=>id==='arcanePassage').length,3);assert.equal(resourceStock.guild.length,20);
  assert.equal(marketDeck.length,8);for(const id of marketDeck){assert.equal(cards[id].cost,5);assert.equal(cards[id].value,5);assert.equal(cards[id].singleUse,true);}
  const s=createGame();assert.equal(playerStats(s.players[0]).health+cards.healer.health,7);
 });

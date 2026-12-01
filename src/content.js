@@ -22,11 +22,11 @@ export const cards = {
     name: "Magical Imbuement",
     movement: 2,
     power: 2,
-    health: 2,
+    health: 1,
     speed: 1,
     value: 2,
   },
-  alchemy: { name: "Transmute", treasure: 2, value: 2 },
+  alchemy: { name: "Transmute", treasure: 2, draw: 1, discardHand: true, drawBeforeDiscard: true, value: 2 },
   preciousCache: { name: "Precious Cache", treasure: 5, value: 10 },
   relic: { name: "Relic", treasure: 20, destroyOnPlay: true, value: 25 },
   ancientBlessing: {
@@ -90,27 +90,27 @@ Object.assign(cards, {
 });
 Object.assign(cards, {
   toss:{name:"Toss",destroyHand:true,destroyPlayed:true,value: 1,rarity:"common"},
-  recycle:{name:"Recycle",destroyHand:true,draw:1,value: 2,rarity:"common"},
+  recycle:{name:"Recycle",destroyHand:true,draw:2,value: 2,rarity:"uncommon"},
   clearTheWay:{name:"Clear the Way",choice:true,value: 1,rarity:"common"},
-  goldPanning:{name:"Gold Panning",treasure:1,draw:1,value: 1,rarity:"rare"},
-  bolster:{name:"Bolster",power:1,health:1,draw:1,value: 1,rarity:"rare"},
-  momentum:{name:"Momentum",movement:1,draw:1,value: 1,rarity:"rare"},
+  goldPanning:{name:"Gold Panning",treasure:1,draw:1,value: 1,rarity:"uncommon"},
+  bolster:{name:"Bolster",power:1,health:1,draw:1,value: 1,rarity:"uncommon"},
+  momentum:{name:"Momentum",movement:1,draw:1,value: 1,rarity:"uncommon"},
   sereneFocus:{name:"Serene Focus",draw:2,value: 2,rarity:"uncommon"},
-  transmutate:{name:"Alchemy",treasure:2,draw:1,value: 2,rarity:"rare"},
-  empower:{name:"Empower",power:2,health:2,draw:1,value: 2,rarity:"rare"},
-  refresh:{name:"Refresh",movement:2,draw:1,value: 2,rarity:"rare"},
+  transmutate:{name:"Alchemy",treasure:2,draw:1,value: 2,rarity:"uncommon"},
+  empower:{name:"Empower",power:2,health:2,draw:1,value: 2,rarity:"uncommon"},
+  refresh:{name:"Refresh",movement:2,draw:1,value: 2,rarity:"uncommon"},
 });
-for(const id of ["wander","strike","barter","hike","supplyCache","wildMight","healer","alchemy","preciousCache","arcanePassage"]) cards[id].rarity="common";
-for(const id of ["trinket","magicalImbuement","ancientBlessing"]) cards[id].rarity="uncommon";
-for(const id of ["relic",...marketDeck]) cards[id].rarity="rare";
+for(const id of ["wander","strike","barter","alchemy","arcanePassage","clearTheWay","toss"]) cards[id].rarity="common";
+for(const id of ["hike","supplyCache","wildMight","goldPanning","bolster","momentum","trinket","healer","recycle","magicalImbuement","sereneFocus","transmutate","empower","refresh","preciousCache","ancientBlessing","relic"]) cards[id].rarity="uncommon";
+for(const id of marketDeck) cards[id].rarity="rare";
 export const rarityCopies={common:3,uncommon:2,rare:1};
 export function cardEffect(card,action) {
   return card.choice ? {...card,movement:action.mode === "energy" ? 1 : 0,power:action.mode === "power" ? 1 : 0,health:action.mode === "power" ? 1 : 0} : card;
 }
 export const startingDeck = [
-  ...Array(5).fill("wander"),
+  ...Array(6).fill("wander"),
   ...Array(2).fill("strike"),
-  ...Array(3).fill("barter"),
+  ...Array(2).fill("barter"),
 ];
 export const troops = {
   standard: { power: 1, health: 2, movement: 0, speed: 2 },
@@ -159,3 +159,7 @@ export function bonusKey(p) {
     ? p.camp ? "scout+fighter" : "scout"
     : p.camp ? "fighter" : "standard";
 }
+
+// Preserve finite pile composition in games begun before the current rebalance.
+const legacyCopies={hike:3,supplyCache:3,wildMight:3,trinket:2,clearTheWay:3,goldPanning:1,bolster:1,momentum:1,toss:3,arcanePassage:3,healer:3,magicalImbuement:2,alchemy:3,sereneFocus:2,transmutate:1,empower:1,refresh:1,recycle:3,preciousCache:3,relic:1,ancientBlessing:2};
+export const legacyResourceStock=Object.fromEntries(Object.entries(resources).map(([type,ids])=>[type,ids.flatMap(id=>Array(legacyCopies[id]).fill(id))]));

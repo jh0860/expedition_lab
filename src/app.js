@@ -592,7 +592,7 @@ $("turn").onclick = () => {
 };
 $("save").onclick = () => {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 14, state })], {
+    new Blob([JSON.stringify({ version: 15, state })], {
       type: "application/json",
     }),
   );

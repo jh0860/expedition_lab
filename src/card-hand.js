@@ -18,13 +18,14 @@ function textElement(tag, className, text) {
   return el;
 }
 export function describeCard(card) {
+  if(card.drawBeforeDiscard)return [`Gain ${card.treasure} carried treasure.`, `Draw ${card.draw} card.`, "Discard a card from your hand."];
   const lines = ["movement", "power", "health", "speed"].filter(k => card[k]).map(k =>
     `+${card[k]} ${k === "movement" ? "Energy" : k[0].toUpperCase() + k.slice(1)}`);
   if (card.choice) lines.push("Choose one: +1 Energy or +1 Power and +1 Health.");
   if (card.discardHand) lines.push("Discard a card from your hand.");
   if (card.discardAny) lines.push("Discard any number of cards from your hand. +2 Energy for each card discarded.");
   if (card.returnBase) lines.push("Return to your home hut.");
-  if (card.destroyHand) lines.push(card.destroyPlayed ? "Destroy a card from your hand or cards played this turn, including Toss." : "Destroy a card from your hand.");
+  if (card.destroyHand) lines.push(card.destroyPlayed ? "Destroy a card from your hand or cards played this turn, including Toss." : "Destroy another card from your hand.");
   if (card.teleport) lines.push("Move to any explored Guild.");
   if (card.extraTurn) lines.push("Take an extra turn after this turn ends.");
   if (card.draw) lines.push(`Draw ${card.draw} card${card.draw === 1 ? "" : "s"}.`);

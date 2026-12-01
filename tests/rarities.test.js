@@ -7,7 +7,7 @@ const count=(list,id)=>list.filter(x=>x===id).length;
 function visit(s,tile){s.players[s.active].position=tile.vertices[0];s.turn.movement=1;return applyAction(s,{type:'enter',tile:tile.id});}
 test('finite setup has exact rarity multiplicities and fixed starter/market counts',()=>{
  const s=createGame();
- for(const [type,total] of [['forage',20],['guild',19],['mine',6]]) {
+ for(const [type,total] of [['forage',20],['guild',20],['mine',6]]) {
   assert.equal(s.resourceDecks[type].length,total);
   for(const id of resources[type])assert.equal(count(s.resourceDecks[type],id),rarityCopies[cards[id].rarity]);
  }
@@ -76,6 +76,6 @@ test('legacy stock migration counts owned cards and keeps the previous next rewa
  old.players[0].hand=['healer'];old.players[0].deck=[];old.resourceDecks.guild=['healer','arcanePassage'];
  const s=loadGame({version:8,state:old});
  assert.equal(s.resourceDecks.guild.at(-1),'arcanePassage');
- assert.equal(count(s.resourceTaken.guild,'healer'),1);assert.equal(count(s.resourceDecks.guild,'healer'),2);
+ assert.equal(count(s.resourceTaken.guild,'healer'),1);assert.equal(count(s.resourceDecks.guild,'healer'),1);
  assert.deepEqual(loadGame({version:9,state:s}),s);
 });

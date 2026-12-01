@@ -9,8 +9,8 @@ export function effectMessages(before,after,action) {
     amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health"); amount(card.speed || 0,"Speed");
     amount(next.treasure-p.treasure,"carried treasure");
     if(card.treasure && next.treasure===p.treasure) lines.push("Treasure capacity full");
-    if(card.draw && !card.destroyHand && !card.discardHand) amount(next.hand.length-p.hand.length+(card.destroyHand || card.discardHand ? 2 : 1),"cards drawn");
-    if(card.discardHand) lines.push("Choose a hand card to discard");
+    if(card.draw && !card.destroyHand && (!card.discardHand || card.drawBeforeDiscard)) amount(next.hand.length-p.hand.length+1,"cards drawn");
+    if(card.discardHand && after.handChoice) lines.push("Choose a hand card to discard");
     if(card.discardAny) lines.push("Choose cards to discard for +2 Energy each");
     if(card.returnBase) lines.push("Returned to your home hut");
     if(card.destroyHand) lines.push(card.destroyPlayed?"Choose a hand or played card to destroy":"Choose a hand card to destroy");

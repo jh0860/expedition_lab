@@ -8,6 +8,7 @@ import {
   resources,
   isExplored,
   resourceStock,
+  legacyResourceStock,
   cardEffect,
   combatOdds,
   startingDeck,
@@ -100,6 +101,7 @@ export function createGame(options = {}) {
     harvested: [],
     resourceDecks: {},
     resourceTaken: {},
+    resourceStockVersion: 2,
     harvestChoice: null,
     discardChoice: null,
     handChoice: null,
@@ -157,7 +159,7 @@ export function legalActions(s) {
   if (s.harvestChoice) return s.harvestChoice.cards.map((_,index)=>({type:"chooseHarvest",index}));
   if (s.encounter) {
     p.hand.forEach((id, index) => {
-      if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || p.hand.length>1)actions.push({type:"play",index});}
+      if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || cards[id].drawBeforeDiscard || p.hand.length>1)actions.push({type:"play",index});}
       else if (cards[id].choice) for (const mode of ["energy","power"]) actions.push({type:"play",index,mode});
       else if (!cards[id].teleport && !cards[id].seize && !cards[id].returnBase) actions.push({ type: "play", index });
     });
@@ -208,7 +210,7 @@ export function legalActions(s) {
         });
   }
   p.hand.forEach((id, index) => {
-    if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || p.hand.length>1)add("play",{index});}
+    if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || cards[id].drawBeforeDiscard || p.hand.length>1)add("play",{index});}
     else if (cards[id].teleport) {
       Object.values(s.board.tiles)
         .filter((tile) => tile.type === "guild" && isExplored(s,tile.id))
@@ -406,7 +408,7 @@ export function applyAction(state, action) {
   if (action.type === "play") {
     const id = p.hand.splice(action.index, 1)[0],
       card = cardEffect(cards[id],action);
-    if(card.discardHand || card.destroyHand)s.handChoice={card:id,kind:card.destroyHand ? "destroy" : "discard",draw:card.draw || 0};
+    if(card.discardHand || card.destroyHand)s.handChoice={card:id,kind:card.destroyHand ? "destroy" : "discard",draw:card.drawBeforeDiscard ? 0 : card.draw || 0};
     if(card.discardAny)s.discardChoice={discarded:0};
     if(card.returnBase) {p.position=`t:${p.base}`;say("returned to their home hut with Home Sweet Home.");}
     if (card.singleUse || card.destroyOnPlay) s.destroyed.push(id);
@@ -417,9 +419,10 @@ export function applyAction(state, action) {
     s.turn.health += card.health || 0;
     s.turn.speed += card.speed || 0;
     if (card.extraTurn) p.extraTurns++;
-    if (card.draw && !s.handChoice) draw(s, p, card.draw);
     if (card.treasure)
       p.treasure = Math.min(s.config.carry, p.treasure + card.treasure);
+    if (card.draw && (!s.handChoice || card.drawBeforeDiscard)) draw(s, p, card.draw);
+    if (card.drawBeforeDiscard && !p.hand.length) s.handChoice=null;
     if (card.remoteBanking) s.turn.remoteBanking = true;
     if (card.seize) {
       const tile = s.board.tiles[action.tile];
@@ -554,7 +557,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -570,9 +573,13 @@ export function loadGame(save) {
   state.harvestChoice ??= null;
   state.discardChoice ??= null;
   state.handChoice ??= null;
+  state.resourceStockVersion ??= save.version < 15 ? 1 : 2;
+  if(![1,2].includes(state.resourceStockVersion)) throw Error("Unsupported resource stock version.");
+  const savedStock=state.resourceStockVersion===1 ? legacyResourceStock : resourceStock;
   if(state.handChoice) {
     const pending=state.handChoice,card=cards[pending.card];
-    if(!card || pending.kind !== (card.destroyHand?"destroy":card.discardHand?"discard":null) || pending.draw !== (card.draw || 0) ||
+    if(save.version<15 && pending.card==="recycle" && pending.draw===1)pending.draw=2;
+    if(!card || pending.kind !== (card.destroyHand?"destroy":card.discardHand?"discard":null) || pending.draw !== (card.drawBeforeDiscard ? 0 : card.draw || 0) ||
        state.harvestChoice || state.discardChoice || (!state.players[state.active]?.hand.length && !(card.destroyPlayed && playedCardIndices(state).length)) || !state.players[state.active].discard.includes(pending.card))
       throw Error("Invalid pending hand choice in save.");
   }
@@ -585,7 +592,7 @@ export function loadGame(save) {
 
   if(!state.resourceTaken) {
     state.resourceTaken={};
-    for(const [type,stock] of Object.entries(resourceStock)) {
+    for(const [type,stock] of Object.entries(savedStock)) {
       const available=[...stock],take=id=>{const i=available.indexOf(id);if(i<0)return false;available.splice(i,1);return true;};
       const owned=[...state.players.flatMap(p=>[...p.hand,...p.deck,...p.discard]),...state.destroyed];
       state.resourceTaken[type]=owned.filter(id=>resources[type].includes(id)&&take(id));
@@ -614,7 +621,7 @@ export function loadGame(save) {
     const count=[...state.resourceDecks.guild,...state.resourceTaken.guild,...pending].filter(id=>id==="arcanePassage").length;
     if(count<3)state.resourceDecks.guild.unshift("arcanePassage");
   }
-  for(const [type,stock] of Object.entries(resourceStock)) {
+  for(const [type,stock] of Object.entries(savedStock)) {
     if(!Array.isArray(state.resourceTaken[type]) || state.resourceTaken[type].some(id=>!resources[type].includes(id)) || !Array.isArray(state.resourceDecks[type])) throw Error("Invalid finite resource stock in save.");
     const pending=state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards : [];
     const all=[...state.resourceDecks[type],...state.resourceTaken[type],...pending];
