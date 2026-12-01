@@ -476,7 +476,7 @@ function endTurn(s) {
 // Breadth-first routing over legal geometry. Bots use the same action API as humans.
 export function chooseBot(s, strategy = s.players[s.active].bot || "courier") {
   if (s.winner !== null) return { type: "end" };
-  if(s.handChoice)return chooseHandTarget(s,legalActions(s));
+  if(s.handChoice)return chooseHandTarget(s,legalActions(s),strategy);
   if(s.discardChoice) return chooseDiscard(s,legalActions(s));
   if (s.harvestChoice) return choosePioneer(s, legalActions(s), strategy);
   return strategy === "basic"

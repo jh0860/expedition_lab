@@ -18,12 +18,18 @@ import { renderExpedition } from "./expedition-panel.js";
 import { createCardHand, cardFace } from "./card-hand.js";
 import { renderCombatTable, updateCombatHealth, animateStrike } from "./combat-table.js";
 import {createTreasureFeedback,renderStandingScore,renderCoinSupply} from "./treasure-feedback.js";
+import {createBoardView,setupPlayerDrawer} from "./responsive-table.js";
 import {acquiredCards,showAcquisitions} from "./acquisition-feedback.js";
 const treasureFeedback=createTreasureFeedback();
 let state = createGame();
 let combatPlaying=false, combatSkip=false;
 const colors = ["#f0bd62", "#7ac9d6", "#de91b1", "#adce77"];
 const $ = (id) => document.getElementById(id);
+let touchSelected=null;
+const boardView=createBoardView($("board"),{getTroop:()=>{
+  const p=state.players[state.active];return p.position.startsWith("t:")?state.board.tiles[p.position.slice(2)]:state.board.vertices[p.position];
+},onNavigate:()=>{touchSelected=null;$("board").querySelector(".move-preview")?.replaceChildren();}});
+setupPlayerDrawer();
 let playedCards = [];
 const toasts=createEffectToasts(()=>{
   const dialog=document.querySelector("dialog[open]");
@@ -51,7 +57,7 @@ function closeActions() {
   $("toggle-actions").setAttribute("aria-expanded", "false");
   const preview = $("board").querySelector(".move-preview");
   preview?.replaceChildren();
-  $("destination").textContent = "Hover over a destination to preview your move.";
+  $("destination").textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
 }
 function closeMarket() {
   $("market-tray").classList.remove("is-expanded");
@@ -112,6 +118,7 @@ function render() {
   const p = state.players[state.active],
     actions = legalActions(state);
   $("bot-strategy").value = p.bot || "courier";
+  $("table-readout").textContent=`${state.turn.movement} Energy · ${p.treasure} Treasure · ${p.bank}/${state.config.goal} Standing`;
   $("status").textContent =
     state.winner === null
       ? `Round ${state.round} · Player ${state.active + 1}`
@@ -178,14 +185,11 @@ function render() {
   const svg = $("board");
   svg.replaceChildren();
   $("destination").textContent =
-    "Hover over a destination to preview your move.";
+    window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
   const tiles = Object.values(state.board.tiles),
     xs = tiles.map((t) => t.x),
     ys = tiles.map((t) => t.y);
-  svg.setAttribute(
-    "viewBox",
-    `${Math.min(...xs) - 1.15} ${Math.min(...ys) - 1.15} ${Math.max(...xs) - Math.min(...xs) + 2.3} ${Math.max(...ys) - Math.min(...ys) + 2.3}`,
-  );
+  boardView.setBounds({x:Math.min(...xs)-1.15,y:Math.min(...ys)-1.15,width:Math.max(...xs)-Math.min(...xs)+2.3,height:Math.max(...ys)-Math.min(...ys)+2.3});
   const element = (tag, attrs) => {
     const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
     Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
@@ -299,7 +303,7 @@ function render() {
   function clearPreview() {
     preview.replaceChildren();
     $("destination").textContent =
-      "Hover over a destination to preview your move.";
+      window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
   }
   function bindDestination(target, action, destination, description) {
     target.setAttribute("role", "button");
@@ -329,12 +333,15 @@ function render() {
       $("destination").textContent = description;
     }
     target.onpointerenter = showPreview;
-    target.onpointerleave = clearPreview;
+    target.onpointerleave = event=>{if(event.pointerType!=="touch")clearPreview();};
     target.onfocus = showPreview;
     target.onblur = clearPreview;
     target.onclick = (event) => {
       event.stopPropagation();
-      act(action);
+      if(target.ownerSVGElement && (event.pointerType==="touch" || (window.matchMedia("(pointer: coarse)").matches && event.detail!==0)) && touchSelected!==target){
+        touchSelected=target;showPreview();$("destination").textContent=description+" · Tap again to move";return;
+      }
+      touchSelected=null;act(action);
     };
     target.onkeydown = (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -549,6 +556,12 @@ document.addEventListener("keydown", event => {
     closeMarket(); $("toggle-market").focus(); event.preventDefault(); event.stopImmediatePropagation();
   }
 }, true);
+for(const details of document.querySelectorAll(".board-options details,.table-help"))details.addEventListener("toggle",()=>{
+  if(details.open && window.matchMedia("(max-width:1100px)").matches){
+    closeMarket();closeActions();
+    for(const other of document.querySelectorAll(".board-options details,.table-help"))if(other!==details)other.open=false;
+  }
+});
 closeMarket();
 $("combat").addEventListener("cancel", (event) => event.preventDefault());
 $("flee-combat").onclick = () => act({type:"flee"});

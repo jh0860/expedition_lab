@@ -1,0 +1,157 @@
+/* Layout ownership lives here; textures/card art remain in retro.css.
+   Desktop >=1101px; compact tablet <=1100px; phone <=700px. */
+:root {
+  --sidebar-width:300px;
+  --table-width:calc(100vw - var(--sidebar-width));
+  --edge:12px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --control-height:44px;
+}
+html { scroll-padding-bottom:190px; }
+body { overflow-x:clip; }
+main { grid-template-columns:minmax(0,1fr) var(--sidebar-width); }
+.map { min-width:0;min-height:100svh;padding-bottom:190px; }
+#world-playzone { height:max(720px,100svh);overflow:hidden; }
+#board { width:100%;height:100%;touch-action:none;cursor:grab; }
+#board.is-panning { cursor:grabbing;user-select:none; }
+#board-navigation { position:absolute;z-index:40;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;max-width:calc(100% - 370px); }
+#board-navigation button { min-height:36px;padding:6px 9px;white-space:nowrap; }
+#board-zoom { min-width:42px;text-align:center;font:12px Verdana,sans-serif;color:#e2cf9c; }
+#zoom-in,#zoom-out { min-width:36px;font-size:18px; }
+#toggle-players,#close-players,#player-shade,#table-readout { display:none; }
+#player-panel { position:sticky;top:0;height:100dvh;max-height:100dvh;padding-bottom:max(20px,var(--safe-bottom));scrollbar-gutter:stable; }
+#table-dock { left:calc(var(--table-width)/2);width:min(820px,calc(var(--table-width) - 350px));min-width:0;bottom:calc(-100px + var(--safe-bottom)); }
+#action-dock { --action-available-width:calc(var(--table-width) - 28px);right:calc(var(--sidebar-width) + var(--edge));bottom:calc(var(--edge) + var(--safe-bottom)); }
+#action-dock #destination { max-height:64px;overflow-y:auto;pointer-events:auto;text-shadow:1px 1px 3px #000; }
+#action-dock #actions { max-height:min(45dvh,360px); }
+#toggle-actions,#end-turn,#close-actions { min-height:var(--control-height); }
+#close-actions { min-width:44px; }
+#market-tray { max-height:calc(100dvh - 32px); }
+#market-tray.is-expanded { width:min(390px,calc(var(--table-width) - 28px)); }
+#market-tray.is-expanded #market-content { max-height:calc(100dvh - 230px); }
+#hand.cards-only .hand-controls:not(:empty) { max-width:calc(var(--table-width) - 24px); }
+/* Long choice text wraps instead of forcing a dialog wider than the device. */
+dialog { max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px - var(--safe-bottom));overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable; }
+#combat,#harvest,#discard-choice,#acquired { max-height:calc(100dvh - 24px - var(--safe-bottom)); }
+:is(#harvest-cards,#discard-choice-cards,#acquired-cards) { min-width:0; }
+:is(#harvest-cards,#discard-choice-cards) .game-card { min-width:0; }
+#discard-choice-cards { grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); }
+#combat-hand.cards-only { width:100%; }
+#combat-hand.cards-only .hand-fan { margin-top:65px; }
+button,summary,.file { -webkit-tap-highlight-color:#c8ad6455; }
+input,select { max-width:100%; }
+summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid #f7d572;outline-offset:3px; }
+.effect-toast-stack:not(.in-dialog) { left:calc(var(--table-width)/2);top:78px;max-width:min(440px,calc(var(--table-width) - 24px)); }
+@media(min-width:1101px) and (max-width:1350px) {
+  :root { --sidebar-width:270px; }
+  #board-navigation { top:128px;max-width:calc(100% - 28px); }
+  #table-dock { width:calc(var(--table-width) - 310px); }
+  .board-options,.expedition-status { width:145px; }
+}
+@media(max-width:1100px) {
+  :root { --sidebar-width:0px;--edge:10px; }
+  main { grid-template-columns:minmax(0,1fr); }
+  #board-navigation { top:14px;max-width:calc(100% - 350px);flex-wrap:wrap;justify-content:center; }
+  #toggle-players { display:block; }
+  #table-readout { display:block;grid-column:1 / -1;order:-3;margin:0;padding:2px 0;text-align:center;color:#eee0b4;font:12px/1.4 Georgia,serif; }
+
+  #player-panel { position:fixed;inset:0 0 0 auto;z-index:220;width:min(360px,calc(100vw - 32px));height:100dvh;max-height:100dvh;transform:translateX(110%);visibility:hidden;overflow-y:auto;padding:14px 16px max(24px,var(--safe-bottom));border-left:4px ridge #777764;transition:transform .18s ease,visibility .18s; }
+  #close-players { display:block;position:sticky;top:0;z-index:2;width:100%;min-height:44px; }
+  .players-open #player-panel { transform:none;visibility:visible; }
+  .players-open { overflow:hidden; }
+  #player-shade:not([hidden]) { display:block;position:fixed;inset:0;z-index:210;border:0;border-radius:0;background:#080b08bb;backdrop-filter:blur(2px); }
+  .expedition-status { width:150px;left:10px;top:10px; }
+  .board-options { width:150px;right:10px;top:10px; }
+  .board-options summary,.table-help summary { min-height:36px;display:flex;align-items:center; }
+  .panel-options :is(button,input,select),.paired-options .file { min-height:44px;font-size:16px; }
+  #table-dock { left:50%;width:calc(100% - 330px); }
+  #action-dock { right:10px; }
+  #market-tray { left:10px;bottom:calc(12px + var(--safe-bottom));width:145px; }
+  #market-tray.is-expanded { bottom:calc(12px + var(--safe-bottom));width:min(390px,calc(100vw - 24px)); }
+  .effect-toast-stack:not(.in-dialog) { left:50%; }
+}
+@media(min-width:701px) and (max-width:900px) {
+  #board-navigation { top:145px;max-width:calc(100% - 24px); }
+  #table-dock { width:calc(100% - 310px); }
+}
+@media(max-width:700px) {
+  :root { --edge:8px; }
+  .map { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:start;gap:6px;padding:8px 8px calc(210px + var(--safe-bottom));min-height:100svh; }
+  .expedition-status { position:relative;inset:auto;z-index:90;width:auto;min-width:0;padding:7px 9px; }
+  .table-title { font-size:12px;margin-bottom:3px; }
+  #status { font-size:14px;line-height:1.3; }
+  .table-help { margin-top:4px;padding-top:4px; }
+  .table-help summary { min-height:32px;font-size:13px; }
+  .expedition-status:has(.table-help[open]) { width:auto; }
+  .table-help[open] { position:absolute;top:calc(100% - 4px);left:-3px;width:calc(100vw - 16px);max-height:55dvh;padding:8px 12px;border:3px ridge #777963;background:var(--grain),#30382b;box-shadow:0 8px 16px #0009; }
+  .board-options { position:relative;inset:auto;z-index:95;width:auto;min-width:0;gap:4px; }
+  .board-options > details { padding:4px 8px; }
+  .board-options > details > summary { min-height:34px;font-size:13px; }
+  .board-options > details[open] .panel-options { position:absolute;top:100%;right:0;width:min(300px,calc(100vw - 16px));max-height:55dvh;overflow-y:auto;padding:12px;border:3px ridge #777963;background:var(--grain),#30382b; }
+  #board-navigation { position:relative;inset:auto;transform:none;grid-column:1 / -1;z-index:40;width:100%;max-width:none;flex-wrap:wrap;justify-content:center;padding:4px;gap:4px; }
+  #board-navigation button { min-height:44px;padding:6px 8px;font-size:12px; }
+  #zoom-in,#zoom-out { min-width:40px; }
+  #board-zoom { min-width:38px; }
+  #toggle-players { margin-left:auto; }
+  #world-playzone { grid-column:1 / -1;grid-row:4;height:max(440px,calc(100svh - 170px));min-width:0; }
+  #table-dock { width:calc(100vw - 20px);left:50%;bottom:calc(10px + var(--safe-bottom));z-index:60; }
+  #hand.cards-only .hand-fan { height:190px; }
+  #hand.cards-only .hand-card { transform:translateX(calc(-50% + var(--card-x))) translateY(calc(37px + var(--card-y))) rotate(var(--card-angle)) scale(.64); }
+  #hand.cards-only .hand-card:is(:focus-visible,.is-selected) { transform:translateX(calc(-50% + var(--card-x))) translateY(-160px) rotate(0) scale(1);z-index:46; }
+  #hand.cards-only .hand-controls:not(:empty) { bottom:calc(100% + 170px);max-width:calc(100vw - 24px); }
+  .hand-controls select { font-size:16px;min-height:44px; }
+  #action-dock { --action-available-width:calc(100vw - 16px);right:8px;bottom:calc(8px + var(--safe-bottom));width:calc(100vw - 16px);max-width:var(--action-available-width);grid-template-columns:repeat(2,minmax(0,1fr));padding:5px;gap:6px;z-index:75; }
+  #action-dock:has(#action-menu:not([hidden])) { width:calc(100vw - 16px); }
+  #action-dock #destination { position:static;inset:auto;grid-column:1 / -1;order:-2;width:100%;max-width:100%;max-height:48px;padding:0 3px;font-size:11px;line-height:1.3;text-align:center; }
+  #action-dock #action-menu { max-height:52dvh;padding:8px;overflow:auto; }
+  #action-dock #actions { max-height:calc(52dvh - 65px); }
+  #market-tray:not(.is-expanded) { position:relative;inset:auto;grid-row:3;grid-column:1 / -1;display:flex;align-items:center;gap:8px;width:100%;padding:4px 7px;z-index:35; }
+  #market-tray:not(.is-expanded) #toggle-market { width:125px;flex-shrink:0; }
+  #market-tray:not(.is-expanded) #market-content { width:95px;flex-shrink:0; }
+
+  #market-content { height:62px; }
+  #market { transform:scale(.28);gap:12px; }
+  #toggle-market { padding-bottom:3px;gap:2px; }
+  #toggle-market > span { font-size:13px; }
+  #market-access { font-size:10px; }
+  #market-tray:not(.is-expanded)::after { content:'Tap to inspect';font-size:10px;margin-top:2px;margin-left:auto; }
+  #market-tray.is-expanded { position:fixed;inset:10px 8px auto;bottom:auto;width:calc(100vw - 16px);max-height:calc(100dvh - 125px - var(--safe-bottom));z-index:100; }
+  #market-tray.is-expanded #market-content { max-height:calc(100dvh - 240px - var(--safe-bottom)); }
+  #market .market-card { min-height:0; }
+  .played-cards { display:none; }
+  .effect-toast-stack:not(.in-dialog) { top:12px;width:max-content;max-width:calc(100vw - 24px); }
+  #combat,#harvest,#discard-choice,#acquired { width:calc(100vw - 16px);padding:12px;max-height:calc(100dvh - 16px - var(--safe-bottom)); }
+  #combat :is(#combat-help,#combat-note),#harvest-help,#discard-choice-note { font-size:13px;line-height:1.4; }
+  .combat-arena { gap:18px; }
+  .combatant .card-title { font-size:12px;min-height:32px; }
+  .combat-value strong { font-size:20px; }
+  .combat-value span { font-size:11px; }
+  #combat-hand.cards-only .hand-fan { height:190px;margin-top:65px;margin-bottom:40px; }
+  #combat-hand.cards-only .hand-card { transform:translateX(calc(-50% + var(--card-x))) translateY(var(--card-y)) rotate(var(--card-angle)) scale(.62); }
+  #combat-hand.cards-only .hand-card:is(:focus-visible,.is-selected) { transform:translateX(calc(-50% + var(--card-x))) translateY(-55px) rotate(0) scale(.9); }
+  .combat-decisions { position:sticky;bottom:-12px;z-index:70;flex-direction:row;padding:8px 0;background:var(--grain),#30382b; }
+  .combat-decisions button,#finish-discard,#dismiss-acquired { min-height:44px; }
+  #harvest-cards { gap:8px; }
+  #harvest-cards .game-card { min-height:0;aspect-ratio:auto; }
+  #harvest-cards .card-art { height:82px; }
+  #harvest-cards .card-title { font-size:14px; }
+  #harvest-cards .card-rules { font-size:12px; }
+  #acquired-cards { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),220px));gap:12px; }
+}
+@media(hover:none) {
+  /* Touch has no hover; only an explicit selection lifts a card. */
+  #hand.cards-only .hand-card:hover:not(.is-selected) { transform:translateX(calc(-50% + var(--card-x))) translateY(calc(37px + var(--card-y))) rotate(var(--card-angle)) scale(.64); }
+  #combat-hand.cards-only .hand-card:hover:not(.is-selected) { transform:translateX(calc(-50% + var(--card-x))) translateY(var(--card-y)) rotate(var(--card-angle)) scale(.62); }
+  #board-navigation button,.action-menu-option,.panel-options button,.panel-options .file { min-height:44px; }
+}
+@media(max-height:500px) and (max-width:1100px) {
+  #board-navigation { top:10px; }
+  .map { padding-bottom:160px; }
+  #combat,#harvest,#discard-choice,#acquired { max-height:calc(100dvh - 12px); }
+  #combat-help,#combat-note { font-size:12px; }
+  .combatant .card-art { max-height:90px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #player-panel { transition:none; }
+  *,*::before,*::after { scroll-behavior:auto !important; }
+}

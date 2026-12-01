@@ -1,0 +1,176 @@
+{
+  "games": 200,
+  "completed": 200,
+  "summary": [
+    {
+      "bot": "forager",
+      "wins": 130,
+      "rate": 0.65,
+      "winningTurnMean": 27.23846153846154,
+      "winningTurnMedian": 27.0,
+      "winningTurnRange": [
+        19,
+        48
+      ],
+      "lossStandingMean": 33.01428571428571,
+      "lossStandingRange": [
+        15,
+        49
+      ],
+      "harvests": {
+        "forage": 5.33,
+        "guild": 0.275,
+        "mine": 0
+      },
+      "clears": {
+        "forest": 26.395,
+        "dark": 0.405,
+        "black": 0
+      },
+      "targetHarvestGames": 200,
+      "firstTargetHarvestTurnMean": 2.12,
+      "incomeCutsMean": 2.36,
+      "treasureStandingMean": 41.745,
+      "cardStandingMean": 2.825,
+      "defeats": 0,
+      "winsByStartingSeat": {
+        "1": 37,
+        "2": 30,
+        "3": 34,
+        "4": 29
+      }
+    },
+    {
+      "bot": "guildFarmer",
+      "wins": 27,
+      "rate": 0.135,
+      "winningTurnMean": 30.74074074074074,
+      "winningTurnMedian": 31,
+      "winningTurnRange": [
+        20,
+        43
+      ],
+      "lossStandingMean": 17.294797687861273,
+      "lossStandingRange": [
+        2,
+        47
+      ],
+      "harvests": {
+        "forage": 4.765,
+        "guild": 2.335,
+        "mine": 0
+      },
+      "clears": {
+        "forest": 4.76,
+        "dark": 5.42,
+        "black": 0
+      },
+      "targetHarvestGames": 195,
+      "firstTargetHarvestTurnMean": 12.692307692307692,
+      "incomeCutsMean": 2.485,
+      "treasureStandingMean": 19.74,
+      "cardStandingMean": 2.105,
+      "defeats": 0,
+      "winsByStartingSeat": {
+        "1": 10,
+        "2": 2,
+        "3": 8,
+        "4": 7
+      }
+    },
+    {
+      "bot": "mineFarmer",
+      "wins": 23,
+      "rate": 0.115,
+      "winningTurnMean": 29.391304347826086,
+      "winningTurnMedian": 29,
+      "winningTurnRange": [
+        21,
+        41
+      ],
+      "lossStandingMean": 14.389830508474576,
+      "lossStandingRange": [
+        2,
+        48
+      ],
+      "harvests": {
+        "forage": 5.69,
+        "guild": 2.34,
+        "mine": 0.035
+      },
+      "clears": {
+        "forest": 5.37,
+        "dark": 3.005,
+        "black": 0.055
+      },
+      "targetHarvestGames": 5,
+      "firstTargetHarvestTurnMean": 22.4,
+      "incomeCutsMean": 2.59,
+      "treasureStandingMean": 16.155,
+      "cardStandingMean": 2.5,
+      "defeats": 0,
+      "winsByStartingSeat": {
+        "1": 3,
+        "2": 7,
+        "3": 4,
+        "4": 9
+      }
+    },
+    {
+      "bot": "opportunist",
+      "wins": 20,
+      "rate": 0.1,
+      "winningTurnMean": 32.75,
+      "winningTurnMedian": 30.0,
+      "winningTurnRange": [
+        22,
+        58
+      ],
+      "lossStandingMean": 23.683333333333334,
+      "lossStandingRange": [
+        1,
+        47
+      ],
+      "harvests": {
+        "forage": 2.145,
+        "guild": 2.22,
+        "mine": 0.01
+      },
+      "clears": {
+        "forest": 5.145,
+        "dark": 3.14,
+        "black": 0
+      },
+      "targetHarvestGames": 0,
+      "firstTargetHarvestTurnMean": null,
+      "incomeCutsMean": 0.68,
+      "treasureStandingMean": 22.735,
+      "cardStandingMean": 3.695,
+      "defeats": 411,
+      "winsByStartingSeat": {
+        "1": 3,
+        "2": 6,
+        "3": 4,
+        "4": 7
+      }
+    }
+  ],
+  "fastest": {
+    "seed": 22,
+    "rotation": 3,
+    "winner": "forager",
+    "round": 19,
+    "winningTurn": 19
+  },
+  "slowest": {
+    "seed": 4,
+    "rotation": 3,
+    "winner": "opportunist",
+    "round": 58,
+    "winningTurn": 58
+  },
+  "mineWinsWithMineHarvest": 4,
+  "mineWinsWithoutMineHarvest": 19,
+  "gamesWithLoserAt49": 1,
+  "unfinished": []
+}

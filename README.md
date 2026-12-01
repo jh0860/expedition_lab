@@ -212,3 +212,15 @@ Every acquired resource or purchased marketplace card appears in a confirmation 
 The destination preview sits directly above Actions. Opening the action menu grows the control stack upward and carries the preview above the expanded menu; closing it brings the preview back above the compact controls.
 
 Version 15 introduces the 6 Wander / 2 Strike / 2 Barter starter and revised resource rarities (20 Foraging, 20 Guild, 6 Mine). New games use these copy counts; loaded games preserve their existing finite piles and owned decks. Revised card effects apply to existing cards, including pending Recycle choices. Transmute draws before its discard choice; Supply Cache discards before drawing and Recycle destroys before drawing. If Transmute has no available card to draw or discard, it still grants treasure and completes without an impossible choice.
+
+### Resource-specialist bot experiment
+
+Three selectable specialists target Foraging/Forests (`forager`), Guilds/Dark Forests (`guildFarmer`), or Mines/Black Forests (`mineFarmer`). They aggressively convert or destroy treasure-producing cards without a draw effect, favor engine cards in pioneer choices, and avoid plain-income market purchases. Higher-tier specialists may gather lower-tier upgrades while preparing. Forests do not respawn and resource sites remain once per player.
+
+Run `node scripts/farming-comparison.js 50` for 200 four-player games against the unchanged Opportunist: 50 seeded boards, each with four cyclic seat rotations. The script checkpoints raw results after each game and writes summary statistics on completion. See `reports/farming-comparison.md` for the recorded run, behavior details, and limitations. These are heuristic experiments rather than optimal-play solvers.
+
+### Responsive table foundation
+
+`responsive.css` owns layout and breakpoints, while `retro.css` retains the stone/card theme. Desktop uses a persistent player sidebar; tablet and phone layouts use a dismissible player-details drawer with focus trapping. Phones place the guide, options, view controls, and miniature market above the board. Energy, carried treasure, and Standing remain visible with the fixed Actions/End Turn dock. Safe-area insets protect controls on notched phones, and dialogs scroll within the available viewport.
+
+Board navigation supports drag-to-pan, two-finger pinch zoom, zoom buttons, Fit map, and Find troop. Ctrl/Command + wheel zooms; ordinary wheel scrolling still scrolls the page. Touch map destinations require a first tap to preview and a second tap to move. Dragging suppresses the release click; action-menu buttons remain direct actions. Cards keep their loose fan: tap to inspect/select, then tap again to play, or drag to play. These view controls never alter game/save state. Camera geometry is tested at 320×568, 390×844, 768×1024, 1024×768, 1440×900, and 1920×1080, alongside interaction tests for taps, drags, zoom persistence, and pinch gestures. Live browser/device visual verification remains outstanding.

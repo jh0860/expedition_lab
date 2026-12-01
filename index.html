@@ -2,10 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=c5a9ee379f0c" />
-    <link rel="stylesheet" href="retro.css?v=c5a9ee379f0c" />
+    <link rel="stylesheet" href="style.css?v=a0390f3147d7" />
+    <link rel="stylesheet" href="retro.css?v=a0390f3147d7" />
+    <link rel="stylesheet" href="responsive.css?v=a0390f3147d7" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -48,6 +49,11 @@
           <div id="market-content"><div id="market"></div><p id="market-stock"></p></div>
           <button id="close-market" aria-label="Collapse marketplace" hidden>Close marketplace</button>
         </section>
+        <nav id="board-navigation" class="board-panel" data-hand-action aria-label="Board view controls">
+          <button id="zoom-out" aria-label="Zoom out">−</button><output id="board-zoom" aria-live="polite">100%</output><button id="zoom-in" aria-label="Zoom in">+</button>
+          <button id="fit-board">Fit map</button><button id="find-troop">Find troop</button>
+          <button id="toggle-players" aria-expanded="false" aria-controls="player-panel">Players &amp; stats</button>
+        </nav>
         <div id="world-playzone" class="table-playzone" aria-label="Card play area">
           <svg id="board" role="group" aria-label="Game board"></svg>
           <div class="drop-instruction" aria-hidden="true">Release to play your card</div>
@@ -57,6 +63,7 @@
           <section id="hand" aria-label="Your cards"></section>
         </div>
         <div id="action-dock" class="board-panel" data-hand-action>
+            <output id="table-readout" aria-live="polite"></output>
             <p id="destination" class="destination" aria-live="polite">Hover over a destination to preview your move.</p>
             <button id="toggle-actions" aria-expanded="false" aria-controls="action-menu">Actions <span id="action-count"></span></button>
             <button id="end-turn" class="end-turn-button">End turn</button>
@@ -66,7 +73,9 @@
             </section>
         </div>
       </section>
-      <aside>
+      <button id="player-shade" aria-label="Close player details" hidden></button>
+      <aside id="player-panel" aria-label="Players and expedition">
+        <button id="close-players">Back to board</button>
         <section id="scores"></section>
         <section>
           <h2>Current expedition</h2>
@@ -121,7 +130,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=c5a9ee379f0c","./src/action-menu.js":"./src/action-menu.js?v=c5a9ee379f0c","./src/app.js":"./src/app.js?v=c5a9ee379f0c","./src/board.js":"./src/board.js?v=c5a9ee379f0c","./src/bots.js":"./src/bots.js?v=c5a9ee379f0c","./src/card-art.js":"./src/card-art.js?v=c5a9ee379f0c","./src/card-hand.js":"./src/card-hand.js?v=c5a9ee379f0c","./src/combat-table.js":"./src/combat-table.js?v=c5a9ee379f0c","./src/combat.js":"./src/combat.js?v=c5a9ee379f0c","./src/content.js":"./src/content.js?v=c5a9ee379f0c","./src/expedition-panel.js":"./src/expedition-panel.js?v=c5a9ee379f0c","./src/flower-outlines.js":"./src/flower-outlines.js?v=c5a9ee379f0c","./src/game.js":"./src/game.js?v=c5a9ee379f0c","./src/market-panel.js":"./src/market-panel.js?v=c5a9ee379f0c","./src/tile-art.js":"./src/tile-art.js?v=c5a9ee379f0c","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=c5a9ee379f0c","./src/turn-feedback.js":"./src/turn-feedback.js?v=c5a9ee379f0c"}}</script>
-    <script type="module" src="src/app.js?v=c5a9ee379f0c"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=a0390f3147d7","./src/action-menu.js":"./src/action-menu.js?v=a0390f3147d7","./src/app.js":"./src/app.js?v=a0390f3147d7","./src/board.js":"./src/board.js?v=a0390f3147d7","./src/bots.js":"./src/bots.js?v=a0390f3147d7","./src/card-art.js":"./src/card-art.js?v=a0390f3147d7","./src/card-hand.js":"./src/card-hand.js?v=a0390f3147d7","./src/combat-table.js":"./src/combat-table.js?v=a0390f3147d7","./src/combat.js":"./src/combat.js?v=a0390f3147d7","./src/content.js":"./src/content.js?v=a0390f3147d7","./src/expedition-panel.js":"./src/expedition-panel.js?v=a0390f3147d7","./src/flower-outlines.js":"./src/flower-outlines.js?v=a0390f3147d7","./src/game.js":"./src/game.js?v=a0390f3147d7","./src/market-panel.js":"./src/market-panel.js?v=a0390f3147d7","./src/responsive-table.js":"./src/responsive-table.js?v=a0390f3147d7","./src/tile-art.js":"./src/tile-art.js?v=a0390f3147d7","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=a0390f3147d7","./src/turn-feedback.js":"./src/turn-feedback.js?v=a0390f3147d7"}}</script>
+    <script type="module" src="src/app.js?v=a0390f3147d7"></script>
   </body>
 </html>

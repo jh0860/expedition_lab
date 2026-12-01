@@ -85,6 +85,23 @@ export const botStrategies = {
   },
 };
 
+// Expedition specialists retain engine cards and aggressively trim non-cantrip income.
+export const isPlainIncome = id => Boolean(cards[id].treasure && !cards[id].draw);
+for(const [id,name,resource,forest] of [
+  ["forager","Forager","forage","forest"],
+  ["guildFarmer","Guild farmer","guild","dark"],
+  ["mineFarmer","Mine farmer","mine","black"],
+]) botStrategies[id]={
+  name, description:`Prioritize fresh ${resource} sites and ${forest} forests; cut income without draw`,
+  farmResource:resource, farmForest:forest, trimIncome:true,
+  bankAt:12,homeValue:12,risk:0,
+  forage:resource==="forage"?65:14,
+  guild:resource==="guild"?85:resource==="mine"?24:10,
+  mine:resource==="mine"?110:6,
+  training:28,recruit:32,fight:4,
+  keep:Object.fromEntries(Object.keys(cards).filter(id=>!isPlainIncome(id)).map(id=>[id,Infinity])),
+};
+
 botStrategies.courierAggressive = {
   ...botStrategies.courier,
   name: "Courier — aggressive (legacy)",
@@ -203,10 +220,11 @@ export function courierDeposits(p) {
   return selected;
 }
 
-export function chooseHandTarget(s,actions) {
+export function chooseHandTarget(s,actions,strategy=s.players[s.active].bot) {
   const p=s.players[s.active];
   const score=a=>{
     const id=a.type==="choosePlayedCard"?p.discard[a.index]:p.hand[a.index],card=cards[id];
+    if(s.handChoice.kind==="destroy" && botStrategies[strategy]?.trimIncome && isPlainIncome(id))return -100-card.value;
     if(cards[s.handChoice.card].destroyPlayed) {
       const energy=[...p.hand,...p.deck,...p.discard].reduce((n,id)=>n+(cards[id].movement || (cards[id].choice?1:0)),0);
       if(id==="wander" && energy-1<5)return 100;
@@ -230,7 +248,8 @@ export function choosePioneer(s, actions, strategy) {
   const owned=[...p.hand,...p.deck,...p.discard];
   const score=action=>{
     const id=s.harvestChoice.cards[action.index], card=cards[id];
-    const need=Math.max(0,(profile?.keep?.[id] || 0)-owned.filter(x=>x===id).length);
+    const need=Math.max(0,Math.min(2,profile?.keep?.[id] || 0)-owned.filter(x=>x===id).length);
+    if(profile?.trimIncome && isPlainIncome(id))return -100+card.value;
     if (strategy === "courierAggressive") return card.value*2+(card.movement || 0);
     return need*6+(card.draw || 0)*2+card.value+(card.movement || 0)*2+(card.treasure || 0)*.5+
       ((card.power || 0)+(card.health || 0))*(strategy === "delver" ? 1.5 : .5)+(card.teleport ? 2 : 0);
@@ -239,7 +258,7 @@ export function choosePioneer(s, actions, strategy) {
 }
 
 export function chooseStrategy(s, actions, strategy) {
-  if(s.handChoice)return chooseHandTarget(s,actions);
+  if(s.handChoice)return chooseHandTarget(s,actions,strategy);
   if(s.discardChoice)return chooseDiscard(s,actions);
   if (s.harvestChoice) return choosePioneer(s,actions,strategy);
   const baseProfile = botStrategies[strategy];
@@ -260,6 +279,7 @@ export function chooseStrategy(s, actions, strategy) {
     p.treasure +
     p.hand.reduce((n, id) => n + (cards[id].treasure || 0), 0);
   const canDeposit = (id) => {
+    if (profile.trimIncome && isPlainIncome(id))return true;
     if (cards[id].singleUse) return p.bank + cards[id].value >= s.config.goal;
     if (p.bank + p.treasure + cards[id].value >= s.config.goal) return true;
     // Keep a functioning travel deck until the final scoring push.
@@ -280,7 +300,7 @@ export function chooseStrategy(s, actions, strategy) {
       : all.filter(
           (id) =>
             canDeposit(id) &&
-            (!["wander","strike","barter"].includes(id) || p.bank >= s.config.goal - 5),
+            (!["wander","strike","barter"].includes(id) || (profile.trimIncome && isPlainIncome(id)) || p.bank >= s.config.goal - 5),
         );
   const depositValue = depositable.reduce((n, id) => n + cards[id].value, 0);
   const deposit = actions
@@ -322,6 +342,7 @@ export function chooseStrategy(s, actions, strategy) {
         predicate(cardEffect(cards[p.hand[a.index]],a), a),
     );
   const destroy=plays.find(a=>cards[p.hand[a.index]].destroyHand && (
+    (profile.trimIncome && (p.hand.some((id,index)=>index!==a.index && isPlainIncome(id)) || (cards[p.hand[a.index]].destroyPlayed && s.turn.playedCards.some(isPlainIncome)))) ||
     p.hand.some((id,index)=>index!==a.index && ["wander","strike","barter"].includes(id) && (id!=="wander" || totalMovement>6)) ||
     (cards[p.hand[a.index]].destroyPlayed && (s.turn.playedCards.some(id=>["wander","strike","barter"].includes(id) && (id!=="wander" || totalMovement>6)) || all.filter(id=>["wander","strike","barter"].includes(id)).length===0))
   ));
@@ -468,7 +489,7 @@ export function chooseStrategy(s, actions, strategy) {
             };
   marketPriorities.unburden=20;marketPriorities.homeSweetHome=24;
   const marketOptions = s.market.offers.filter(
-    (id) => id && cards[id].cost <= spendable,
+    (id) => id && !(profile.trimIncome && isPlainIncome(id)) && cards[id].cost <= spendable,
   );
   const wantsPurchase =
     marketOptions.length > 0 && p.bank + p.treasure < s.config.goal;
@@ -486,7 +507,7 @@ export function chooseStrategy(s, actions, strategy) {
   )
     return incomeCard;
   const buy = actions
-    .filter((a) => a.type === "buy")
+    .filter((a) => a.type === "buy" && !(profile.trimIncome && isPlainIncome(s.market.offers[a.index])))
     .sort(
       (a, b) =>
         marketPriorities[s.market.offers[b.index]] -
@@ -569,7 +590,7 @@ export function chooseStrategy(s, actions, strategy) {
       !s.cleared.includes(tile.id) &&
       allowedFight(tile.type)
     )
-      return profile.fight;
+      return tile.type===profile.farmForest ? 55 : profile.fight;
     return 0;
   };
   const tiles = Object.values(s.board.tiles);
