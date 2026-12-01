@@ -58,11 +58,7 @@ export function renderExpedition(root, state, color) {
   const purseValue=node("span","expedition-treasure-value");
   purseValue.append(node("strong","",String(p.treasure)),node("span","",` / ${state.config.carry}`));
   purseTop.append(purseLabel,purseValue);
-  const meter=node("div","expedition-capacity");
-  meter.setAttribute("role","meter"); meter.setAttribute("aria-label","Treasure carrying capacity");
-  meter.setAttribute("aria-valuemin","0"); meter.setAttribute("aria-valuemax",String(state.config.carry)); meter.setAttribute("aria-valuenow",String(p.treasure));
-  const fill=node("span",""); fill.style.width=`${Math.min(100,p.treasure/state.config.carry*100)}%`; meter.append(fill);
-  purse.append(purseTop,meter); renderCoinSupply(purse,p.treasure,state.config.carry,state.active); root.append(purse);
+  purse.append(purseTop); renderCoinSupply(purse,p.treasure,state.config.carry,state.active); root.append(purse);
 
   const piles=node("dl","expedition-piles");
   for(const [label,count] of [["Hand",p.hand.length],["Draw pile",p.deck.length],["Discard",p.discard.length]]) {

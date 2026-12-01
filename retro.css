@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=354e012d6772");
-  --paper-grain: url("assets/mottled-parchment.svg?v=354e012d6772");
+  --grain: url("assets/rough-stone.svg?v=e093ed89b1f3");
+  --paper-grain: url("assets/mottled-parchment.svg?v=e093ed89b1f3");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {
@@ -435,3 +435,57 @@ summary { cursor: pointer; font: 14px/1.4 Georgia,serif; color: #dec891; }
 #flee-combat { flex:1;padding:10px;border:3px outset #85816b;background:var(--grain),#3b4035;color:#e0d5b4; }
 #flee-combat[hidden] { display:none; }
 @media(max-width:480px) { .combat-decisions { flex-direction:column-reverse; } }
+
+/* Keep the hand on the table; scroll the board to expose lower destinations. */
+html { overflow-x:hidden; }
+body { overflow-x:hidden;overflow-y:auto; }
+main { align-items:start; }
+.map { height:auto;min-height:calc(100dvh + 300px);padding-bottom:300px; }
+#world-playzone { height:max(720px,100dvh); }
+#board { height:100%; }
+#table-dock { position:fixed;left:calc((100% - 300px)/2);bottom:8px;width:min(820px,calc(100vw - 650px));min-width:240px; }
+#table-dock #hand.is-expanded { width:100%; }
+#table-dock #hand { padding:5px 8px 3px; }
+#toggle-table { min-height:25px;padding:3px 12px;font-size:12px; }
+#table-content { margin-bottom:5px; }
+#action-dock { position:fixed;right:312px;bottom:12px; }
+#market-tray { position:fixed;bottom:14px; }
+#destination { position:fixed;left:calc((100% - 300px)/2);bottom:280px; }
+#hand .hand-fan,#combat-hand .hand-fan { height:205px;margin-top:5px; }
+#hand .hand-card,#combat-hand .hand-card { transform:translateX(calc(-50% + var(--card-x))) translateY(calc(8px + var(--card-y))) rotate(var(--card-angle)) scale(.74); }
+#hand .hand-card:hover,#hand .hand-card:focus-visible,#combat-hand .hand-card:hover,#combat-hand .hand-card:focus-visible { transform:translateX(calc(-50% + var(--card-x))) translateY(-65px) rotate(0) scale(1);z-index:45; }
+#hand .hand-card.is-selected,#combat-hand .hand-card.is-selected { transform:translateX(calc(-50% + var(--card-x))) translateY(-65px) rotate(0) scale(1);z-index:46; }
+#hand .hand-heading,#combat-hand .hand-heading { gap:8px; }
+#hand .hand-toggle,#combat-hand .hand-toggle { font-size:12px; }
+#hand .hand-counts,#combat-hand .hand-counts { font-size:10px; }
+#hand .hand-hint { font-size:10px;line-height:1.25; }
+#combat-hand { margin-top:55px; }
+.expedition-status:has(.table-help[open]) { z-index:90;width:min(360px,calc(100vw - 28px)); }
+.table-help[open] { max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:8px; }
+.table-help[open] summary { position:sticky;top:0;background:var(--grain),#343a2e;padding:5px 0;z-index:1; }
+@media(min-width:851px) { aside { position:sticky;top:0; } }
+@media(max-width:850px) {
+  #table-dock { left:50%;width:calc(100vw - 350px); }
+  #action-dock { right:12px; }
+  #destination { left:50%; }
+}
+@media(max-width:600px) {
+  #table-dock { width:calc(100vw - 20px);min-width:0;bottom:86px; }
+  #action-dock { bottom:8px; }
+  #market-tray { bottom:330px; }
+  #market-tray.is-expanded { bottom:86px; }
+  #destination { bottom:370px; }
+  .map { padding-bottom:400px;min-height:calc(100dvh + 400px); }
+  #hand .hand-fan,#combat-hand .hand-fan { height:185px; }
+}
+#acquired { width:min(820px,calc(100vw - 28px));max-height:90dvh;overflow-y:auto;padding:22px;border:4px ridge #85836c;color:#e8dbb6;background:var(--grain),#343b2e; }
+#acquired::backdrop { background:#090c09c9; }
+#acquired-title { text-align:center;color:#efd593;font:24px Georgia,serif;letter-spacing:normal;text-transform:none; }
+#acquired-note { text-align:center;font:14px/1.4 Georgia,serif; }
+#acquired-cards { display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,220px));justify-content:center;gap:18px; }
+.acquired-card { margin:0; }
+.acquired-card figcaption { text-align:center;color:#c8ba98;font:12px Georgia,serif;margin-bottom:8px; }
+.acquisition-face.game-card { width:100%;height:auto;min-height:320px;padding:8px; }
+.acquisition-face .card-art { height:125px; }
+.acquisition-face .card-rules { font-size:15px;line-height:1.3;min-height:68px; }
+#acquired #dismiss-acquired { display:block;margin:20px auto 0;min-width:180px;position:sticky;bottom:0; }

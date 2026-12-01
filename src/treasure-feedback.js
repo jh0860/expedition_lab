@@ -28,7 +28,7 @@ export function renderStandingScore(root,player,index,goal) {
   const row=node('div','standing-row');
   const dial=node('span','standing-dial');dial.append(node('strong','standing-number',player.bank));
   dial.setAttribute('aria-label',`${player.bank} Standing`);
-  const detail=node('span','standing-caption','Standing');detail.append(node('small','',"Favor with the Crown"),node('small','',`Goal ${goal} · secured`));row.append(dial,detail);
+  const detail=node('span','standing-caption','Standing');detail.append(node('small','',`Goal ${goal}`));row.append(dial,detail);
   const track=node('div','standing-track');track.setAttribute('aria-hidden','true');
   const fill=node('span','');fill.style.width=`${Math.min(100,player.bank/goal*100)}%`;track.append(fill);
   root.append(label,row,track);

@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=354e012d6772" />
-    <link rel="stylesheet" href="retro.css?v=354e012d6772" />
+    <link rel="stylesheet" href="style.css?v=e093ed89b1f3" />
+    <link rel="stylesheet" href="retro.css?v=e093ed89b1f3" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -56,9 +56,9 @@
         <div id="table-dock">
           <div id="table-content" hidden>
             <section id="turn-status" aria-label="Current turn effects"></section>
-            <section id="hand" aria-label="Your cards"></section>
           </div>
-          <button id="toggle-table" data-hand-action aria-expanded="false" aria-controls="table-content">Cards &amp; stats</button>
+          <section id="hand" aria-label="Your cards"></section>
+          <button id="toggle-table" data-hand-action aria-expanded="false" aria-controls="table-content">Turn stats</button>
         </div>
         <div id="action-dock" class="board-panel" data-hand-action>
             <button id="toggle-actions" aria-expanded="false" aria-controls="action-menu">Actions <span id="action-count"></span></button>
@@ -84,6 +84,12 @@
         </section>
       </aside>
     </main>
+    <dialog id="acquired" aria-labelledby="acquired-title" aria-describedby="acquired-note">
+      <h2 id="acquired-title">Card acquired</h2>
+      <p id="acquired-note">Added to your discard pile.</p>
+      <div id="acquired-cards"></div>
+      <button id="dismiss-acquired" autofocus>Continue</button>
+    </dialog>
     <dialog id="discard-choice" aria-labelledby="discard-choice-title">
       <h2 id="discard-choice-title">Unburden</h2>
       <p id="discard-choice-note"></p>
@@ -120,7 +126,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/action-menu.js":"./src/action-menu.js?v=354e012d6772","./src/app.js":"./src/app.js?v=354e012d6772","./src/board.js":"./src/board.js?v=354e012d6772","./src/bots.js":"./src/bots.js?v=354e012d6772","./src/card-art.js":"./src/card-art.js?v=354e012d6772","./src/card-hand.js":"./src/card-hand.js?v=354e012d6772","./src/combat-table.js":"./src/combat-table.js?v=354e012d6772","./src/combat.js":"./src/combat.js?v=354e012d6772","./src/content.js":"./src/content.js?v=354e012d6772","./src/expedition-panel.js":"./src/expedition-panel.js?v=354e012d6772","./src/flower-outlines.js":"./src/flower-outlines.js?v=354e012d6772","./src/game.js":"./src/game.js?v=354e012d6772","./src/market-panel.js":"./src/market-panel.js?v=354e012d6772","./src/tile-art.js":"./src/tile-art.js?v=354e012d6772","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=354e012d6772","./src/turn-feedback.js":"./src/turn-feedback.js?v=354e012d6772"}}</script>
-    <script type="module" src="src/app.js?v=354e012d6772"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=e093ed89b1f3","./src/action-menu.js":"./src/action-menu.js?v=e093ed89b1f3","./src/app.js":"./src/app.js?v=e093ed89b1f3","./src/board.js":"./src/board.js?v=e093ed89b1f3","./src/bots.js":"./src/bots.js?v=e093ed89b1f3","./src/card-art.js":"./src/card-art.js?v=e093ed89b1f3","./src/card-hand.js":"./src/card-hand.js?v=e093ed89b1f3","./src/combat-table.js":"./src/combat-table.js?v=e093ed89b1f3","./src/combat.js":"./src/combat.js?v=e093ed89b1f3","./src/content.js":"./src/content.js?v=e093ed89b1f3","./src/expedition-panel.js":"./src/expedition-panel.js?v=e093ed89b1f3","./src/flower-outlines.js":"./src/flower-outlines.js?v=e093ed89b1f3","./src/game.js":"./src/game.js?v=e093ed89b1f3","./src/market-panel.js":"./src/market-panel.js?v=e093ed89b1f3","./src/tile-art.js":"./src/tile-art.js?v=e093ed89b1f3","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=e093ed89b1f3","./src/turn-feedback.js":"./src/turn-feedback.js?v=e093ed89b1f3"}}</script>
+    <script type="module" src="src/app.js?v=e093ed89b1f3"></script>
   </body>
 </html>

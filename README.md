@@ -60,13 +60,13 @@ Higher Speed attacks first; equal Speed uses a coin flip. Troops have base Speed
 
 Treasure rewards respect the 20 carry limit. Energy is available immediately in the current turn, including for exiting. Entry plus exit costs 2 Energy, so each new cleared forest now costs a net 1 Energy before travel. Cleared forests stay cleared for everyone. Vertex path blocking is unchanged.
 
-Card plays show a brief effect popup with actual gains. The Cards & stats tray opens from a slim button at the bottom of the board and displays available Energy, effective Power/Health/Speed, carried treasure, temporary card buffs, Energy gained from cards/guardians, owned Scout/Fighter bonuses, Banker permission and queued extra turns. Energy sources are cumulative gains this turn; the large Energy number shows what remains spendable. Combat also shows temporary Power/Health bonuses. Version 8 saves migrate older takeover costs and pending guardians to these rules.
+Card plays show a brief effect popup with actual gains. The Turn stats panel opens from a slim button beside the always-fanned hand and displays available Energy, effective Power/Health/Speed, carried treasure, temporary card buffs, Energy gained from cards/guardians, owned Scout/Fighter bonuses, Banker permission and queued extra turns. Energy sources are cumulative gains this turn; the large Energy number shows what remains spendable. Combat also shows temporary Power/Health bonuses. Version 8 saves migrate older takeover costs and pending guardians to these rules.
 
 ## Playing cards at the table
 
-Your hand starts as a compact overlapping stack at the bottom of the board. Click the stack or its heading to fan it out. Click a card once to select and inspect it, then click it again or use **Play selected card** to play. You can also drag a card out of the open hand onto the board; release it outside the play area or back over your hand to cancel. Select Arcane Passage or Seize Control first and choose its destination before playing or dragging.
+Your hand stays fanned at the bottom of the viewport, with smaller resting cards. Hover or keyboard-focus a card to lift and enlarge it. Click a card once to select and inspect it, then click it again or use **Play selected card** to play. You can also drag a card out of the open hand onto the board; release it outside the play area or back over your hand to cancel. Select Arcane Passage or Seize Control first and choose its destination before playing or dragging.
 
-Click outside the hand, click its heading, or press Escape to restack. The first outside click only dismisses the fan, preventing accidental board moves. Cards also support keyboard activation and arrow-key selection. Combat uses the same hand interaction; drag onto the encounter panel to prepare. Cards unavailable during combat stay visibly marked. The table shows the most recently played card; the market also displays full card faces. Visual hand state is not part of the save format and does not affect bot simulations.
+Click outside the hand or press Escape to clear a selected card; the hand remains fanned. If a card is selected, the first outside board click only clears that selection, preventing accidental movement. Scroll the page vertically to move all parts of the board above the fixed hand. Cards also support keyboard activation and arrow-key selection. Combat uses the same hand interaction; drag onto the encounter panel to prepare. Cards unavailable during combat stay visibly marked. The marketplace displays full card faces when expanded. Visual hand state is not part of the save format and does not affect bot simulations.
 
 The fantasy skin uses mottled olive-gray stone frames and panels, subtly worn edges, muted parchment rules panels, and original landscape vignettes. `retro.css` contains the theme; `src/card-art.js` supplies lightweight inline SVG art. Repeating stone and parchment textures live in `assets/` and require no external downloads. Card type strips and reusable-card discard reminders are omitted; only single-use market cards show a destruction reminder.
 
@@ -152,7 +152,7 @@ Reports in `reports/` are historical snapshots. The merged-currency results are 
 - `src/bots.js`: strategy priorities, routing and Courier phases.
 - `src/app.js`: browser interface.
 - `src/tile-art.js`: board palette and icons.
-- `src/card-hand.js`: stacked/fanned card interaction and card faces.
+- `src/card-hand.js`: fanned card interaction and card faces.
 - `src/card-art.js`: original fantasy card vignettes.
 - `retro.css`: vintage card frames, parchment and interface theme.
 - `DESIGN.md`: current rules, assumptions and tabled systems.
@@ -203,6 +203,8 @@ Version 11 saves retain pending Unburden choices. Older saves add the two new ma
 
 Version 12 saves preserve pending hand choices. Supply Cache, Toss and Recycle are played without a preselected target; a pop-up then shows eligible targets (the remaining hand, plus cards played this turn for Toss). Choose one card to resolve the discard/destruction, followed by any draw effect. All other actions stay locked until that choice is complete, including in combat.
 
-Version 13 saves preserve temporary Speed. Legacy pending encounters adopt the new Speed and one-Energy rewards. The hand and turn summary start stowed; click Cards & stats to reveal/fan them, then click again or outside to stow them. An orange badge counts available map/conversion options plus distinct playable hand cards; the Actions menu includes a hand opener. The active player’s base has a darker tile/hut and a player-colored HOME label.
+Version 13 saves preserve temporary Speed. Legacy pending encounters adopt the new Speed and one-Energy rewards. The hand remains fanned; the optional turn summary opens via Turn stats. An orange badge counts available map/conversion options plus distinct playable hand cards; the Actions menu includes a hand opener. The active player’s base has a darker tile/hut .
 
 Version 14 saves record the encounter entry vertex, including after preparation cards are played. Older pending encounters without a recorded entry can still be fought, but cannot offer a reliable Flee destination; future encounters record it normally.
+
+Every acquired resource or purchased marketplace card appears in a confirmation pop-up with its full face, player and source, and an explicit Continue button. Pioneer options do not trigger a confirmation until a card is chosen. Drawing already-owned cards and exhausted piles do not announce acquisitions. Bot turn fast-forward groups its acquisitions into one confirmation. The Board Guide expands above other panels and scrolls internally. Carried treasure uses coin slots and its numeric count without a progress bar; player overviews show Standing and its goal without extra lore subtitles.

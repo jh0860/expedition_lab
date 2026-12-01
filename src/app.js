@@ -18,6 +18,7 @@ import { renderExpedition } from "./expedition-panel.js";
 import { createCardHand, cardFace } from "./card-hand.js";
 import { renderCombatTable, updateCombatHealth, animateStrike } from "./combat-table.js";
 import {createTreasureFeedback,renderStandingScore,renderCoinSupply} from "./treasure-feedback.js";
+import {acquiredCards,showAcquisitions} from "./acquisition-feedback.js";
 const treasureFeedback=createTreasureFeedback();
 let state = createGame();
 let combatPlaying=false, combatSkip=false;
@@ -38,22 +39,21 @@ function targetLabel(action) {
     ? `${tile.type === "training" ? "Training Camp" : "Recruitment Site"} ${tile.id} · ${state.owners[tile.id] === undefined ? "unowned" : `Player ${state.owners[tile.id] + 1}`}`
     : `Guild ${tile.id} · ${isExplored(state,tile.id,state.active) ? "explored by you" : "explored by another player"}`;
 }
-// Dismissing the tray consumes board clicks, avoiding accidental movement.
-// Other table controls remain one-click accessible while the tray is open.
+// Stats may close independently; the hand remains fanned and usable.
 document.addEventListener("click",event=>{
-  if(!tableOpen || $("table-dock").contains(event.target))return;
-  closeTable();
-  if(!event.target.closest("[data-hand-action]")){event.preventDefault();event.stopImmediatePropagation();}
+  if(tableOpen && !$("table-dock").contains(event.target))closeTable();
 },true);
-const worldHand = createCardHand($("hand"), {onPlay: act, targetLabel, dropTarget: () => $("world-playzone")});
-const combatHand = createCardHand($("combat-hand"), {onPlay: act, targetLabel, dropTarget: () => $("combat-playzone")});
+const worldHand = createCardHand($("hand"), {onPlay: act, targetLabel, dropTarget: () => $("world-playzone"),alwaysExpanded:true});
+const combatHand = createCardHand($("combat-hand"), {onPlay: act, targetLabel, dropTarget: () => $("combat-playzone"),alwaysExpanded:true});
 function closeTable() {
-  tableOpen=false;$("table-content").hidden=true;$("toggle-table").setAttribute("aria-expanded","false");worldHand.reset();
+  tableOpen=false;$("table-content").hidden=true;$("toggle-table").setAttribute("aria-expanded","false");$("toggle-table").textContent="Turn stats";
 }
 function openTable() {
   if(state.encounter || state.harvestChoice || state.handChoice || state.discardChoice)return;
-  closeActions();closeMarket();tableOpen=true;$("table-content").hidden=false;$("toggle-table").setAttribute("aria-expanded","true");worldHand.open();
+  closeActions();closeMarket();tableOpen=true;$("table-content").hidden=false;$("toggle-table").setAttribute("aria-expanded","true");$("toggle-table").textContent="Hide turn stats";worldHand.open();
 }
+$("dismiss-acquired").onclick=()=>$("acquired").close();
+$("acquired").addEventListener('close',()=>$("toggle-actions").focus({preventScroll:true}));
 $("toggle-table").onclick=()=>tableOpen?closeTable():openTable();
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&tableOpen){closeTable();$("toggle-table").focus();}},true);
 function handContext(actions) {
@@ -75,7 +75,7 @@ function closeMarket() {
 }
 function resetTable() { treasureFeedback.clear();closeTable();toasts.clear(); playedCards = []; worldHand.reset(); combatHand.reset(); closeActions(); closeMarket(); }
 function act(action) {
-  if(combatPlaying)return;
+  if(combatPlaying || $("acquired").open)return;
   if(action.type==="resolveCombat") { void resolveAnimatedCombat();return; }
   try {
     const before = state;
@@ -94,6 +94,7 @@ function act(action) {
     render();
     toasts.show(effectMessages(before,state,action));
     treasureFeedback.show(before,state,action,treasureSource);
+    showAcquisitions($("acquired"),acquiredCards(before,state,action));
   } catch (error) {
     alert(error.message);
   }
@@ -140,7 +141,7 @@ function render() {
   });
   renderExpedition($("details"), state, colors[state.active]);
   renderTurnStatus($("turn-status"),state);
-  $("toggle-table").textContent=`Cards & stats · ${p.hand.length} cards`;
+  $("toggle-table").textContent=tableOpen?"Hide turn stats":"Turn stats";
   $("toggle-table").disabled=Boolean(state.encounter || state.harvestChoice || state.handChoice || state.discardChoice);
   if($("toggle-table").disabled)closeTable();
   $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${{forage:"Foraging",guild:"Guild",mine:"Mine"}[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
@@ -173,7 +174,7 @@ function render() {
   $("toggle-actions").classList.toggle("has-actions",availableCount>0);
   $("toggle-actions").title=availableCount?`${mapOptions} available map/conversion options and ${playable} playable hand cards`:"No actions currently available";
   if(playable && !state.encounter) {
-    const open=document.createElement("button");open.className="open-hand-action";open.textContent=`Play cards from hand (${playable} playable)`;open.onclick=openTable;$("actions").prepend(open);
+    const open=document.createElement("button");open.className="open-hand-action";open.textContent=`Play cards from hand (${playable} playable)`;open.onclick=()=>{closeActions();worldHand.open();$("hand").querySelector(".hand-card")?.focus({preventScroll:true});};$("actions").prepend(open);
   }
   const end = actions.find(a => a.type === "end");
   $("end-turn").disabled = !end;
@@ -258,7 +259,7 @@ function render() {
       class: `terrain-icon ${t.id===p.base?"active-base-icon":""}`,
       "aria-hidden": "true",
     });
-    if(t.id===p.base)element("text",{x:t.x,y:t.y+.63,class:"home-marker",fill:colors[state.active]}).textContent="YOUR HUT";
+
     if(resources[t.type]) {
       const visitors=state.players.map((player,index)=>isExplored(state,t.id,index)?index:null).filter(index=>index!==null);
       for(const [order,index] of visitors.entries()) {
@@ -598,12 +599,13 @@ $("step").onclick = () => {
   if (state.winner === null) act(chooseBot(state));
 };
 $("turn").onclick = () => {
-  const active = state.active;
+  const active = state.active, acquisitions=[];
   let count = 0;
-  while (state.active === active && state.winner === null && count++ < 100)
-    state = applyAction(state, chooseBot(state));
-  resetTable();
-  render();
+  while (state.active === active && state.winner === null && count++ < 100) {
+    const before=state,action=chooseBot(state);
+    state=applyAction(state,action);acquisitions.push(...acquiredCards(before,state,action));
+  }
+  resetTable();render();showAcquisitions($("acquired"),acquisitions);
 };
 $("save").onclick = () => {
   const url = URL.createObjectURL(
