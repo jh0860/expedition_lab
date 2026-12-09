@@ -155,3 +155,8 @@ summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid
   #player-panel { transition:none; }
   *,*::before,*::after { scroll-behavior:auto !important; }
 }
+
+/* Turned-over flowers conceal every terrain and site indicator. */
+.terrain-uncharted { stroke:#35372e;stroke-width:.06; }
+.uncharted-symbol { fill:#8f967c;font-size:.8px;text-anchor:middle;pointer-events:none; }
+.uncharted-label { fill:#b6b79b;font: .23px Georgia,serif;text-anchor:middle;pointer-events:none; }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,chooseBot,applyAction,legalActions} from '../src/game.js';
+import {createGame,chooseBot,applyAction,legalActions} from './game-fixture.js';
 import {botStrategies,choosePioneer,isPlainIncome} from '../src/bots.js';
 for(const bot of ['forager','guildFarmer','mineFarmer']){
  test(`${bot} aggressively converts Barter from every owned zone`,()=>{

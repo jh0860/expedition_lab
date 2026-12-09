@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=a0390f3147d7");
-  --paper-grain: url("assets/mottled-parchment.svg?v=a0390f3147d7");
+  --grain: url("assets/rough-stone.svg?v=8dcd8cce4c05");
+  --paper-grain: url("assets/mottled-parchment.svg?v=8dcd8cce4c05");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {

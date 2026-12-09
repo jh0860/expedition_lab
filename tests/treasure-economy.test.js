@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createGame, applyAction, loadGame} from "../src/game.js";
+import {createGame, applyAction, loadGame} from "./game-fixture.js";
 import {cards} from "../src/content.js";
 
 for (const [id, amount] of [["barter",1],["transmutate",2],["preciousCache",5]]) {

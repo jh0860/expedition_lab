@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createGame,applyAction,legalActions,chooseBot,loadGame} from "../src/game.js";
+import {createGame,applyAction,legalActions,chooseBot,loadGame} from "./game-fixture.js";
 import {resources} from "../src/content.js";
 import {botStrategies} from "../src/bots.js";
 function arrive(s,tile) {

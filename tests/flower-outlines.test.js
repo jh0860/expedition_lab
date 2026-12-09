@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createGame} from "../src/game.js";
+import {createGame} from "./game-fixture.js";
 import {flowerOutlines} from "../src/flower-outlines.js";
 
 for (const [radius, count] of [[1,7],[2,19],[3,37]]) {

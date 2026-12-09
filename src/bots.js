@@ -1,3 +1,4 @@
+import {isRevealed,isFrontier} from "./discovery.js";
 import { cards, playerStats, resources, hazards, guardians, isExplored, cardEffect, combatOdds } from "./content.js";
 
 // Strategy weights are provisional. Decisions are deterministic and use no RNG.
@@ -550,6 +551,7 @@ export function chooseStrategy(s, actions, strategy) {
   const home=plays.find(a=>cards[p.hand[a.index]].returnBase);
   if(home && returnHome && !atBase)return home;
   const targetValue = (tile) => {
+    if(!isRevealed(s,tile.id))return 0;
     if (tile.id === p.base)
       return returnHome
         ? urgentHome
@@ -598,7 +600,7 @@ export function chooseStrategy(s, actions, strategy) {
     !s.board.vertices[vertex].tiles.some((id) => s.board.tiles[id].town) &&
     s.players.some((other, i) => i !== s.active && other.position === vertex);
   const neighbors = (at) =>
-    at.startsWith("t:")
+    !at.startsWith("t:") && at!==p.position && isFrontier(s,at) ? [] : at.startsWith("t:")
       ? s.board.tiles[at.slice(2)].vertices
           .filter((id) => !blocked(id))
           .map((to) => ({ at: to, action: { type: "exit", to }, cost: 1 }))
@@ -610,7 +612,7 @@ export function chooseStrategy(s, actions, strategy) {
             .filter((id) => {
               const tile = s.board.tiles[id];
               return (
-                tile.type !== "mountain" &&
+                isRevealed(s,id) && tile.type !== "mountain" &&
                 (!hazards.has(tile.type) ||
                   s.cleared.includes(id) ||
                   allowedFight(tile.type))
@@ -635,14 +637,14 @@ export function chooseStrategy(s, actions, strategy) {
     if (bestCost.has(node.at) && bestCost.get(node.at) <= node.cost) continue;
     bestCost.set(node.at, node.cost);
     if (
-      node.at.startsWith("t:") ||
+      isFrontier(s,node.at) || node.at.startsWith("t:") ||
       (wantsPurchase &&
         !urgentHome &&
         s.board.vertices[node.at]?.tiles.some(
           (id) => s.board.tiles[id].type === "market",
         ))
     ) {
-      const value = node.at.startsWith("t:")
+      const value = isFrontier(s,node.at) ? (urgentHome?0:22) : node.at.startsWith("t:")
         ? targetValue(s.board.tiles[node.at.slice(2)])
         : Math.max(...marketOptions.map((id) => marketPriorities[id]));
       const score = value / (node.cost + 2);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {treasureTransactions} from '../src/treasure-feedback.js';
-import {createGame,applyAction} from '../src/game.js';
+import {createGame,applyAction} from './game-fixture.js';
 import {guardians} from '../src/content.js';
 test('coin pickup shows the actual gain and distinguishes overflow at the carry limit',()=>{
  const s=createGame();s.players[0].hand=['barter'];s.players[0].treasure=19;

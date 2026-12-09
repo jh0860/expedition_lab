@@ -4,6 +4,7 @@ export const defaults = {
   players: 2,
   radius: 2,
   goal: 50,
+  fog: true,
   movement: 0,
   takeoverCost: 3,
   carry: 20,

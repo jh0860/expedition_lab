@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,applyAction,legalActions,loadGame,chooseBot} from '../src/game.js';
+import {createGame,applyAction,legalActions,loadGame,chooseBot} from './game-fixture.js';
 for(const [id,kind,drawCount] of [['supplyCache','discard',2],['toss','destroy',0],['recycle','destroy',2]])for(const combat of [false,true])test(`${id} chooses a remaining hand card after play${combat?' in combat':''}`,()=>{
  let s=createGame();s.players[0].hand=[id,'wander','barter'];s.players[0].deck=['hike','healer'];s.players[0].discard=[];
  if(combat){const tile=Object.values(s.board.tiles).find(t=>t.type==='forest');s.players[0].position=tile.vertices[0];s.turn.movement=1;s=applyAction(s,{type:'enter',tile:tile.id});}

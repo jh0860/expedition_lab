@@ -1,3 +1,4 @@
+import {isRevealed,flowerIndex} from "./discovery.js";
 import {
   createGame,
   previewCombat,
@@ -208,19 +209,20 @@ function render() {
           return `${v.x},${v.y}`;
         })
         .join(" "),
-      fill: t.id===p.base ? "#39342b" : tileColors[t.type],
-      class: `tile terrain-${t.type} ${t.id===p.base?"active-base":""} ${a ? "legal" : ""}`,
+      fill: !isRevealed(state,t.id)?"#35372e":t.id===p.base ? "#39342b" : tileColors[t.type],
+      class: `tile terrain-${isRevealed(state,t.id)?t.type:"uncharted"} ${t.id===p.base?"active-base":""} ${a ? "legal" : ""}`,
     });
 
     const title = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "title",
     );
-    title.textContent = t.id===p.base ? `Player ${state.active+1} home hut · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
+    title.textContent = !isRevealed(state,t.id)?"Uncharted land":t.id===p.base ? `Player ${state.active+1} home hut · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
       ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].speed} Speed · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
       : t.type === "mountain" ? "Mountain · Impassable" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type;
-    if(resources[t.type])title.textContent += isExplored(state,t.id,state.active) ? " · Explored by you" : isExplored(state,t.id) ? " · Explored · Not explored by you" : " · Unexplored";
+    if(isRevealed(state,t.id) && resources[t.type])title.textContent += isExplored(state,t.id,state.active) ? " · Explored by you" : isExplored(state,t.id) ? " · Explored · Not explored by you" : " · Unexplored";
     poly.append(title);
+    if(!isRevealed(state,t.id))continue;
     element("polygon", {
       points: poly.getAttribute("points"),
       fill: "url(#tile-light)",
@@ -277,10 +279,15 @@ function render() {
       "aria-hidden": "true",
     });
   }
+  for(const f of flowerIndex(state.board).flowers.filter(f=>!isRevealed(state,f.id))){
+    const center=state.board.tiles[f.id];
+    element("text",{x:center.x,y:center.y-.1,class:"uncharted-symbol","aria-hidden":"true"}).textContent="✧";
+    element("text",{x:center.x,y:center.y+.35,class:"uncharted-label","aria-hidden":"true"}).textContent="Uncharted";
+  }
   // One overlay above every terrain/flower border. Use actual hex edges and
   // draw shared edges once so neighboring mountains have the same line weight.
   const impassableEdges=new Map();
-  for(const tile of tiles.filter(t=>t.type === "mountain")) {
+  for(const tile of tiles.filter(t=>isRevealed(state,t.id) && t.type === "mountain")) {
     tile.vertices.forEach((from,index,vertices)=>{
       const to=vertices[(index+1)%vertices.length];
       impassableEdges.set([from,to].sort().join("|"),[from,to]);
@@ -605,7 +612,7 @@ $("turn").onclick = () => {
 };
 $("save").onclick = () => {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 15, state })], {
+    new Blob([JSON.stringify({ version: 16, state })], {
       type: "application/json",
     }),
   );

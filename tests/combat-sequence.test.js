@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {combatSequence} from '../src/combat.js';
-import {createGame,previewCombat,applyAction} from '../src/game.js';
+import {createGame,previewCombat,applyAction} from './game-fixture.js';
 import {guardians,combatOdds} from '../src/content.js';
 test('strike playback clamps health, alternates, and stops immediately at lethal damage',()=>{
  const fight=combatSequence({power:2,health:4},{power:1,health:3},true);

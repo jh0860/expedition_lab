@@ -5,7 +5,7 @@ import {
   applyAction,
   legalActions,
   loadGame,
-} from "../src/game.js";
+} from "./game-fixture.js";
 
 test("every tile exit costs 1 Energy, including cleared forests", () => {
   const setup = createGame();

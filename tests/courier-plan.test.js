@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, chooseBot, applyAction, loadGame } from "../src/game.js";
+import { createGame, chooseBot, applyAction, loadGame } from "./game-fixture.js";
 import { courierPlan } from "../src/bots.js";
 
 test("Courier initially keeps useful combat and Coin cards but converts treasure cards", () => {

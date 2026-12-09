@@ -6,7 +6,7 @@ import {
   legalActions,
   loadGame,
   chooseBot,
-} from "../src/game.js";
+} from "./game-fixture.js";
 import { cards, marketDeck } from "../src/content.js";
 function offer(s, ids) {
   s.market.offers = [...ids];

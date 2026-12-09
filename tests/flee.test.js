@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,applyAction,legalActions,loadGame} from '../src/game.js';
+import {createGame,applyAction,legalActions,loadGame} from './game-fixture.js';
 for(const tier of ['forest','dark','black'])test(`${tier}: flee returns only to the exact entry vertex and preserves the turn`,()=>{
  let s=createGame();const tile=Object.values(s.board.tiles).find(t=>t.type===tier),entry=tile.vertices[3];
  s.players[0].position=entry;s.players[0].treasure=7;s.players[0].hand=['wildMight'];s.turn.movement=1;

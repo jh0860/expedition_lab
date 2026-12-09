@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,applyAction} from '../src/game.js';
+import {createGame,applyAction} from './game-fixture.js';
 import {acquiredCards} from '../src/acquisition-feedback.js';
 for(const type of ['forage','guild','mine'])test(`${type}: reveal is not acquisition; chosen pioneer reward is confirmed exactly once`,()=>{
  let s=createGame();const tile=Object.values(s.board.tiles).find(t=>t.type===type);

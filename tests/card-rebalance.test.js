@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,applyAction,legalActions,loadGame,chooseBot} from '../src/game.js';
+import {createGame,applyAction,legalActions,loadGame,chooseBot} from './game-fixture.js';
 import {cards,marketDeck,resourceStock,playerStats} from '../src/content.js';
 import {effectMessages} from '../src/turn-feedback.js';
 function give(s,id){s.market.offers=s.market.offers.map(x=>x===id?null:x);s.market.deck=s.market.deck.filter(x=>x!==id);s.players[0].hand=[id];}

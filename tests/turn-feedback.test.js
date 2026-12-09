@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createGame,applyAction} from "../src/game.js";
+import {createGame,applyAction} from "./game-fixture.js";
 import {effectMessages,turnSummary} from "../src/turn-feedback.js";
 test('card feedback reports actual capped treasure, and the HUD keeps temporary buffs until turn end',()=>{
   let s=createGame();

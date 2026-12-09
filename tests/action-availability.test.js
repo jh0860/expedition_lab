@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,legalActions} from '../src/game.js';
+import {createGame,legalActions} from './game-fixture.js';
 import {unavailableActions} from '../src/action-menu.js';
 test('unaffordable site takeover remains a disabled presentation option, never a legal action',()=>{
  for(const type of ['training','recruit']) {

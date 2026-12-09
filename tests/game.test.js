@@ -6,7 +6,7 @@ import {
   applyAction,
   chooseBot,
   loadGame,
-} from "../src/game.js";
+} from "./game-fixture.js";
 
 test("seeded setup and play are repeatable", () => {
   let a = createGame({ seed: 23 }),
@@ -218,7 +218,7 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 16, state }));
+  assert.throws(() => loadGame({ version: 17, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {

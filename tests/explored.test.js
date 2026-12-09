@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,applyAction,legalActions,loadGame} from '../src/game.js';
+import {createGame,applyAction,legalActions,loadGame} from './game-fixture.js';
 import {isExplored,resources} from '../src/content.js';
 for(const type of Object.keys(resources))test(`${type}: exploration records harvesting, globally and personally`,()=>{
  let s=createGame();const tile=Object.values(s.board.tiles).find(t=>t.type===type);

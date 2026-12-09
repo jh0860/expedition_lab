@@ -5,7 +5,7 @@ import {
   applyAction,
   chooseBot,
   legalActions,
-} from "../src/game.js";
+} from "./game-fixture.js";
 const sites = (s) =>
   Object.values(s.board.tiles).filter((t) => t.type === "recruit");
 

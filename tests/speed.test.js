@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,applyAction,loadGame} from '../src/game.js';
+import {createGame,applyAction,loadGame} from './game-fixture.js';
 import {guardians,playerStats,combatOdds,cards} from '../src/content.js';
 import {turnSummary} from '../src/turn-feedback.js';
 test('Speed determines initiative and ties alone use the coin flip',()=>{

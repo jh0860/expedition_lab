@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createGame,legalActions} from "../src/game.js";
+import {createGame,legalActions} from "./game-fixture.js";
 import {marketAccess} from "../src/market-panel.js";
 
 test("market display distinguishes distance, insufficient treasure, and a legal purchase",()=>{

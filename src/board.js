@@ -12,21 +12,23 @@ export function buildBoard(radius, random) {
     edges = {};
   const distance = (q, r) =>
     Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
-  let flower = 0;
+  const locations=[],shuffleable=[];
+  let flower=0;
+  for(let q=-radius;q<=radius;q++)for(let r=-radius;r<=radius;r++){
+    const ring=distance(q,r);if(ring>radius || ring===0)continue;
+    locations.push(radius===3 && ring===3?"mine":["forage","training","recruit","guild","forage","mine"][flower++%6]);
+    if(!(radius===3 && ring===3))shuffleable.push(locations.length-1);
+  }
+  // Shuffle whole wilderness flowers, preserving the full map's outer Mine ring.
+  for(let i=shuffleable.length-1;i>0;i--){const j=Math.floor(random()*(i+1)),a=shuffleable[i],b=shuffleable[j];[locations[a],locations[b]]=[locations[b],locations[a]];}
+  let location=0;
   for (let q = -radius; q <= radius; q++)
     for (let r = -radius; r <= radius; r++) {
       const ring = distance(q, r);
       if (ring > radius) continue;
       const centerQ = -3 * q - 2 * r,
         centerR = q + 3 * r;
-      const type =
-        ring === 0
-          ? "market"
-          : radius === 3 && ring === 3
-            ? "mine"
-            : ["forage", "training", "recruit", "guild", "forage", "mine"][
-                flower++ % 6
-              ];
+      const type=ring===0?"market":locations[location++];
       const rotation = Math.floor(random() * 6);
       [[0, 0], ...directions].forEach(([dq, dr], i) => {
         const tq = centerQ + dq,

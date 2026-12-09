@@ -1,8 +1,11 @@
+import {siteNames} from "./discovery.js";
 import {cards,playerStats,cardEffect} from "./content.js";
 
 export function effectMessages(before,after,action) {
   const p=before.players[before.active], next=after.players[before.active];
   const lines=[];
+  const found=(after.revealedFlowers||[]).filter(id=>!(before.revealedFlowers||[]).includes(id));
+  if(found.length)return {title:"Land charted",lines:found.map(id=>`${siteNames[after.board.tiles[id].type]} discovered`)};
   const amount=(value,label)=>{if(value>0)lines.push(`+${value} ${label}`);};
   if(action.type === "play") {
     const card=cardEffect(cards[p.hand[action.index]],action);

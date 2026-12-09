@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,applyAction,legalActions,loadGame} from '../src/game.js';
+import {createGame,applyAction,legalActions,loadGame} from './game-fixture.js';
 import {resourceStock,legacyResourceStock,cards} from '../src/content.js';
 import {describeCard} from '../src/card-hand.js';
 import {effectMessages} from '../src/turn-feedback.js';

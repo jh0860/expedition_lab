@@ -1,3 +1,4 @@
+import {isRevealed,initializeDiscovery,revealAtVertex,flowerIndex,isFrontier,siteNames} from "./discovery.js";
 import {
   defaults,
   cards,
@@ -111,6 +112,7 @@ export function createGame(options = {}) {
     destroyed: [],
   };
   state.board = buildBoard(config.radius, () => random(state));
+  initializeDiscovery(state);
   const bases = Object.values(state.board.tiles).filter(
     (t) => t.type === "town",
   );
@@ -193,7 +195,7 @@ export function legalActions(s) {
       for (const to of v.neighbors) if (!occupied(s, to)) add("move", { to });
     if (s.turn.movement > 0)
       for (const id of v.tiles)
-        if (s.board.tiles[id].type !== "mountain") add("enter", { tile: id });
+        if (isRevealed(s,id) && s.board.tiles[id].type !== "mountain") add("enter", { tile: id });
     if (v.tiles.some((id) => s.board.tiles[id].type === "market"))
       s.market.offers.forEach((id, index) => {
         if (id && p.treasure >= cards[id].cost)
@@ -213,13 +215,13 @@ export function legalActions(s) {
     if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || cards[id].drawBeforeDiscard || p.hand.length>1)add("play",{index});}
     else if (cards[id].teleport) {
       Object.values(s.board.tiles)
-        .filter((tile) => tile.type === "guild" && isExplored(s,tile.id))
+        .filter((tile) => isRevealed(s,tile.id) && tile.type === "guild" && isExplored(s,tile.id))
         .forEach((tile) => add("play", { index, tile: tile.id }));
     } else if (cards[id].seize) {
       Object.values(s.board.tiles)
         .filter(
           (tile) =>
-            ["training", "recruit"].includes(tile.type) &&
+            isRevealed(s,tile.id) && ["training", "recruit"].includes(tile.type) &&
             s.owners[tile.id] !== s.active,
         )
         .forEach((tile) => {
@@ -339,10 +341,14 @@ export function applyAction(state, action) {
   }
   if (action.type === "move") {
     p.position = action.to;
+    const found=revealAtVertex(s,action.to);
+    if(found.length)say(`charted ${found.length} new flower${found.length===1?"":"s"}: ${found.map(id=>siteNames[s.board.tiles[id].type]).join(", ")}.`);
     s.turn.movement--;
   }
   if (action.type === "exit") {
     p.position = action.to;
+    const found=revealAtVertex(s,action.to);
+    if(found.length)say(`charted ${found.length} new flower${found.length===1?"":"s"}: ${found.map(id=>siteNames[s.board.tiles[id].type]).join(", ")}.`);
     s.turn.movement--;
   }
   if (action.type === "enter") {
@@ -507,14 +513,16 @@ function chooseBasicBot(s) {
     valuable || p.treasure >= 4
       ? [`t:${p.base}`]
       : Object.values(s.board.tiles)
-          .filter((t) => resources[t.type] && s.resourceDecks[t.type].length && !isExplored(s,t.id,s.active))
+          .filter((t) => isRevealed(s,t.id) && resources[t.type] && s.resourceDecks[t.type].length && !isExplored(s,t.id,s.active))
           .map((t) => `t:${t.id}`);
+  if(!valuable && p.treasure<4)targets.push(...Object.keys(s.board.vertices).filter(id=>isFrontier(s,id)));
   if (targets.includes(p.position)) return { type: "end" };
   const queue = [{ at: p.position, first: null }],
     seen = new Set([p.position]);
   for (let i = 0; i < queue.length; i++) {
     const node = queue[i];
     if (targets.includes(node.at)) return node.first || { type: "end" };
+    if(!node.at.startsWith("t:") && isFrontier(s,node.at) && node.at!==p.position)continue;
     const tile = node.at.startsWith("t:");
     let next = tile
       ? s.board.tiles[node.at.slice(2)].vertices.map((to) => ({
@@ -529,7 +537,7 @@ function chooseBasicBot(s) {
           ...s.board.vertices[node.at].tiles
             .filter((id) => {
               const type = s.board.tiles[id].type;
-              if (type === "mountain") return false;
+              if (!isRevealed(s,id) || type === "mountain") return false;
               if (!hazards.has(type) || s.cleared.includes(id)) return true;
               const power = playerStats(p).power + s.turn.power;
               const health = playerStats(p).health + s.turn.health;
@@ -557,7 +565,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -566,6 +574,22 @@ export function loadGame(save) {
     throw Error("Unsupported save.");
   }
   const state = structuredClone(save.state);
+  state.config.fog ??= false;
+  if(typeof state.config.fog!=="boolean")throw Error("Invalid discovery setting.");
+  if(!state.revealedFlowers){
+    if(save.version>=16 && state.config.fog)throw Error("Missing discovery state.");
+    initializeDiscovery(state);
+  }
+  const flowerIds=new Set(flowerIndex(state.board).flowers.map(f=>f.id));
+  if(!Array.isArray(state.revealedFlowers) || new Set(state.revealedFlowers).size!==state.revealedFlowers.length || state.revealedFlowers.some(id=>!flowerIds.has(id)) ||
+    flowerIndex(state.board).flowers.some(f=>state.board.tiles[f.id].town && !state.revealedFlowers.includes(f.id)))throw Error("Invalid revealed flowers.");
+  if(!state.config.fog)state.revealedFlowers=[...flowerIds];
+  if(state.config.fog)for(const player of state.players){
+    const known=[player.base,...(player.visited||[]),player.camp,player.recruitSite].filter(Boolean);
+    if(player.position.startsWith("t:"))known.push(player.position.slice(2));
+    else known.push(...(state.board.vertices[player.position]?.tiles||[]));
+    if(known.some(id=>!isRevealed(state,id)))throw Error("Discovery state hides an occupied or explored flower.");
+  }
   if (!state.market) setupMarket(state);
   state.destroyed ||= [];
   state.harvested ??= [...new Set(state.players.flatMap(p=>p.visited || []))].filter(id=>resources[state.board.tiles[id]?.type]);

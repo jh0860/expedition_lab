@@ -1,10 +1,11 @@
+import {isRevealed} from "./discovery.js";
 import { cards } from "./content.js";
 
 const terrainNames = { town:"Encampment hut", forest:"Forest", dark:"Dark Forest", black:"Black Forest", mountain:"Mountain", forage:"Foraging Site", guild:"Guild", mine:"Mine", training:"Training Camp", recruit:"Recruitment Site", market:"Marketplace" };
 export const travelKey = a => a.type === "enter" ? `tile:${a.tile}` : `vertex:${a.to}`;
 export function travelDescription(state, action) {
   const p=state.players[state.active];
-  if (action.type === "enter") return `Enter ${terrainNames[state.board.tiles[action.tile].type]}`;
+  if (action.type === "enter") return `Enter ${isRevealed(state,action.tile)?terrainNames[state.board.tiles[action.tile].type]:"Uncharted land"}`;
   const from=p.position.startsWith("t:") ? state.board.tiles[p.position.slice(2)] : state.board.vertices[p.position];
   const to=state.board.vertices[action.to];
   const direction=["East","Southeast","South","Southwest","West","Northwest","North","Northeast"][(Math.round(Math.atan2(to.y-from.y,to.x-from.x)*4/Math.PI)+8)%8];
@@ -33,7 +34,7 @@ export function unavailableActions(state,actions) {
   if(!state.turn.movement) {
     const occupied=id=>!state.board.vertices[id].tiles.some(t=>state.board.tiles[t].town) && state.players.some((other,i)=>i!==state.active&&other.position===id);
     for(const to of (onTile?tile.vertices:vertex.neighbors))if(!occupied(to))add({type:onTile?"exit":"move",to},"Need 1 Energy");
-    if(vertex)for(const id of vertex.tiles)if(state.board.tiles[id].type!=="mountain")add({type:"enter",tile:id},"Need 1 Energy");
+    if(vertex)for(const id of vertex.tiles)if(isRevealed(state,id) && state.board.tiles[id].type!=="mountain")add({type:"enter",tile:id},"Need 1 Energy");
   }
   return rows;
 }
@@ -65,7 +66,7 @@ export function renderActionMenu(root, state, actions, {onAction, label}) {
   const travel=actions.filter(a=>["move","exit","enter"].includes(a.type));
   addGroup("Travel · hover or focus to preview",travel.map(a=>({
     action:a,text:travelDescription(state,a),key:travelKey(a),
-    note:a.type === "enter" ? "Tile center · 1 Energy" : `${[...new Set(state.board.vertices[a.to].tiles.map(id=>terrainNames[state.board.tiles[id].type]))].join(" / ")} · 1 Energy`,
+    note:a.type === "enter" ? "Tile center · 1 Energy" : `${[...new Set(state.board.vertices[a.to].tiles.map(id=>isRevealed(state,id)?terrainNames[state.board.tiles[id].type]:"Uncharted land"))].join(" / ")} · 1 Energy`,
   })));
   addGroup("At your location",actions.filter(a=>["claim","recruit","buy","bank"].includes(a.type)).map(a=>({action:a,text:label(a),note:a.type === "bank" ? `${p.treasure} treasure becomes Standing` : ""})));
   const conversions=new Map();

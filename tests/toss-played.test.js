@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGame,applyAction,legalActions,loadGame,chooseBot,playedCardIndices} from '../src/game.js';
+import {createGame,applyAction,legalActions,loadGame,chooseBot,playedCardIndices} from './game-fixture.js';
 import {cards} from '../src/content.js';
 import {describeCard} from '../src/card-hand.js';
 for(const combat of [false,true])test(`Toss alone can destroy itself with no draw${combat?' during combat':''}`,()=>{

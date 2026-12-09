@@ -6,7 +6,7 @@ import {
   legalActions,
   applyAction,
   loadGame,
-} from "../src/game.js";
+} from "./game-fixture.js";
 
 // Single-position decisions only. No turns or full games are simulated here.
 test("strategy configuration persists per seat and rejects unknown names", () => {

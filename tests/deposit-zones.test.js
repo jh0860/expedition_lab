@@ -6,7 +6,7 @@ import {
   legalActions,
   chooseBot,
   loadGame,
-} from "../src/game.js";
+} from "./game-fixture.js";
 
 test("discard conversions cost Energy and remove only the selected copy", () => {
   let s = createGame();

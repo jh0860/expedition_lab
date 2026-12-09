@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cards,resources,marketDeck} from '../src/content.js';
-import {createGame,applyAction} from '../src/game.js';
+import {createGame,applyAction} from './game-fixture.js';
 import {describeCard} from '../src/card-hand.js';
 test('source-based conversion values apply to every card from every owned zone, preserving exceptions and costs',()=>{
  const expected={wander:1,strike:1,barter:1};
