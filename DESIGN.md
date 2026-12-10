@@ -189,3 +189,9 @@ Current card conversion values: starters 1 Standing; ordinary Foraging cards 1; 
 Only the encampment flower starts revealed. Arrival at a vertex reveals every touching flower in full for all players, free and permanently; resource harvesting and its pioneer bonus remain separate. **Revealed** means visible; **explored** means harvested. Arcane Passage still requires an explored Guild, and Seize Control can target only revealed sites. Wilderness flowers are shuffled for new games, preserving type counts and the full map’s outer Mine ring. Hidden flowers expose no terrain or site indicators. Bots plan using revealed land and frontier vertices. Legacy games remain fully charted.
 
 The forest-clearing Energy reward remains unchanged: entering and exiting a fresh forest costs 2 Energy gross, with 1 refunded on victory; a cleared forest costs 2 with no reward. This is a first-clear tempo advantage. Followers receive combat-free access, not a cheaper Energy route. Whether to remove the ordinary Forest refund is an open balance question; no reward change is included in this fog update.
+
+## Campfires and board size
+
+Each of the six Foraging flowers has a Campfire, a Mountain, a Dark Forest, and three ordinary Forests around its center. Three flowers shift the Mountain counterclockwise and put the Campfire clockwise from its original position. The other three mirror that layout. While on a Campfire, spend 1 Energy to destroy one card from hand or discard. Each player can use each Campfire once. This gives no Standing. Normal movement costs apply, and effects from a card already played this turn remain active. The 37-flower board is parked as an expansion candidate. Existing large-map saves can still load.
+
+Future forest encounters may offer different monsters within the same terrain tier. Some victories will reward Energy and others will not, so a route through uncleared forests should not guarantee an Energy refund.

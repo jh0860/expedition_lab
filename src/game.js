@@ -131,6 +131,7 @@ export function createGame(options = {}) {
       discard: [],
       hand: [],
       visited: [],
+      campfiresUsed: [],
       courierReplacements: [],
       extraTurns: 0,
       courierPhase: "invest",
@@ -176,6 +177,10 @@ export function legalActions(s) {
     if (s.turn.movement > 0)
       for (const vertex of tile.vertices)
         if (!occupied(s, vertex)) add("exit", { to: vertex });
+    if (tile.type === "campfire" && !p.campfiresUsed.includes(tile.id) && s.turn.movement >= 1) {
+      for (const zone of ["hand", "discard"])
+        p[zone].forEach((_, index) => add("campfireDestroy", { zone, index }));
+    }
     if (
       tile.type === "training" &&
       s.owners[tile.id] !== s.active &&
@@ -443,6 +448,15 @@ export function applyAction(state, action) {
       rewardSite(s, p, tile, say);
     }
   }
+  if (action.type === "campfireDestroy") {
+    const played = action.zone === "discard" && protectedDiscardIndices(s, p).has(action.index);
+    const [id] = p[action.zone].splice(action.index, 1);
+    if (played) s.turn.playedCards.splice(s.turn.playedCards.lastIndexOf(id), 1);
+    s.destroyed.push(id);
+    p.campfiresUsed.push(p.position.slice(2));
+    s.turn.movement--;
+    say(`destroyed ${cards[id].name} at a Campfire.`);
+  }
   if (action.type === "deposit") {
     const protectedCard=(action.zone || "hand") === "discard" && protectedDiscardIndices(s,p).has(action.index);
     const id = p[action.zone || "hand"].splice(action.index, 1)[0];
@@ -565,7 +579,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -575,6 +589,14 @@ export function loadGame(save) {
   }
   const state = structuredClone(save.state);
   state.config.fog ??= false;
+  for (const player of state.players) {
+    player.campfiresUsed ??= [];
+    if (!Array.isArray(player.campfiresUsed) ||
+        new Set(player.campfiresUsed).size !== player.campfiresUsed.length ||
+        player.campfiresUsed.some(id => state.board.tiles[id]?.type !== "campfire" || !isRevealed(state, id))) {
+      throw Error("Invalid Campfire history.");
+    }
+  }
   if(typeof state.config.fog!=="boolean")throw Error("Invalid discovery setting.");
   if(!state.revealedFlowers){
     if(save.version>=16 && state.config.fog)throw Error("Missing discovery state.");

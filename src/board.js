@@ -22,6 +22,7 @@ export function buildBoard(radius, random) {
   // Shuffle whole wilderness flowers, preserving the full map's outer Mine ring.
   for(let i=shuffleable.length-1;i>0;i--){const j=Math.floor(random()*(i+1)),a=shuffleable[i],b=shuffleable[j];[locations[a],locations[b]]=[locations[b],locations[a]];}
   let location=0;
+  let foragingFlowers = 0;
   for (let q = -radius; q <= radius; q++)
     for (let r = -radius; r <= radius; r++) {
       const ring = distance(q, r);
@@ -30,6 +31,11 @@ export function buildBoard(radius, random) {
         centerR = q + 3 * r;
       const type=ring===0?"market":locations[location++];
       const rotation = Math.floor(random() * 6);
+      // Increasing direction indices run counterclockwise on the displayed board.
+      // Alternate mirror layouts across the shuffled Foraging locations.
+      const mirror = type === "forage" && foragingFlowers++ % 2 === 1;
+      const mountain = type === "forage" ? (rotation + (mirror ? 5 : 1)) % 6 : rotation;
+      const campfire = type === "forage" ? (rotation + (mirror ? 1 : 5)) % 6 : -1;
       [[0, 0], ...directions].forEach(([dq, dr], i) => {
         const tq = centerQ + dq,
           tr = centerR + dr,
@@ -42,8 +48,10 @@ export function buildBoard(radius, random) {
           terrain = i - 1 === rotation ? "mountain" : "dark";
         else if (i > 0 && ring > 0)
           terrain =
-            i - 1 === rotation
+            i - 1 === mountain
               ? "mountain"
+              : i - 1 === campfire
+                ? "campfire"
               : i - 1 === (rotation + 3) % 6
                 ? "dark"
                 : "forest";

@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=8dcd8cce4c05" />
-    <link rel="stylesheet" href="retro.css?v=8dcd8cce4c05" />
-    <link rel="stylesheet" href="responsive.css?v=8dcd8cce4c05" />
+    <link rel="stylesheet" href="style.css?v=4b45e083431b" />
+    <link rel="stylesheet" href="retro.css?v=4b45e083431b" />
+    <link rel="stylesheet" href="responsive.css?v=4b45e083431b" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -23,6 +23,7 @@
             <p>Only the encampment starts revealed. Reach a vertex touching uncharted land to reveal its entire flower for everyone. Revealing is free and permanent. Revealed means visible; explored means harvested.</p>
             <p>Explored means harvested by any player. Explored by you means harvested by your troop. Colored dots show who explored a resource tile. Arcane Passage reaches any explored Guild.</p>
             <p>Play cards for Energy. Moving, entering, and exiting each cost 1 Energy. Hover or focus a gold destination to preview it.</p>
+            <p>At a Campfire, spend 1 Energy to destroy one card from hand or discard, once per player per Campfire.</p>
             <p>Forests have guardians: Forest 1 Power / 3 Health; Dark 3 / 6; Black 6 / 10. Mountain blocked. Black outlines group each seven-hex flower.</p>
           </details>
         </section>
@@ -32,7 +33,7 @@
             <div class="panel-options">
               <label>Seed <input id="seed" type="number" value="42" /></label>
               <label>Players <select id="players"><option>2</option><option>3</option><option>4</option></select></label>
-              <label>Map <select id="radius"><option value="2">19 flowers</option><option value="3">37 flowers</option></select></label>
+              <!-- Expansion option parked: <option value="3">37 flowers</option> -->
               <button id="new">New game</button>
               <div class="paired-options"><button id="save">Save</button><label class="file">Load<input id="load" type="file" accept="application/json" /></label></div>
             </div>
@@ -131,7 +132,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=8dcd8cce4c05","./src/action-menu.js":"./src/action-menu.js?v=8dcd8cce4c05","./src/app.js":"./src/app.js?v=8dcd8cce4c05","./src/board.js":"./src/board.js?v=8dcd8cce4c05","./src/bots.js":"./src/bots.js?v=8dcd8cce4c05","./src/card-art.js":"./src/card-art.js?v=8dcd8cce4c05","./src/card-hand.js":"./src/card-hand.js?v=8dcd8cce4c05","./src/combat-table.js":"./src/combat-table.js?v=8dcd8cce4c05","./src/combat.js":"./src/combat.js?v=8dcd8cce4c05","./src/content.js":"./src/content.js?v=8dcd8cce4c05","./src/discovery.js":"./src/discovery.js?v=8dcd8cce4c05","./src/expedition-panel.js":"./src/expedition-panel.js?v=8dcd8cce4c05","./src/flower-outlines.js":"./src/flower-outlines.js?v=8dcd8cce4c05","./src/game.js":"./src/game.js?v=8dcd8cce4c05","./src/market-panel.js":"./src/market-panel.js?v=8dcd8cce4c05","./src/responsive-table.js":"./src/responsive-table.js?v=8dcd8cce4c05","./src/tile-art.js":"./src/tile-art.js?v=8dcd8cce4c05","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=8dcd8cce4c05","./src/turn-feedback.js":"./src/turn-feedback.js?v=8dcd8cce4c05"}}</script>
-    <script type="module" src="src/app.js?v=8dcd8cce4c05"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=4b45e083431b","./src/action-menu.js":"./src/action-menu.js?v=4b45e083431b","./src/app.js":"./src/app.js?v=4b45e083431b","./src/board.js":"./src/board.js?v=4b45e083431b","./src/bots.js":"./src/bots.js?v=4b45e083431b","./src/card-art.js":"./src/card-art.js?v=4b45e083431b","./src/card-hand.js":"./src/card-hand.js?v=4b45e083431b","./src/combat-table.js":"./src/combat-table.js?v=4b45e083431b","./src/combat.js":"./src/combat.js?v=4b45e083431b","./src/content.js":"./src/content.js?v=4b45e083431b","./src/discovery.js":"./src/discovery.js?v=4b45e083431b","./src/expedition-panel.js":"./src/expedition-panel.js?v=4b45e083431b","./src/flower-outlines.js":"./src/flower-outlines.js?v=4b45e083431b","./src/game.js":"./src/game.js?v=4b45e083431b","./src/market-panel.js":"./src/market-panel.js?v=4b45e083431b","./src/responsive-table.js":"./src/responsive-table.js?v=4b45e083431b","./src/tile-art.js":"./src/tile-art.js?v=4b45e083431b","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=4b45e083431b","./src/turn-feedback.js":"./src/turn-feedback.js?v=4b45e083431b"}}</script>
+    <script type="module" src="src/app.js?v=4b45e083431b"></script>
   </body>
 </html>

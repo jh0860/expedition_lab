@@ -80,7 +80,7 @@ function act(action) {
     if (action.type === "buy") closeMarket();
     if (state.active !== before.active || state.round !== before.round || action.type === "end" || (action.type === "resolveCombat" && !state.cleared.includes(before.encounter.tile))) resetTable();
     else if (played) playedCards.push(played);
-    if(action.type === "choosePlayedCard") {
+    if(action.type === "choosePlayedCard" || (action.type === "campfireDestroy" && action.zone === "discard" && playedCardIndices(before).includes(action.index))) {
       const index=playedCards.lastIndexOf(before.players[before.active].discard[action.index]);
       if(index>=0)playedCards.splice(index,1);
     }
@@ -219,7 +219,7 @@ function render() {
     );
     title.textContent = !isRevealed(state,t.id)?"Uncharted land":t.id===p.base ? `Player ${state.active+1} home hut · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
       ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].speed} Speed · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
-      : t.type === "mountain" ? "Mountain · Impassable" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type;
+      : t.type === "mountain" ? "Mountain · Impassable" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type === "campfire" ? "Campfire · Spend 1 Energy to destroy one card · Once per player" : t.type;
     if(isRevealed(state,t.id) && resources[t.type])title.textContent += isExplored(state,t.id,state.active) ? " · Explored by you" : isExplored(state,t.id) ? " · Explored · Not explored by you" : " · Unexplored";
     poly.append(title);
     if(!isRevealed(state,t.id))continue;
@@ -249,11 +249,11 @@ function render() {
       "aria-hidden": "true",
     });
 
-    if(resources[t.type]) {
-      const visitors=state.players.map((player,index)=>isExplored(state,t.id,index)?index:null).filter(index=>index!==null);
+    if(resources[t.type] || t.type === "campfire") {
+      const visitors=state.players.map((player,index)=>(t.type === "campfire" ? player.campfiresUsed.includes(t.id) : isExplored(state,t.id,index))?index:null).filter(index=>index!==null);
       for(const [order,index] of visitors.entries()) {
         const dot=element("circle",{cx:t.x+(order-(visitors.length-1)/2)*.25,cy:t.y+.52,r:.09,fill:colors[index],class:"visited-site-marker","data-player":index+1});
-        const description=document.createElementNS("http://www.w3.org/2000/svg","title");description.textContent=`Player ${index+1} explored this site`;dot.append(description);
+        const description=document.createElementNS("http://www.w3.org/2000/svg","title");description.textContent=`Player ${index+1} ${t.type === "campfire" ? "used this Campfire" : "explored this site"}`;dot.append(description);
       }
     }
     if (state.cleared.includes(t.id))
@@ -577,7 +577,8 @@ $("new").onclick = () => {
   state = createGame({
     seed: Number($("seed").value),
     players: Number($("players").value),
-    radius: Number($("radius").value),
+    // Expansion board setup is parked. The engine still supports radius 3.
+    // radius: 3,
   });
   resetTable();
   render();
@@ -612,7 +613,7 @@ $("turn").onclick = () => {
 };
 $("save").onclick = () => {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 16, state })], {
+    new Blob([JSON.stringify({ version: 17, state })], {
       type: "application/json",
     }),
   );

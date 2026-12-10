@@ -3,6 +3,7 @@ export const tileColors = {
   market: "#7a3030",
   town: "#6a6050",
   forest: "#2a4a22",
+  campfire: "#684430",
   mountain: "#3a3a3a",
   dark: "#1e1a14",
   black: "#0d0d10",
@@ -16,6 +17,7 @@ const iconTypes = {
   market: "MARKET",
   town: "TOWN",
   forest: "FOREST",
+  campfire: "CAMPFIRE",
   mountain: "MOUNTAIN",
   dark: "DARK_FOREST",
   black: "BLACK_FOREST",
@@ -43,6 +45,26 @@ export function drawIcon(ctx, type, x, y, size) {
   const s = size * 0.28;
   ctx.save();
   ctx.translate(x, y);
+  if (type === "CAMPFIRE") {
+    ctx.fillStyle = "#ed9d56";
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.quadraticCurveTo(s * 1.4, s * .65, 0, s * .65);
+    ctx.quadraticCurveTo(-s, s * .55, -s * .38, -s * .35);
+    ctx.quadraticCurveTo(-s * .1, 0, 0, -s);
+    ctx.fill();
+    ctx.strokeStyle = "#dfbf91";
+    ctx.lineWidth = s * .14;
+    ctx.beginPath();
+    ctx.moveTo(-s * .65, s);
+    ctx.lineTo(s * .65, s * .65);
+    ctx.moveTo(s * .65, s);
+    ctx.lineTo(-s * .65, s * .65);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
   ctx.globalAlpha = 0.72;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
