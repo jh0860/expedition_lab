@@ -101,6 +101,7 @@ export function createGame(options = {}) {
     cleared: [],
     harvested: [],
     resourceDecks: {},
+    knownResourceTop: {},
     resourceTaken: {},
     resourceStockVersion: 2,
     harvestChoice: null,
@@ -284,7 +285,10 @@ function occupied(s, vertex) {
 function spend(s, p, cost) {
   p.treasure -= cost;
 }
-function resourceDraw(s,type) { return s.resourceDecks[type].pop(); }
+function resourceDraw(s, type) {
+  delete s.knownResourceTop[type];
+  return s.resourceDecks[type].pop();
+}
 function rewardSite(s, p, tile, say) {
   if (resources[tile.type] && !isExplored(s,tile.id,s.active)) {
     p.visited.push(tile.id);
@@ -339,7 +343,10 @@ export function applyAction(state, action) {
     const choice=s.harvestChoice, type=s.board.tiles[choice.tile].type;
     const id=choice.cards[action.index], other=choice.cards[1-action.index];
     p.discard.push(id);
-    if(other) s.resourceDecks[type].push(other);
+    if (other) {
+      s.resourceDecks[type].push(other);
+      s.knownResourceTop[type] = other;
+    }
     s.resourceTaken[type].push(id);
     s.harvestChoice=null;
     say(`chose ${cards[id].name} as pioneer; ${other ? `left ${cards[other].name} on top` : "the pile is now exhausted"}.`);
@@ -616,6 +623,7 @@ export function loadGame(save) {
   state.destroyed ||= [];
   state.harvested ??= [...new Set(state.players.flatMap(p=>p.visited || []))].filter(id=>resources[state.board.tiles[id]?.type]);
   state.resourceDecks ??= {};
+  state.knownResourceTop ??= {};
   state.harvestChoice ??= null;
   state.discardChoice ??= null;
   state.handChoice ??= null;
@@ -672,6 +680,11 @@ export function loadGame(save) {
     const pending=state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards : [];
     const all=[...state.resourceDecks[type],...state.resourceTaken[type],...pending];
     if(stock.some(id=>all.filter(x=>x===id).length>stock.filter(x=>x===id).length)) throw Error("Resource stock exceeds rarity counts.");
+  }
+  if (typeof state.knownResourceTop !== "object" || Array.isArray(state.knownResourceTop) ||
+      Object.entries(state.knownResourceTop).some(([type, id]) =>
+        !Object.hasOwn(resources, type) || state.resourceDecks[type].at(-1) !== id)) {
+    throw Error("Invalid known resource card.");
   }
   if (save.version < 8) {
     state.config.takeoverCost = 3;

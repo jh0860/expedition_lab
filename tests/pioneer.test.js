@@ -25,11 +25,13 @@ for(const type of Object.keys(resources)) test(`${type}: pioneer chooses, leaves
   s=applyAction(s,{type:"chooseHarvest",index:1});
   assert.equal(s.players[0].discard.at(-1),second);
   assert.equal(s.resourceDecks[type].at(-1),first);
+  assert.equal(loadGame({version:17,state:s}).knownResourceTop[type],first);
   assert.equal(s.turn.movement,energy);
   s=applyAction(s,{type:"end"});
   s=arrive(s,tile);
   assert.equal(s.harvestChoice,null);
   assert.equal(s.players[1].discard.at(-1),first);
+  assert.equal(s.knownResourceTop[type],undefined);
 });
 
 test("unselected top card is shown by a pioneer at another site of the same type",()=>{
@@ -40,6 +42,10 @@ test("unselected top card is shown by a pioneer at another site of the same type
   s=applyAction(s,{type:'chooseHarvest',index:0});
   s=arrive(s,tiles[1]);
   assert.equal(s.harvestChoice.cards[0],leftover);
+  assert.equal(s.knownResourceTop.forage,undefined);
+  const replacement=s.harvestChoice.cards[1];
+  s=applyAction(s,{type:"chooseHarvest",index:0});
+  assert.equal(s.knownResourceTop.forage,replacement);
 });
 
 test("pioneer choice and pile order survive saves; old visits do not grant retroactive pioneers",()=>{

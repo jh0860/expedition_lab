@@ -20,9 +20,11 @@ import { createCardHand, cardFace } from "./card-hand.js";
 import { renderCombatTable, updateCombatHealth, animateStrike } from "./combat-table.js";
 import {createTreasureFeedback,renderStandingScore,renderCoinSupply} from "./treasure-feedback.js";
 import {createBoardView,setupPlayerDrawer} from "./responsive-table.js";
+import {setupPlanning} from "./planning.js";
 import {acquiredCards,showAcquisitions} from "./acquisition-feedback.js";
 const treasureFeedback=createTreasureFeedback();
 let state = createGame();
+const planning = setupPlanning(() => state);
 let combatPlaying=false, combatSkip=false;
 const colors = ["#f0bd62", "#7ac9d6", "#de91b1", "#adce77"];
 const $ = (id) => document.getElementById(id);
@@ -88,6 +90,7 @@ function act(action) {
     toasts.show(effectMessages(before,state,action));
     treasureFeedback.show(before,state,action,treasureSource);
     showAcquisitions($("acquired"),acquiredCards(before,state,action));
+    if (action.type === "enter") showSiteClaim(action.tile);
   } catch (error) {
     alert(error.message);
   }
@@ -135,6 +138,16 @@ function render() {
   });
   renderExpedition($("details"), state, colors[state.active]);
   renderTurnStatus($("turn-status"),state);
+  const report = $("scout-report");
+  report.replaceChildren();
+  for (const [type, name] of [["forage", "Foraging"], ["guild", "Guild"], ["mine", "Mine"]]) {
+    const id = state.knownResourceTop[type];
+    if (!id) continue;
+    const row = document.createElement("div");
+    row.textContent = `${name} next: ${cards[id].name}`;
+    report.append(row);
+  }
+  report.hidden = !report.childElementCount;
   $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${{forage:"Foraging",guild:"Guild",mine:"Mine"}[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
   renderMarket($("market"), state, actions, act);
   $("market-access").textContent = marketAccess(state, actions);
@@ -433,6 +446,44 @@ function renderDiscardChoice() {
 }
 $("discard-choice").addEventListener("cancel",event=>event.preventDefault());
 $("finish-discard").onclick=()=>act({type:"finishDiscard"});
+function showSiteClaim(tileId) {
+  const tile = state.board.tiles[tileId];
+  if (!["training", "recruit"].includes(tile.type)) return;
+
+  const owner = state.owners[tileId];
+  if (owner === state.active) return;
+  const player = state.players[state.active];
+  const training = tile.type === "training";
+  const siteName = training ? "Training Camp" : "Recruitment Site";
+  const cost = owner === undefined ? 0 : state.config.takeoverCost;
+  const action = legalActions(state).find(option => option.type === (training ? "claim" : "recruit"));
+  const dialog = $("site-claim");
+  const confirm = $("confirm-site-claim");
+  const replacement = $("site-claim-replacement");
+
+  $("site-claim-title").textContent = siteName;
+  $("site-claim-bonus").textContent = training
+    ? "Fighter bonus: +1 Power and +1 Health."
+    : "Scout bonus: +1 Energy per turn and +1 Speed.";
+  $("site-claim-cost").textContent = owner === undefined
+    ? "Unclaimed. Claim for free."
+    : `Player ${owner + 1} owns this site. Takeover costs ${cost} carried treasure. You have ${player.treasure}.`;
+  replacement.hidden = !(training ? player.camp : player.recruitSite);
+  replacement.textContent = `Claiming this site releases your previous ${siteName}.`;
+  confirm.textContent = owner === undefined ? "Claim for free" : `Take over for ${cost} treasure`;
+  confirm.disabled = !action;
+  confirm.onclick = () => {
+    dialog.close();
+    act(action);
+  };
+  dialog.showModal();
+}
+
+$("skip-site-claim").onclick = () => $("site-claim").close();
+$("site-claim").addEventListener("close", () => {
+  if (!document.querySelector("dialog[open]")) $("toggle-actions").focus({preventScroll: true});
+});
+
 function renderHarvest() {
   const dialog=$("harvest");
   if (!state.harvestChoice) { if(dialog.open) dialog.close(); return; }
@@ -580,6 +631,7 @@ $("new").onclick = () => {
     // Expansion board setup is parked. The engine still supports radius 3.
     // radius: 3,
   });
+  planning.reset();
   resetTable();
   render();
 };
@@ -627,6 +679,7 @@ $("load").onchange = async (event) => {
   try {
     const data = JSON.parse(await event.target.files[0].text());
     state = loadGame(data);
+    planning.reset();
     resetTable();
     render();
   } catch (error) {

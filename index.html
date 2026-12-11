@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=4b45e083431b" />
-    <link rel="stylesheet" href="retro.css?v=4b45e083431b" />
-    <link rel="stylesheet" href="responsive.css?v=4b45e083431b" />
+    <link rel="stylesheet" href="style.css?v=f6fe5b9807cb" />
+    <link rel="stylesheet" href="retro.css?v=f6fe5b9807cb" />
+    <link rel="stylesheet" href="responsive.css?v=f6fe5b9807cb" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -15,6 +15,8 @@
         <section class="board-panel expedition-status" data-hand-action aria-label="Turn status">
           <span class="table-title">Expedition Lab</span>
           <strong id="status" aria-live="polite"></strong>
+          <section id="scout-report" aria-label="Scout report" aria-live="polite" hidden></section>
+          <button id="open-planning" type="button">Plan next turn</button>
           <details class="table-help">
             <summary>Board guide</summary>
             <p class="setting-intro">In a land new to your kingdom, ancient guardians watch the forests and established settlements, Guilds, and camps hold knowledge you have yet to discover. You are one of several explorers competing for the Crown’s favor. Set out from your encampment, uncover its secrets, and return with discoveries and treasure.</p>
@@ -90,6 +92,19 @@
         </section>
       </aside>
     </main>
+    <dialog id="planning" aria-labelledby="planning-title">
+      <h2 id="planning-title">Plan next turn</h2>
+      <p>Pass the screen to the selected player before showing their hand.</p>
+      <label>Player <select id="planning-player"></select></label>
+      <button id="reveal-plan" type="button">Show hand and notes</button>
+      <section id="private-plan" hidden>
+        <h3 id="planning-hand-title"></h3>
+        <div id="planning-hand"></div>
+        <label>Intended route <textarea id="primary-plan" rows="2"></textarea></label>
+        <label>Fallback route <textarea id="fallback-plan" rows="2"></textarea></label>
+      </section>
+      <form method="dialog"><button type="submit">Hide and return to game</button></form>
+    </dialog>
     <dialog id="acquired" aria-labelledby="acquired-title" aria-describedby="acquired-note">
       <h2 id="acquired-title">Card acquired</h2>
       <p id="acquired-note">Added to your discard pile.</p>
@@ -101,6 +116,16 @@
       <p id="discard-choice-note"></p>
       <div id="discard-choice-cards"></div>
       <button id="finish-discard">Finish discarding</button>
+    </dialog>
+    <dialog id="site-claim" aria-labelledby="site-claim-title" aria-describedby="site-claim-bonus site-claim-cost">
+      <h2 id="site-claim-title"></h2>
+      <p id="site-claim-bonus"></p>
+      <p id="site-claim-cost"></p>
+      <p id="site-claim-replacement" hidden></p>
+      <div class="site-claim-buttons">
+        <button id="skip-site-claim" type="button" autofocus>Not now</button>
+        <button id="confirm-site-claim" type="button"></button>
+      </div>
     </dialog>
     <dialog id="harvest" aria-labelledby="harvest-title" aria-describedby="harvest-help">
       <h2 id="harvest-title">Pioneer bonus</h2>
@@ -132,7 +157,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=4b45e083431b","./src/action-menu.js":"./src/action-menu.js?v=4b45e083431b","./src/app.js":"./src/app.js?v=4b45e083431b","./src/board.js":"./src/board.js?v=4b45e083431b","./src/bots.js":"./src/bots.js?v=4b45e083431b","./src/card-art.js":"./src/card-art.js?v=4b45e083431b","./src/card-hand.js":"./src/card-hand.js?v=4b45e083431b","./src/combat-table.js":"./src/combat-table.js?v=4b45e083431b","./src/combat.js":"./src/combat.js?v=4b45e083431b","./src/content.js":"./src/content.js?v=4b45e083431b","./src/discovery.js":"./src/discovery.js?v=4b45e083431b","./src/expedition-panel.js":"./src/expedition-panel.js?v=4b45e083431b","./src/flower-outlines.js":"./src/flower-outlines.js?v=4b45e083431b","./src/game.js":"./src/game.js?v=4b45e083431b","./src/market-panel.js":"./src/market-panel.js?v=4b45e083431b","./src/responsive-table.js":"./src/responsive-table.js?v=4b45e083431b","./src/tile-art.js":"./src/tile-art.js?v=4b45e083431b","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=4b45e083431b","./src/turn-feedback.js":"./src/turn-feedback.js?v=4b45e083431b"}}</script>
-    <script type="module" src="src/app.js?v=4b45e083431b"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=f6fe5b9807cb","./src/action-menu.js":"./src/action-menu.js?v=f6fe5b9807cb","./src/app.js":"./src/app.js?v=f6fe5b9807cb","./src/board.js":"./src/board.js?v=f6fe5b9807cb","./src/bots.js":"./src/bots.js?v=f6fe5b9807cb","./src/card-art.js":"./src/card-art.js?v=f6fe5b9807cb","./src/card-hand.js":"./src/card-hand.js?v=f6fe5b9807cb","./src/combat-table.js":"./src/combat-table.js?v=f6fe5b9807cb","./src/combat.js":"./src/combat.js?v=f6fe5b9807cb","./src/content.js":"./src/content.js?v=f6fe5b9807cb","./src/discovery.js":"./src/discovery.js?v=f6fe5b9807cb","./src/expedition-panel.js":"./src/expedition-panel.js?v=f6fe5b9807cb","./src/flower-outlines.js":"./src/flower-outlines.js?v=f6fe5b9807cb","./src/game.js":"./src/game.js?v=f6fe5b9807cb","./src/market-panel.js":"./src/market-panel.js?v=f6fe5b9807cb","./src/planning.js":"./src/planning.js?v=f6fe5b9807cb","./src/responsive-table.js":"./src/responsive-table.js?v=f6fe5b9807cb","./src/tile-art.js":"./src/tile-art.js?v=f6fe5b9807cb","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=f6fe5b9807cb","./src/turn-feedback.js":"./src/turn-feedback.js?v=f6fe5b9807cb"}}</script>
+    <script type="module" src="src/app.js?v=f6fe5b9807cb"></script>
   </body>
 </html>

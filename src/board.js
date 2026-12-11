@@ -43,7 +43,7 @@ export function buildBoard(radius, random) {
         let terrain = i === 0 ? type : "forest";
         if (ring === 0 && i > 0) terrain = "town";
         else if (i > 0 && type === "mine")
-          terrain = i - 1 === rotation ? "black" : "mountain";
+          terrain = i - 1 === rotation || i - 1 === (rotation + 3) % 6 ? "black" : "mountain";
         else if (i > 0 && type === "guild")
           terrain = i - 1 === rotation ? "mountain" : "dark";
         else if (i > 0 && ring > 0)
