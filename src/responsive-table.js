@@ -12,7 +12,7 @@ export function constrainCamera(box,bounds) {
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   return {...box,x:clamp(box.x,bounds.x-box.width*.75,bounds.x+bounds.width-box.width*.25),y:clamp(box.y,bounds.y-box.height*.75,bounds.y+bounds.height-box.height*.25)};
 }
-export function createBoardView(svg,{getTroop,onNavigate=()=>{}}) {
+export function createBoardView(svg,{getTroop,onNavigate=()=>{},isMobile=()=>typeof window!=="undefined"&&window.matchMedia("(max-width:700px), (pointer:coarse) and (max-width:950px)").matches}) {
   let bounds,base,box,zoom=1,key,dragged=false,suppressUntil=0;
   const pointers=new Map();
   const rect=()=>svg.getBoundingClientRect();
@@ -88,9 +88,17 @@ export function createBoardView(svg,{getTroop,onNavigate=()=>{}}) {
   return {setBounds(next){
     const nextKey=JSON.stringify(next);bounds=next;
     const r=rect();base=fitBounds(bounds,r.width,r.height);
-    if(nextKey!==key){key=nextKey;zoom=1;box={...base};}
+    if(nextKey!==key){
+      key=nextKey;
+      zoom=isMobile()?4/3:1;
+      box=zoomCamera(base,zoom);
+      if(zoom>1){
+        const p=getTroop();
+        if(p){box.x=p.x-box.width/2;box.y=p.y-box.height/2;}
+      }
+    }
     apply();
-  },fit,focusTroop};
+  },reset(){key=undefined;},fit,focusTroop};
 }
 
 export function setupPlayerDrawer(){

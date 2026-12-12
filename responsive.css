@@ -171,3 +171,9 @@ summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid
 #online-indicator {max-width:100%;overflow-wrap:anywhere;}
 .online-note {font-size:.86rem;opacity:.8;}
 #online-lobby[hidden],#online-connect[hidden],#game-options[hidden],#bot-options[hidden] {display:none!important;}
+
+/* A dismissed pioneer reward still has a visible, mandatory return action. */
+#reopen-harvest:not([hidden]) { grid-column:1 / -1;min-height:44px;background:linear-gradient(#896737,#5d4224);border-color:#c4a25e;color:#fff1c4;font-weight:bold; }
+#reopen-harvest[hidden] { display:none!important; }
+#hide-harvest { margin-top:12px;min-height:44px;width:100%; }
+.harvest-required-note { color:#d9c7a3;font-size:12px;text-align:center;margin:6px 0 0; }

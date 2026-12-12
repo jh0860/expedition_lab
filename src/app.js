@@ -22,6 +22,7 @@ import { renderCombatTable, updateCombatHealth, animateStrike } from "./combat-t
 import {createTreasureFeedback,renderStandingScore,renderCoinSupply} from "./treasure-feedback.js";
 import {createBoardView,setupPlayerDrawer} from "./responsive-table.js";
 import {setupPlanning} from "./planning.js";
+import {createHarvestDialog} from "./harvest-dialog.js";
 import {setupOnline} from "./online-client.js";
 import {acquiredCards,showAcquisitions} from "./acquisition-feedback.js";
 const treasureFeedback=createTreasureFeedback();
@@ -40,6 +41,16 @@ const boardView=createBoardView($("board"),{getTroop:()=>{
   const p=state.players[ownSeat()??state.active];return p.position.startsWith("t:")?state.board.tiles[p.position.slice(2)]:state.board.vertices[p.position];
 },onNavigate:()=>{touchSelected=null;$("board").querySelector(".move-preview")?.replaceChildren();}});
 setupPlayerDrawer();
+const harvestDialog=createHarvestDialog({
+  dialog:$("harvest"),reopen:$("reopen-harvest"),hideButton:$("hide-harvest"),
+  canFocus:()=>!document.querySelector("dialog[open]"),
+});
+const needsHarvest=()=>canAct()&&Boolean(state.harvestChoice);
+function destinationHint(){
+  if(needsHarvest())return "Resource reward pending — choose a card before continuing.";
+  return window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
+}
+function resetGameView(){harvestDialog.reset();boardView.reset();}
 let playedCards = [];
 const toasts=createEffectToasts(()=>{
   const dialog=document.querySelector("dialog[open]");
@@ -67,7 +78,7 @@ function closeActions() {
   $("toggle-actions").setAttribute("aria-expanded", "false");
   const preview = $("board").querySelector(".move-preview");
   preview?.replaceChildren();
-  $("destination").textContent = window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
+  $("destination").textContent = destinationHint();
 }
 function closeMarket() {
   $("market-tray").classList.remove("is-expanded");
@@ -178,15 +189,16 @@ function render() {
     caption.textContent = `${cards[latest].name} played · ${playedCards.length} this turn`;
     $("played-cards").append(caption);
   }
-  if(canAct())renderActionMenu($("actions"), state, actions, {onAction: act, label});
+  if(needsHarvest())$("actions").textContent="Choose your resource reward before taking any other action.";
+  else if(canAct())renderActionMenu($("actions"), state, actions, {onAction: act, label});
   else {$("actions").textContent=`Player ${state.active+1} is taking their turn. You can inspect your hand and plan your next turn.`;}
   const playable=new Set(actions.filter(a=>a.type === "play").map(a=>a.index)).size;
   const mapOptions=$("actions").querySelectorAll(".action-menu-option:not(:disabled)").length;
-  const availableCount=state.encounter || state.harvestChoice || state.handChoice || state.discardChoice ? 0 : mapOptions+playable;
+  const availableCount=needsHarvest()?1:state.encounter || state.harvestChoice || state.handChoice || state.discardChoice ? 0 : mapOptions+playable;
   $("action-count").textContent=availableCount || "";
   $("action-count").hidden=!availableCount;
   $("toggle-actions").classList.toggle("has-actions",availableCount>0);
-  $("toggle-actions").title=availableCount?`${mapOptions} available map/conversion options and ${playable} playable hand cards`:"No actions currently available";
+  $("toggle-actions").title=needsHarvest()?"Choose your mandatory resource reward":availableCount?`${mapOptions} available map/conversion options and ${playable} playable hand cards`:"No actions currently available";
   if(playable && !state.encounter) {
     const open=document.createElement("button");open.className="open-hand-action";open.textContent=`Play cards from hand (${playable} playable)`;open.onclick=()=>{closeActions();worldHand.open();$("hand").querySelector(".hand-card")?.focus({preventScroll:true});};$("actions").prepend(open);
   }
@@ -208,8 +220,7 @@ function render() {
   renderDiscardChoice();
   const svg = $("board");
   svg.replaceChildren();
-  $("destination").textContent =
-    window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
+  $("destination").textContent = destinationHint();
   const tiles = Object.values(state.board.tiles),
     xs = tiles.map((t) => t.x),
     ys = tiles.map((t) => t.y);
@@ -500,22 +511,23 @@ $("site-claim").addEventListener("close", () => {
 });
 
 function renderHarvest() {
-  const dialog=$("harvest");
-  if (!canAct() || !state.harvestChoice) { if(dialog.open) dialog.close(); return; }
-  closeActions(); closeMarket(); worldHand.reset();
-  $("harvest-cards").replaceChildren();
-  for (const [index,id] of state.harvestChoice.cards.entries()) {
-    const button=document.createElement("button"), {fragment,type}=cardFace(id);
-    button.className="game-card market-card"; button.dataset.type=type;
-    button.setAttribute("aria-label",`Choose ${cards[id].name}`);
-    button.append(fragment);
-    const caption=document.createElement("span"); caption.className="harvest-select"; caption.textContent="Choose this card";
-    button.append(caption); button.onclick=()=>act({type:"chooseHarvest",index});
-    $("harvest-cards").append(button);
-  }
-  if (!dialog.open) dialog.showModal();
+  if(!needsHarvest()){harvestDialog.update(null);return;}
+  const choice=state.harvestChoice;
+  const key=JSON.stringify([state.active,choice.tile,choice.cards]);
+  harvestDialog.update(key,()=>{
+    closeActions();closeMarket();worldHand.reset();
+    $("harvest-cards").replaceChildren();
+    for(const [index,id] of choice.cards.entries()){
+      const button=document.createElement("button"),{fragment,type}=cardFace(id);
+      button.className="game-card market-card";button.dataset.type=type;
+      button.setAttribute("aria-label",`Choose ${cards[id].name}`);
+      button.append(fragment);
+      const caption=document.createElement("span");caption.className="harvest-select";caption.textContent="Choose this card";
+      button.append(caption);button.onclick=()=>act({type:"chooseHarvest",index});
+      $("harvest-cards").append(button);
+    }
+  });
 }
-$("harvest").addEventListener("cancel",event=>event.preventDefault());
 function renderCombat() {
   const dialog = $("combat");
   $("combat-hand").hidden = !state.encounter;
@@ -592,6 +604,7 @@ document.addEventListener('click',event=>{
   }
 },true);
 $("toggle-actions").onclick = () => {
+  if(needsHarvest()){harvestDialog.open();return;}
   if (!$("action-menu").hidden) { closeActions(); return; }
   worldHand.reset();
   closeMarket();
@@ -648,7 +661,7 @@ $("new").onclick = () => {
     // radius: 3,
   });
   planning.reset();
-  resetTable();
+  resetGameView();resetTable();
   render();
 };
 $("bot-strategy").onchange = (event) => {
@@ -701,7 +714,7 @@ $("load").onchange = async (event) => {
     const data = JSON.parse(await event.target.files[0].text());
     state = loadGame(data);
     planning.reset();
-    resetTable();
+    resetGameView();resetTable();
     render();
   } catch (error) {
     alert(`Could not load save. ${error.message}`);
@@ -713,7 +726,7 @@ online=setupOnline({
   async onGame(data,action) {
     const before=state;
     const first=localState===null;
-    if(first){localState=state;planning.reset();resetTable();}
+    if(first){localState=state;planning.reset();resetGameView();resetTable();}
     const treasureSource=action?treasureFeedback.capture(action,before):null;
     function finish() {
       state=data.state;
@@ -758,7 +771,7 @@ online=setupOnline({
   onLeave() {
     if(localState){state=localState;localState=null;}
     for(const id of ["combat","harvest","discard-choice","site-claim","acquired"])if($(id).open)$(id).close();
-    planning.reset();resetTable();render();
+    planning.reset();resetGameView();resetTable();render();
   }
 });
 render();

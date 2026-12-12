@@ -276,3 +276,15 @@ No card, reward, or resource stock changes: Foraging 20, Guild 20, Mine 6.
 Guardian victory rewards and costs remain unchanged; later variations in
 Energy refunds are still parked. Assess pile depletion, combat choice, early
 deck growth, time to victory and treasure availability in human playtests.
+
+### Digital presentation — resource choice and mobile camera
+
+Pioneer rewards remain mandatory in the rules engine: selecting a card is the
+only legal game action until the pending choice is resolved. Escape or Hide
+temporarily closes the digital reward dialog without changing the game state,
+and a persistent Choose resource card control restores the same choice.
+Movement and End turn remain unavailable. Recruitment and Training Camp
+claims are still optional. The phone camera begins at 133% of whole-map fit,
+centered on the player's troop; Fit map, pinch zoom and pan remain available.
+Reset the initial camera only for a new game, loaded save, or online session.
+These conveniences are presentation-only and do not modify tabletop rules.
