@@ -1,5 +1,18 @@
 # Working prototype decisions
 
+## Physical-first design principle (standing priority)
+
+Expedition Lab is designed as a real-life tabletop board game first. The
+website is a faithful digital playtest and convenience layer, not a separate
+ruleset. New mechanics must be practical, understandable and reproducible
+with physical components and ordinary tabletop procedures. Digital features
+may automate bookkeeping, simplify interaction, or embellish the visual
+experience, but must not change gameplay, hidden information, probabilities,
+setup, or strategic outcomes compared to the physical rules. In particular,
+the standard board is assembled from the shuffled face-down wilderness flower
+inventory, without forced site placement, special inner-ring distributions,
+or rerolling maps for favorable conditions.
+
 ## Setting
 
 In a land new to your kingdom, ancient guardians watch the forests and established settlements, Guilds, and camps hold knowledge you have yet to discover. You are one of several explorers competing for the Crown’s favor. Set out from your encampment, uncover its secrets, and return with discoveries and treasure. The first explorer to reach 50 Standing earns the Crown’s favor and wins.
@@ -192,7 +205,7 @@ The forest-clearing Energy reward remains unchanged: entering and exiting a fres
 
 ## Campfires and board size
 
-Each of the six Foraging flowers has a Campfire, a Mountain, a Dark Forest, and three ordinary Forests around its center. Three flowers shift the Mountain counterclockwise and put the Campfire clockwise from its original position. The other three mirror that layout. While on a Campfire, spend 1 Energy to destroy one card from hand or discard. Each player can use each Campfire once. This gives no Standing. Normal movement costs apply, and effects from a card already played this turn remain active. The 37-flower board is parked as an expansion candidate. Existing large-map saves can still load.
+Historical layout (superseded by Map pacing revision below): six Foraging flowers with one Campfire each. While on a Campfire, spend 1 Energy to destroy one card from hand or discard. Each player can use each Campfire once. This gives no Standing. Normal movement costs apply, and effects from a card already played this turn remain active. The 37-flower board is parked as an expansion candidate. Existing large-map saves can still load.
 
 Future forest encounters may offer different monsters within the same terrain tier. Some victories will reward Energy and others will not, so a route through uncleared forests should not guarantee an Energy refund.
 
@@ -206,3 +219,60 @@ can privately plan during other turns, with public scouting reports shared
 across devices. For this first online prototype, every room has 2–4 human seats,
 and visible clients poll for changes; start and reconnect are managed by an
 invite code and private seat credential. See MULTIPLAYER.md for deployment.
+
+## Future playtesting analytics (parked)
+
+Add optional anonymous human-playtest statistics once online multiplayer is
+stable. Candidate aggregate metrics: game duration (separate active play from
+idle/reconnect time), rounds and individual turns to victory, final Standing,
+card acquisition/play/conversion/destruction rates by source and card, paths and
+flower discovery, resource-site visits, guardian attempts and outcomes, Scout
+and Fighter ownership changes, and inferred strategy outcomes. Compare human
+playtests against bot simulations to identify balance and pacing problems.
+Avoid collecting real names, room credentials, IP addresses, private plans,
+or identifying account data in the analytics dataset; prefer aggregated,
+opt-in reporting with a clear retention period. Do not implement collection
+yet.
+
+## Map pacing revision — implemented
+
+Supersedes the earlier flower inventory/layout and blocked-edge rules for new
+games. The 19-flower board retains 133 hex tiles but now has 39 encounters
+(29.3%, down from 75 / 56.4%) and 40 open Grassland tiles.
+
+| Flower | Count | Six outer tiles |
+| --- | ---: | --- |
+| Encampment | 1 | 6 huts |
+| Foraging | 8 | 2 opposite Forests, 3 Grasslands, 1 Campfire |
+| Training Camp | 2 | 2 opposite Forests, 4 Grasslands |
+| Recruitment Site | 2 | 2 opposite Forests, 4 Grasslands |
+| Guild | 3 | 3 Dark Forests alternating with 3 Mountains |
+| Mine | 3 | 2 opposite Black Forests, 4 Mountains |
+
+All 18 wilderness flowers, including the four copies of each mirrored
+Foraging layout, are shuffled together and placed randomly face-down with
+random rotations. No site type is guaranteed a position or inner-ring count.
+Fog of war remains unchanged. The
+parked 37-flower expansion keeps its previous center inventory and outer
+Mine ring; the revised terrain templates also apply if generated for testing.
+
+Grassland is ordinary open terrain: enter, exit, or move along its borders
+using the same Energy costs as anywhere else. It has no encounter, reward,
+or special action. A muted olive color and grass tuft distinguish it from forests.
+
+Mountains and all three forest tiers are blocking terrain. Vertex-to-vertex
+movement along a shared edge between two blocking tiles is prohibited.
+A single blocking tile does not forbid travel along its boundary adjacent
+to open terrain. Mountains cannot be entered. Forests remain enterable;
+uncleared forests require combat (or retreat). Cleared forests may be
+crossed through their centers without another encounter, but their blocked
+shared edges remain closed. Thin gray overlays identify mountain
+perimeters and known blocked edges. This preserves the combat gates around Guilds and Mines while allowing
+Foraging sites on the inner ring, when present, to be reached safely.
+
+Existing loaded saves and ongoing online rooms retain their serialized board
+and movement graph. Start a new game/room to see the revised terrain.
+No card, reward, or resource stock changes: Foraging 20, Guild 20, Mine 6.
+Guardian victory rewards and costs remain unchanged; later variations in
+Energy refunds are still parked. Assess pile depletion, combat choice, early
+deck growth, time to victory and treasure availability in human playtests.

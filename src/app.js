@@ -1,3 +1,4 @@
+import {blockingTerrain} from "./board.js";
 import {isRevealed,flowerIndex} from "./discovery.js";
 import {
   createGame,
@@ -241,7 +242,7 @@ function render() {
     );
     title.textContent = !isRevealed(state,t.id)?"Uncharted land":t.id===viewer.base ? `Player ${(ownSeat()??state.active)+1} home hut · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
       ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].speed} Speed · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
-      : t.type === "mountain" ? "Mountain · Impassable" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type === "campfire" ? "Campfire · Spend 1 Energy to destroy one card · Once per player" : t.type;
+      : t.type === "mountain" ? "Mountain · Impassable" : t.type === "grassland" ? "Grassland · Open terrain, no encounter or reward" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type === "campfire" ? "Campfire · Spend 1 Energy to destroy one card · Once per player" : t.type;
     if(isRevealed(state,t.id) && resources[t.type])title.textContent += isExplored(state,t.id,ownSeat()??state.active) ? " · Explored by you" : isExplored(state,t.id) ? " · Explored · Not explored by you" : " · Unexplored";
     poly.append(title);
     if(!isRevealed(state,t.id))continue;
@@ -307,12 +308,17 @@ function render() {
     element("text",{x:center.x,y:center.y+.35,class:"uncharted-label","aria-hidden":"true"}).textContent="Uncharted";
   }
   // One overlay above every terrain/flower border. Use actual hex edges and
-  // draw shared edges once so neighboring mountains have the same line weight.
+  // Mountain perimeters indicate forbidden centers; shared impassable edges
+  // also mark forests. Only show known edges, including in online fog views.
   const impassableEdges=new Map();
-  for(const tile of tiles.filter(t=>isRevealed(state,t.id) && t.type === "mountain")) {
+  for(const tile of tiles.filter(t=>isRevealed(state,t.id) && blockingTerrain.has(t.type))) {
     tile.vertices.forEach((from,index,vertices)=>{
       const to=vertices[(index+1)%vertices.length];
-      impassableEdges.set([from,to].sort().join("|"),[from,to]);
+      const v=state.board.vertices[from],w=state.board.vertices[to];
+      const shared=v.tiles.filter(id=>w.tiles.includes(id));
+      // Older saved maps retain their original movement graph.
+      const blocked=shared.length===2 && shared.every(id=>isRevealed(state,id)) && !v.neighbors.includes(to);
+      if(tile.type==="mountain" || blocked)impassableEdges.set([from,to].sort().join("|"),[from,to]);
     });
   }
   const borderOverlay=element("g",{class:"impassable-border-layer","aria-hidden":"true","pointer-events":"none"});

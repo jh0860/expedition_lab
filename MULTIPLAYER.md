@@ -68,10 +68,27 @@ GitHub. Do not share your account password, API tokens or player seat tokens.
 
 ## Future updates
 
-Local frontend changes: update your GitHub Pages repository as usual.
-Engine/rules/room changes: also run `npx wrangler deploy` from the updated
-project folder. It is best to finish active rooms before replacing the engine
-with a new rules version. Both the website and worker must be compatible.
+For each new project release, extract the ZIP into a new folder (or copy
+its contents into your local repository). Keep your existing GitHub repository
+and Cloudflare account/subdomain; neither needs to be recreated. If you
+previously set your public Worker URL in `src/multiplayer-config.js`, restore
+that line in the new release and run `npm run refresh-assets`.
+
+1. Finish active online rooms before updating game rules.
+2. For engine/rules/room changes, open Command Prompt in the updated folder
+   containing `wrangler.jsonc` and run `npx wrangler deploy`. It updates the
+   existing Worker, retaining its address. Only run `npx wrangler login` again
+   if asked to authenticate.
+3. Copy the updated project contents into the existing GitHub repository
+   root, commit/push (or upload through GitHub as before), and wait for
+   GitHub Pages to deploy. No Cloudflare credentials, `.wrangler` directory
+   or `node_modules` belong in GitHub.
+4. Open the site in a fresh tab, create a new online room, and check both
+   devices. Existing rooms retain their old board geometry.
+
+For frontend-only changes, step 2 is usually unnecessary. For this map
+revision, both steps 2 and 3 are required because board generation runs
+on the authoritative server as well as the local client.
 
 ## No-account local test (optional)
 

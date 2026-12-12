@@ -3,6 +3,7 @@ export const tileColors = {
   market: "#7a3030",
   town: "#6a6050",
   forest: "#2a4a22",
+  grassland: "#77754b",
   campfire: "#684430",
   mountain: "#3a3a3a",
   dark: "#1e1a14",
@@ -17,6 +18,7 @@ const iconTypes = {
   market: "MARKET",
   town: "TOWN",
   forest: "FOREST",
+  grassland: "GRASSLAND",
   campfire: "CAMPFIRE",
   mountain: "MOUNTAIN",
   dark: "DARK_FOREST",
@@ -71,6 +73,7 @@ export function drawIcon(ctx, type, x, y, size) {
 
   const ICON_COLORS = {
     FOREST: "#a0d080",
+    GRASSLAND: "#c4c18a",
     DARK_FOREST: "#5a8050",
     BLACK_FOREST: "#7060a0",
     FORAGE: "#d4a843",
@@ -88,7 +91,19 @@ export function drawIcon(ctx, type, x, y, size) {
   ctx.fillStyle = col;
   ctx.lineWidth = 1.5;
 
-  if (type === "FOREST") {
+  if (type === "GRASSLAND") {
+    // A low, quiet grass tuft: distinct from the tall tree silhouettes.
+    ctx.globalAlpha = 0.52;
+    ctx.lineWidth = 1.2;
+    for (const dx of [-0.46, 0, 0.46]) {
+      ctx.beginPath();
+      ctx.moveTo(dx*s, s*.38);
+      ctx.quadraticCurveTo((dx-.17)*s, -s*.02, (dx-.28)*s, -s*.24);
+      ctx.moveTo(dx*s, s*.38);
+      ctx.quadraticCurveTo((dx+.1)*s, -s*.13, (dx+.23)*s, -s*.35);
+      ctx.stroke();
+    }
+  } else if (type === "FOREST") {
     ctx.beginPath();
     ctx.moveTo(0, -s);
     ctx.lineTo(s * 0.65, s * 0.3);

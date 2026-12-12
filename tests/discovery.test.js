@@ -53,9 +53,9 @@ test('legacy saves preserve their fully charted board; malformed new discovery i
 });
 test('hidden terrain and types do not affect specialist routing before discovery',()=>{
  for(const bot of ['forager','guildFarmer','mineFarmer','opportunist','basic']){
-  const s=createGame({bots:[bot,'builder']});s.players[0].hand=[];s.turn.movement=3;
+  const s=createGame({bots:[bot,'builder']});s.players[0].hand=[];s.players[0].deck=Array(6).fill('wander');s.turn.movement=3;
   const changed=structuredClone(s);
-  for(const t of Object.values(changed.board.tiles))if(!isRevealed(changed,t.id))t.type=['forage','guild','mine'].includes(t.type)?'guild':'mountain';
+  for(const t of Object.values(changed.board.tiles))if(!isRevealed(changed,t.id))t.type=['forage','guild','mine','training','recruit'].includes(t.type)?'guild':'mountain';
   for(const v of Object.values(changed.board.vertices))if(v.tiles.every(id=>!isRevealed(changed,id)))v.neighbors=[];
   // Keep flower inventory geometry index fixed: hidden site kinds remain valid centers.
   assert.deepEqual(chooseBot(changed),chooseBot(s),bot);
@@ -78,7 +78,7 @@ test('shuffling preserves site counts and the full map outer Mine ring',()=>{
  for(const radius of [2,3])for(const seed of [1,2,42]){
   const s=createGame({radius,seed}),centers=flowerIndex(s.board).flowers.map(f=>s.board.tiles[f.id]);
   const counts=centers.reduce((n,t)=>(n[t.type]=(n[t.type]||0)+1,n),{});
-  assert.deepEqual(counts,{...counts,market:1,forage:6,guild:3,training:3,recruit:3,mine:radius===2?3:21});
+  assert.deepEqual(counts,radius===2?{market:1,forage:8,guild:3,training:2,recruit:2,mine:3}:{market:1,forage:6,guild:3,training:3,recruit:3,mine:21});
   if(radius===3)for(const t of centers){
    const q=(-3*t.q-2*t.r)/7,r=(t.q+3*t.r)/7;
    if(Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))===3)assert.equal(t.type,'mine');
