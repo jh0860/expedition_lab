@@ -21,16 +21,22 @@ import { renderCombatTable, updateCombatHealth, animateStrike } from "./combat-t
 import {createTreasureFeedback,renderStandingScore,renderCoinSupply} from "./treasure-feedback.js";
 import {createBoardView,setupPlayerDrawer} from "./responsive-table.js";
 import {setupPlanning} from "./planning.js";
+import {setupOnline} from "./online-client.js";
 import {acquiredCards,showAcquisitions} from "./acquisition-feedback.js";
 const treasureFeedback=createTreasureFeedback();
 let state = createGame();
-const planning = setupPlanning(() => state);
+let online=null, localState=null;
+const ownSeat=()=>online?.seat??null;
+const isOnline=()=>ownSeat()!==null;
+const canAct=()=>!isOnline()||ownSeat()===state.active;
+const getActions=()=>isOnline()?online.actions:legalActions(state);
+const planning = setupPlanning(() => state, ownSeat);
 let combatPlaying=false, combatSkip=false;
 const colors = ["#f0bd62", "#7ac9d6", "#de91b1", "#adce77"];
 const $ = (id) => document.getElementById(id);
 let touchSelected=null;
 const boardView=createBoardView($("board"),{getTroop:()=>{
-  const p=state.players[state.active];return p.position.startsWith("t:")?state.board.tiles[p.position.slice(2)]:state.board.vertices[p.position];
+  const p=state.players[ownSeat()??state.active];return p.position.startsWith("t:")?state.board.tiles[p.position.slice(2)]:state.board.vertices[p.position];
 },onNavigate:()=>{touchSelected=null;$("board").querySelector(".move-preview")?.replaceChildren();}});
 setupPlayerDrawer();
 let playedCards = [];
@@ -52,8 +58,8 @@ const combatHand = createCardHand($("combat-hand"), {onPlay: act, targetLabel, d
 $("dismiss-acquired").onclick=()=>$("acquired").close();
 $("acquired").addEventListener('close',()=>$("toggle-actions").focus({preventScroll:true}));
 function handContext(actions) {
-  const p = state.players[state.active];
-  return {hand:p.hand, actions, owner:`${state.active}:${state.round}`, playerLabel:`Player ${state.active+1}'s hand`, deckCount:p.deck.length, discardCount:p.discard.length};
+  const seat=ownSeat()??state.active, p=state.players[seat];
+  return {hand:p.hand, actions, owner:`${seat}:${state.round}`, playerLabel:`Player ${seat+1}'s hand`, deckCount:p.deck.length, discardCount:p.discard.length};
 }
 function closeActions() {
   $("action-menu").hidden = true;
@@ -71,6 +77,7 @@ function closeMarket() {
 function resetTable() { treasureFeedback.clear();toasts.clear(); playedCards = []; worldHand.reset(); combatHand.reset(); closeActions(); closeMarket(); }
 function act(action) {
   if(combatPlaying || $("acquired").open)return;
+  if(isOnline()){if(canAct())void online.send(action);return;}
   if(action.type==="resolveCombat") { void resolveAnimatedCombat();return; }
   try {
     const before = state;
@@ -119,13 +126,14 @@ function button(text, action, parent) {
   parent.append(b);
 }
 function render() {
-  const p = state.players[state.active],
-    actions = legalActions(state);
+  const p = state.players[state.active], viewer=state.players[ownSeat()??state.active],
+    actions = getActions();
+  $("game-options").hidden=isOnline();$("bot-options").hidden=isOnline();
   $("bot-strategy").value = p.bot || "courier";
-  $("table-readout").textContent=`${state.turn.movement} Energy · ${p.treasure} Treasure · ${p.bank}/${state.config.goal} Standing`;
+  $("table-readout").textContent=`${canAct()?state.turn.movement+" Energy":"Waiting"} · ${viewer.treasure} Treasure · ${viewer.bank}/${state.config.goal} Standing`;
   $("status").textContent =
     state.winner === null
-      ? `Round ${state.round} · Player ${state.active + 1}`
+      ? `Round ${state.round} · Player ${state.active + 1}${isOnline()?(canAct()?" · Your turn":` · You are P${ownSeat()+1}`):""}`
       : `Player ${state.winner + 1} has earned the Crown’s favor!`;
   $("standing-help").textContent=`Standing represents favor with the Crown. The first explorer to reach ${state.config.goal} Standing wins. Your home hut and the marketplace are in the central encampment.`;
   $("scores").replaceChildren();
@@ -150,11 +158,11 @@ function render() {
   report.hidden = !report.childElementCount;
   $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${{forage:"Foraging",guild:"Guild",mine:"Mine"}[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
   renderMarket($("market"), state, actions, act);
-  $("market-access").textContent = marketAccess(state, actions);
+  $("market-access").textContent = canAct()?marketAccess(state, actions):"Waiting for your turn";
   $("market-tray").classList.toggle("can-buy", actions.some(a=>a.type === "buy"));
   $("market-stock").textContent = `${state.market.deck.length} in reserve · Restocks at turn end. Purchases go to your discard pile. Pay with carried treasure.`;
   if (state.encounter || state.winner !== null) closeMarket();
-  $("hand").hidden = Boolean(state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
+  $("hand").hidden = canAct() && Boolean(state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
   worldHand.update(handContext(actions));
   $("played-cards").replaceChildren();
   if (playedCards.length) {
@@ -169,7 +177,8 @@ function render() {
     caption.textContent = `${cards[latest].name} played · ${playedCards.length} this turn`;
     $("played-cards").append(caption);
   }
-  renderActionMenu($("actions"), state, actions, {onAction: act, label});
+  if(canAct())renderActionMenu($("actions"), state, actions, {onAction: act, label});
+  else {$("actions").textContent=`Player ${state.active+1} is taking their turn. You can inspect your hand and plan your next turn.`;}
   const playable=new Set(actions.filter(a=>a.type === "play").map(a=>a.index)).size;
   const mapOptions=$("actions").querySelectorAll(".action-menu-option:not(:disabled)").length;
   const availableCount=state.encounter || state.harvestChoice || state.handChoice || state.discardChoice ? 0 : mapOptions+playable;
@@ -222,18 +231,18 @@ function render() {
           return `${v.x},${v.y}`;
         })
         .join(" "),
-      fill: !isRevealed(state,t.id)?"#35372e":t.id===p.base ? "#39342b" : tileColors[t.type],
-      class: `tile terrain-${isRevealed(state,t.id)?t.type:"uncharted"} ${t.id===p.base?"active-base":""} ${a ? "legal" : ""}`,
+      fill: !isRevealed(state,t.id)?"#35372e":t.id===viewer.base ? "#39342b" : tileColors[t.type],
+      class: `tile terrain-${isRevealed(state,t.id)?t.type:"uncharted"} ${t.id===viewer.base?"active-base":""} ${a ? "legal" : ""}`,
     });
 
     const title = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "title",
     );
-    title.textContent = !isRevealed(state,t.id)?"Uncharted land":t.id===p.base ? `Player ${state.active+1} home hut · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
+    title.textContent = !isRevealed(state,t.id)?"Uncharted land":t.id===viewer.base ? `Player ${(ownSeat()??state.active)+1} home hut · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
       ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].speed} Speed · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
       : t.type === "mountain" ? "Mountain · Impassable" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type === "campfire" ? "Campfire · Spend 1 Energy to destroy one card · Once per player" : t.type;
-    if(isRevealed(state,t.id) && resources[t.type])title.textContent += isExplored(state,t.id,state.active) ? " · Explored by you" : isExplored(state,t.id) ? " · Explored · Not explored by you" : " · Unexplored";
+    if(isRevealed(state,t.id) && resources[t.type])title.textContent += isExplored(state,t.id,ownSeat()??state.active) ? " · Explored by you" : isExplored(state,t.id) ? " · Explored · Not explored by you" : " · Unexplored";
     poly.append(title);
     if(!isRevealed(state,t.id))continue;
     element("polygon", {
@@ -258,7 +267,7 @@ function render() {
       y: t.y - 1,
       width: 2,
       height: 2,
-      class: `terrain-icon ${t.id===p.base?"active-base-icon":""}`,
+      class: `terrain-icon ${t.id===viewer.base?"active-base-icon":""}`,
       "aria-hidden": "true",
     });
 
@@ -423,7 +432,7 @@ function render() {
 }
 function renderDiscardChoice() {
   const dialog=$("discard-choice"),single=state.handChoice;
-  if(!state.discardChoice && !single) {if(dialog.open)dialog.close();return;}
+  if(!canAct() || (!state.discardChoice && !single)) {if(dialog.open)dialog.close();return;}
   closeActions();closeMarket();worldHand.reset();combatHand.reset();
   $("discard-choice-title").textContent=single?cards[single.card].name:"Unburden";
   $("discard-choice-note").textContent=single
@@ -456,7 +465,7 @@ function showSiteClaim(tileId) {
   const training = tile.type === "training";
   const siteName = training ? "Training Camp" : "Recruitment Site";
   const cost = owner === undefined ? 0 : state.config.takeoverCost;
-  const action = legalActions(state).find(option => option.type === (training ? "claim" : "recruit"));
+  const action = getActions().find(option => option.type === (training ? "claim" : "recruit"));
   const dialog = $("site-claim");
   const confirm = $("confirm-site-claim");
   const replacement = $("site-claim-replacement");
@@ -486,7 +495,7 @@ $("site-claim").addEventListener("close", () => {
 
 function renderHarvest() {
   const dialog=$("harvest");
-  if (!state.harvestChoice) { if(dialog.open) dialog.close(); return; }
+  if (!canAct() || !state.harvestChoice) { if(dialog.open) dialog.close(); return; }
   closeActions(); closeMarket(); worldHand.reset();
   $("harvest-cards").replaceChildren();
   for (const [index,id] of state.harvestChoice.cards.entries()) {
@@ -504,7 +513,7 @@ $("harvest").addEventListener("cancel",event=>event.preventDefault());
 function renderCombat() {
   const dialog = $("combat");
   $("combat-hand").hidden = !state.encounter;
-  if (!state.encounter) {
+  if (!state.encounter || !canAct()) {
     combatHand.reset();
     if (dialog.open) dialog.close();
     return;
@@ -524,11 +533,11 @@ function renderCombat() {
   $("combat-wallet").append(walletLabel);renderCoinSupply($("combat-wallet"),player.treasure,state.config.carry,state.active);
   $("combat-status").textContent="Prepare your troop, then fight. Health includes all current bonuses.";
   $("flee-combat").hidden=false;
-  $("flee-combat").disabled=!legalActions(state).some(a=>a.type==="flee");
+  $("flee-combat").disabled=!getActions().some(a=>a.type==="flee");
   $("flee-combat").title=state.encounterEntry?"Return to your entry vertex. No additional Energy cost; entry is not refunded.":"This older saved encounter has no recorded entry vertex. Resolve this fight; future encounters support fleeing.";
   $("resolve-combat").textContent="Fight";$("resolve-combat").disabled=false;
   $("skip-combat").hidden=true;
-  combatHand.update(handContext(legalActions(state)));
+  combatHand.update(handContext(getActions()));
   if (!dialog.open) dialog.showModal();
 }
 async function resolveAnimatedCombat() {
@@ -625,6 +634,7 @@ $("combat").addEventListener("cancel", (event) => event.preventDefault());
 $("flee-combat").onclick = () => act({type:"flee"});
 $("resolve-combat").onclick = () => act({ type: "resolveCombat" });
 $("new").onclick = () => {
+  if(isOnline())return;
   state = createGame({
     seed: Number($("seed").value),
     players: Number($("players").value),
@@ -636,6 +646,7 @@ $("new").onclick = () => {
   render();
 };
 $("bot-strategy").onchange = (event) => {
+  if(isOnline())return;
   state = structuredClone(state);
   state.players[state.active].bot = event.target.value;
   render();
@@ -652,9 +663,11 @@ basicOption.value = "basic";
 basicOption.textContent = "Basic (previous bot)";
 $("bot-strategy").append(basicOption);
 $("step").onclick = () => {
+  if(isOnline())return;
   if (state.winner === null) act(chooseBot(state));
 };
 $("turn").onclick = () => {
+  if(isOnline())return;
   const active = state.active, acquisitions=[];
   let count = 0;
   while (state.active === active && state.winner === null && count++ < 100) {
@@ -664,6 +677,7 @@ $("turn").onclick = () => {
   resetTable();render();showAcquisitions($("acquired"),acquisitions);
 };
 $("save").onclick = () => {
+  if(isOnline())return;
   const url = URL.createObjectURL(
     new Blob([JSON.stringify({ version: 17, state })], {
       type: "application/json",
@@ -676,6 +690,7 @@ $("save").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 $("load").onchange = async (event) => {
+  if(isOnline())return;
   try {
     const data = JSON.parse(await event.target.files[0].text());
     state = loadGame(data);
@@ -687,4 +702,57 @@ $("load").onchange = async (event) => {
   }
   event.target.value = "";
 };
+// Local saves and bot play remain independent of an online room.
+online=setupOnline({
+  async onGame(data,action) {
+    const before=state;
+    const first=localState===null;
+    if(first){localState=state;planning.reset();resetTable();}
+    const treasureSource=action?treasureFeedback.capture(action,before):null;
+    function finish() {
+      state=data.state;
+      if(first || state.active!==before.active || state.round!==before.round || action?.type==="end")resetTable();
+      else if(action?.type==="play")playedCards.push(before.players[before.active].hand[action.index]);
+      if(action && (action.type==="choosePlayedCard" || (action.type==="campfireDestroy" && action.zone==="discard" && playedCardIndices(before).includes(action.index)))) {
+        const index=playedCards.lastIndexOf(before.players[before.active].discard[action.index]);if(index>=0)playedCards.splice(index,1);
+      }
+      closeActions();
+      if(action?.type==="buy")closeMarket();
+      render();
+      if(action) {
+        toasts.show(effectMessages(before,state,action));
+        treasureFeedback.show(before,state,action,treasureSource);
+        showAcquisitions($("acquired"),acquiredCards(before,state,action));
+        if(action.type==="enter")showSiteClaim(action.tile);
+      }
+    }
+    // The server has already resolved combat. Replay its exact strikes, without
+    // rolling locally or resubmitting the action. Other devices see the result.
+    if(action?.type==="resolveCombat" && data.combat && $("combat").open) {
+      const fight=data.combat;
+      combatPlaying=true;combatSkip=false;
+      $("flee-combat").hidden=true;$("combat-hand").hidden=true;$("resolve-combat").disabled=true;
+      $("skip-combat").hidden=false;$("skip-combat").disabled=false;
+      const max={troop:fight.troop.health,guardian:before.encounter.health};
+      const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try {
+        for(const strike of fight.strikes) {
+          if(!combatSkip){
+            const animation=await animateStrike($("combat-arena"),strike,{reducedMotion});
+            updateCombatHealth($("combat-arena"),strike.health,max);
+            $("combat-status").textContent=`${strike.attacker==="troop"?"Your troop":"The guardian"} deals ${strike.damage} damage.`;
+            await animation.finished;
+          } else updateCombatHealth($("combat-arena"),strike.health,max);
+        }
+      } catch(error){console.warn("Online combat playback unavailable",error);}
+      finally {combatPlaying=false;$("skip-combat").hidden=true;}
+    }
+    finish();
+  },
+  onLeave() {
+    if(localState){state=localState;localState=null;}
+    for(const id of ["combat","harvest","discard-choice","site-claim","acquired"])if($(id).open)$(id).close();
+    planning.reset();resetTable();render();
+  }
+});
 render();

@@ -232,3 +232,10 @@ New games begin with only the central encampment flower revealed. When any troop
 Uncharted flowers conceal terrain colors, icons, mountain borders, site identities, tooltips, and movement-menu terrain names. New games shuffle wilderness flower placement while retaining site counts; the 37-flower map retains its existing outer Mine ring. Bots pursue visible opportunities or discovery boundaries and stop route planning at uncharted boundaries. Shared discovery survives saves and player changes. Version 16 records revealed flowers; earlier saves keep their fully charted boards. Existing focused mechanics tests explicitly use fully revealed fixtures; discovery tests use the real fog-enabled default. Historical simulation reports predate fog and the new map shuffle and are not current fog-enabled results.
 
 New games on the site use the 19-flower board. The 37-flower generator remains available to the engine and existing large-map saves still load. Each of the six Foraging flowers has a Campfire, a Mountain, a Dark Forest, and three ordinary Forests around its center. Three flowers shift the Mountain counterclockwise and put the Campfire clockwise from its original position. The other three mirror that layout. At each Campfire, each player may spend 1 Energy to destroy one card from hand or discard, without earning Standing. Colored dots show who has used it. Save version 17 records Campfire usage.
+
+## Online multiplayer (2–4 devices)
+
+The same game now supports invite-code rooms via a separate Cloudflare Worker
+and SQLite Durable Objects backend. See [MULTIPLAYER.md](MULTIPLAYER.md) for the
+one-time free account setup, deployment commands, joining rooms, and local
+testing. Local pass-and-play and bots still work without any online service.

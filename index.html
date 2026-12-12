@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=f6fe5b9807cb" />
-    <link rel="stylesheet" href="retro.css?v=f6fe5b9807cb" />
-    <link rel="stylesheet" href="responsive.css?v=f6fe5b9807cb" />
+    <link rel="stylesheet" href="style.css?v=1e6db6a66032" />
+    <link rel="stylesheet" href="retro.css?v=1e6db6a66032" />
+    <link rel="stylesheet" href="responsive.css?v=1e6db6a66032" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -17,6 +17,7 @@
           <strong id="status" aria-live="polite"></strong>
           <section id="scout-report" aria-label="Scout report" aria-live="polite" hidden></section>
           <button id="open-planning" type="button">Plan next turn</button>
+          <button id="online-indicator" type="button">Online room</button>
           <details class="table-help">
             <summary>Board guide</summary>
             <p class="setting-intro">In a land new to your kingdom, ancient guardians watch the forests and established settlements, Guilds, and camps hold knowledge you have yet to discover. You are one of several explorers competing for the Crown’s favor. Set out from your encampment, uncover its secrets, and return with discoveries and treasure.</p>
@@ -92,6 +93,28 @@
         </section>
       </aside>
     </main>
+    <dialog id="online-room" aria-labelledby="online-title">
+      <h2 id="online-title">Online expeditions</h2>
+      <p id="online-message" role="status">Create a room or join friends.</p>
+      <section id="online-connect" class="online-fields">
+        <label>Room server URL <input id="online-server" type="url" placeholder="https://expedition-lab-rooms.…workers.dev" /></label>
+        <label>Explorer name <input id="online-name" maxlength="30" placeholder="Optional" /></label>
+        <label>Players <select id="online-capacity"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+        <button id="online-create">Create room</button>
+        <label>Room code <input id="online-code" maxlength="6" autocomplete="off" placeholder="ABC234" /></label>
+        <button id="online-join">Join room</button>
+      </section>
+      <section id="online-lobby" hidden>
+        <h3>Room <strong id="online-room-code"></strong></h3>
+        <ol id="online-roster"></ol>
+        <label>Invitation link <input id="online-invite" readonly /></label>
+        <button id="online-copy">Copy invite</button>
+        <button id="online-start">Start expedition</button>
+        <button id="online-leave">Leave room</button>
+      </section>
+      <button id="online-close">Close</button>
+      <p class="online-note">Each device sees only its own hand. Keep this tab to reconnect after a refresh.</p>
+    </dialog>
     <dialog id="planning" aria-labelledby="planning-title">
       <h2 id="planning-title">Plan next turn</h2>
       <p>Pass the screen to the selected player before showing their hand.</p>
@@ -157,7 +180,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=f6fe5b9807cb","./src/action-menu.js":"./src/action-menu.js?v=f6fe5b9807cb","./src/app.js":"./src/app.js?v=f6fe5b9807cb","./src/board.js":"./src/board.js?v=f6fe5b9807cb","./src/bots.js":"./src/bots.js?v=f6fe5b9807cb","./src/card-art.js":"./src/card-art.js?v=f6fe5b9807cb","./src/card-hand.js":"./src/card-hand.js?v=f6fe5b9807cb","./src/combat-table.js":"./src/combat-table.js?v=f6fe5b9807cb","./src/combat.js":"./src/combat.js?v=f6fe5b9807cb","./src/content.js":"./src/content.js?v=f6fe5b9807cb","./src/discovery.js":"./src/discovery.js?v=f6fe5b9807cb","./src/expedition-panel.js":"./src/expedition-panel.js?v=f6fe5b9807cb","./src/flower-outlines.js":"./src/flower-outlines.js?v=f6fe5b9807cb","./src/game.js":"./src/game.js?v=f6fe5b9807cb","./src/market-panel.js":"./src/market-panel.js?v=f6fe5b9807cb","./src/planning.js":"./src/planning.js?v=f6fe5b9807cb","./src/responsive-table.js":"./src/responsive-table.js?v=f6fe5b9807cb","./src/tile-art.js":"./src/tile-art.js?v=f6fe5b9807cb","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=f6fe5b9807cb","./src/turn-feedback.js":"./src/turn-feedback.js?v=f6fe5b9807cb"}}</script>
-    <script type="module" src="src/app.js?v=f6fe5b9807cb"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=1e6db6a66032","./src/action-menu.js":"./src/action-menu.js?v=1e6db6a66032","./src/app.js":"./src/app.js?v=1e6db6a66032","./src/board.js":"./src/board.js?v=1e6db6a66032","./src/bots.js":"./src/bots.js?v=1e6db6a66032","./src/card-art.js":"./src/card-art.js?v=1e6db6a66032","./src/card-hand.js":"./src/card-hand.js?v=1e6db6a66032","./src/combat-table.js":"./src/combat-table.js?v=1e6db6a66032","./src/combat.js":"./src/combat.js?v=1e6db6a66032","./src/content.js":"./src/content.js?v=1e6db6a66032","./src/discovery.js":"./src/discovery.js?v=1e6db6a66032","./src/expedition-panel.js":"./src/expedition-panel.js?v=1e6db6a66032","./src/flower-outlines.js":"./src/flower-outlines.js?v=1e6db6a66032","./src/game.js":"./src/game.js?v=1e6db6a66032","./src/market-panel.js":"./src/market-panel.js?v=1e6db6a66032","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=1e6db6a66032","./src/online-client.js":"./src/online-client.js?v=1e6db6a66032","./src/planning.js":"./src/planning.js?v=1e6db6a66032","./src/responsive-table.js":"./src/responsive-table.js?v=1e6db6a66032","./src/tile-art.js":"./src/tile-art.js?v=1e6db6a66032","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=1e6db6a66032","./src/turn-feedback.js":"./src/turn-feedback.js?v=1e6db6a66032"}}</script>
+    <script type="module" src="src/app.js?v=1e6db6a66032"></script>
   </body>
 </html>

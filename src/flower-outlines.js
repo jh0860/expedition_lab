@@ -1,4 +1,4 @@
-const centers = new Set(["market", "forage", "training", "recruit", "guild", "mine"]);
+const centers = new Set(["market", "forage", "training", "recruit", "guild", "mine", "uncharted-center"]);
 const offsets = [[0,0],[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 
 // Recover each flower from its site center, including boards in existing saves.

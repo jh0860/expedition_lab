@@ -8,7 +8,9 @@
     "test": "node --test",
     "simulate": "node scripts/simulate.js",
     "dev": "node scripts/serve.js",
-    "refresh-assets": "node scripts/refresh-assets.js"
+    "refresh-assets": "node scripts/refresh-assets.js",
+    "rooms:local": "node scripts/rooms-local.js",
+    "rooms:deploy": "npx wrangler deploy"
   },
   "engines": {
     "node": ">=20.11"

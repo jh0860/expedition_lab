@@ -195,3 +195,14 @@ The forest-clearing Energy reward remains unchanged: entering and exiting a fres
 Each of the six Foraging flowers has a Campfire, a Mountain, a Dark Forest, and three ordinary Forests around its center. Three flowers shift the Mountain counterclockwise and put the Campfire clockwise from its original position. The other three mirror that layout. While on a Campfire, spend 1 Energy to destroy one card from hand or discard. Each player can use each Campfire once. This gives no Standing. Normal movement costs apply, and effects from a card already played this turn remain active. The 37-flower board is parked as an expansion candidate. Existing large-map saves can still load.
 
 Future forest encounters may offer different monsters within the same terrain tier. Some victories will reward Energy and others will not, so a route through uncleared forests should not guarantee an Energy refund.
+
+### Online playtest infrastructure
+
+Online multiplayer uses the same rules engine and shared public board; no
+mechanical rule changes. The authoritative service validates all actions,
+resolves random events, and persists room state. Player-specific projections
+redact other hands, hidden draw order and unrevealed terrain. Participants
+can privately plan during other turns, with public scouting reports shared
+across devices. For this first online prototype, every room has 2–4 human seats,
+and visible clients poll for changes; start and reconnect are managed by an
+invite code and private seat credential. See MULTIPLAYER.md for deployment.

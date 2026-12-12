@@ -160,3 +160,14 @@ summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid
 .terrain-uncharted { stroke:#35372e;stroke-width:.06; }
 .uncharted-symbol { fill:#8f967c;font-size:.8px;text-anchor:middle;pointer-events:none; }
 .uncharted-label { fill:#b6b79b;font: .23px Georgia,serif;text-anchor:middle;pointer-events:none; }
+
+/* Multiplayer uses the existing table, with one small room control and a lobby. */
+#online-room {width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;}
+#online-room label {display:grid;gap:5px;margin:10px 0;}
+#online-room input,#online-room select {width:100%;min-width:0;box-sizing:border-box;}
+#online-room button {margin:5px 4px 5px 0;}
+#online-room-code {letter-spacing:.16em;}
+#online-message {color:#e4ca91;overflow-wrap:anywhere;}
+#online-indicator {max-width:100%;overflow-wrap:anywhere;}
+.online-note {font-size:.86rem;opacity:.8;}
+#online-lobby[hidden],#online-connect[hidden],#game-options[hidden],#bot-options[hidden] {display:none!important;}

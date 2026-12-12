@@ -1,6 +1,6 @@
 import { cardFace } from "./card-hand.js";
 
-export function setupPlanning(getState) {
+export function setupPlanning(getState, getSeat = () => null) {
   const get = id => document.getElementById(id);
   const dialog = get("planning");
   const seat = get("planning-player");
@@ -22,9 +22,11 @@ export function setupPlanning(getState) {
   get("open-planning").onclick = () => {
     hide();
     const state = getState();
-    seat.replaceChildren(...state.players.map((_, index) =>
-      new Option(`Player ${index + 1}`, index)));
-    seat.value = (state.active + 1) % state.players.length;
+    const own=getSeat();
+    const allowed=own===null?state.players.map((_,index)=>index):[own];
+    seat.replaceChildren(...allowed.map(index=>new Option(`Player ${index + 1}`,index)));
+    seat.value = own===null?(state.active+1)%state.players.length:own;
+    seat.disabled=own!==null;
     dialog.showModal();
     seat.focus();
   };
@@ -32,6 +34,7 @@ export function setupPlanning(getState) {
   dialog.addEventListener("close", hide);
   reveal.onclick = () => {
     revealedSeat = Number(seat.value);
+    if(getSeat()!==null && revealedSeat!==getSeat())return;
     const state = getState();
     get("planning-hand-title").textContent = revealedSeat === state.active
       ? "Current hand" : "Next hand";
