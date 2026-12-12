@@ -1,5 +1,5 @@
 import { cards, marketDeck } from "../src/content.js";
-import { createGame, applyAction, chooseBot } from "../src/game.js";
+import { createSimulationGame as createGame, applyAction, chooseBot } from "../src/game.js";
 const count = Number(process.argv[2] || 5);
 if (!Number.isInteger(count) || count < 1 || count > 1000)
   throw Error("Use 1–1000 seeds.");
@@ -150,6 +150,7 @@ for (let i = 0; i < strategies.length; i++) {
         const result = {
           seed,
           bots,
+          turnOrder: state.turnOrder,
           winner: state.winner === null ? null : bots[state.winner],
           winnerSeat: state.winner === null ? null : state.winner + 1,
           rounds: state.round,

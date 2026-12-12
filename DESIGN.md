@@ -199,7 +199,7 @@ Current card conversion values: starters 1 Standing; ordinary Foraging cards 1; 
 
 ## Shared fog of war
 
-Only the encampment flower starts revealed. Arrival at a vertex reveals every touching flower in full for all players, free and permanently; resource harvesting and its pioneer bonus remain separate. **Revealed** means visible; **explored** means harvested. Arcane Passage still requires an explored Guild, and Seize Control can target only revealed sites. Wilderness flowers are shuffled for new games, preserving type counts and the full map’s outer Mine ring. Hidden flowers expose no terrain or site indicators. Bots plan using revealed land and frontier vertices. Legacy games remain fully charted.
+Only the encampment flower begins face-up before the setup scouting reveals (see Hut selection below). Arrival at a vertex reveals every touching flower in full for all players, free and permanently; resource harvesting and its pioneer bonus remain separate. **Revealed** means visible; **explored** means harvested. Arcane Passage still requires an explored Guild, and Seize Control can target only revealed sites. Wilderness flowers are shuffled for new games, preserving type counts and the full map’s outer Mine ring. Hidden flowers expose no terrain or site indicators. Bots plan using revealed land and frontier vertices. Legacy games remain fully charted.
 
 The forest-clearing Energy reward remains unchanged: entering and exiting a fresh forest costs 2 Energy gross, with 1 refunded on victory; a cleared forest costs 2 with no reward. This is a first-clear tempo advantage. Followers receive combat-free access, not a cheaper Energy route. Whether to remove the ordinary Forest refund is an open balance question; no reward change is included in this fog update.
 
@@ -288,3 +288,27 @@ claims are still optional. The phone camera begins at 133% of whole-map fit,
 centered on the player's troop; Fit map, pinch zoom and pan remain available.
 Reset the initial camera only for a new game, loaded save, or online session.
 These conveniences are presentation-only and do not modify tabletop rules.
+
+## Hut selection and opening scouting — implemented
+
+The standard game starts with the entire wilderness face-down. Roll a d6 per
+player, reroll tied groups, and rank players from highest to lowest roll. The
+roll winner chooses first or last hut selection; if last, the remaining
+players select in dice-ranking order before the winner. The first actual hut
+selector flips any two distinct wilderness flowers, anywhere on the map,
+publicly and permanently, before choosing their hut. No site types or
+locations are guaranteed. Each player in placement order selects one of the
+six unclaimed encampment huts. Players draw their starting hands after all
+huts are chosen, and the last hut selector plays first. Subsequent turns
+follow clockwise around the occupied huts of the encampment, skipping empty
+huts; a round advances when that order wraps.
+The setup reveals no card resources, grants no rewards, and does not count as
+harvesting. No starting resource compensation.
+
+The website automates the dice and highlights eligible flowers/huts; only the
+current selector may act, and online reveals are public. New games and online
+rooms use this setup; older saves/rooms retain their existing hut positions
+and turn order. Save v18 supports interrupted setup. Simulations complete
+these same actions with simple bots (winner prefers first turn; scout two
+nearby flowers; choose huts near visible accessible sites). Programmatic
+test fixtures may bypass setup to isolate unrelated mechanics.

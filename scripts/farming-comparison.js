@@ -1,5 +1,5 @@
 import {writeFileSync,mkdirSync} from 'node:fs';
-import {createGame,applyAction,chooseBot} from '../src/game.js';
+import {createSimulationGame as createGame,applyAction,chooseBot} from '../src/game.js';
 import {cards,resources} from '../src/content.js';
 import {botStrategies,isPlainIncome} from '../src/bots.js';
 const seeds=Number(process.argv[2]||50),start=Number(process.argv[3]||1);
@@ -10,7 +10,7 @@ for(let seed=start;seed<start+seeds;seed++)for(let rotation=0;rotation<4;rotatio
  const bots=roster.slice(rotation).concat(roster.slice(0,rotation));
  let s=createGame({seed,players:4,bots});
  const stats=bots.map(bot=>({bot,turns:0,harvests:{forage:0,guild:0,mine:0},clears:{forest:0,dark:0,black:0},defeats:0,firstTargetHarvest:null,firstTargetClear:null,incomeConverted:0,incomeDestroyed:0,treasureConverted:0,cardStanding:0,purchases:0}));
- stats[0].turns=1;
+ stats[s.active].turns=1;
  const events=[];let actions=0,turnActions=0,stop=null;
  while(s.winner===null && s.round<=150 && actions<30000){
   const actor=s.active,p=s.players[actor],stat=stats[actor],action=chooseBot(s),before=s;
@@ -37,7 +37,7 @@ for(let seed=start;seed<start+seeds;seed++)for(let rotation=0;rotation<4;rotatio
   if(turnActions>=500){stop='500-action single-turn cap';break;}
  }
  if(s.winner===null && !stop)stop=s.round>150?'150-round cap':'30000-action cap';
- results.push({seed,rotation,bots,winner:s.winner===null?null:bots[s.winner],winningSeat:s.winner,round:s.round,winningTurn:s.winner===null?null:stats[s.winner].turns,actions,stop,players:stats.map((st,i)=>({...st,standing:s.players[i].bank,treasure:s.players[i].treasure,remainingPlainIncome:[...s.players[i].hand,...s.players[i].deck,...s.players[i].discard].filter(isPlainIncome).length})),events});
+ results.push({seed,rotation,bots,turnOrder:s.turnOrder,winner:s.winner===null?null:bots[s.winner],winningSeat:s.winner,round:s.round,winningTurn:s.winner===null?null:stats[s.winner].turns,actions,stop,players:stats.map((st,i)=>({...st,standing:s.players[i].bank,treasure:s.players[i].treasure,remainingPlainIncome:[...s.players[i].hand,...s.players[i].deck,...s.players[i].discard].filter(isPlainIncome).length})),events});
  if(results.length%4===0)console.error(`Finished ${results.length} games (seed ${seed})`);
  // Checkpoint after each game so partial runs are reviewable.
  mkdirSync('reports',{recursive:true});writeFileSync('reports/farming-comparison.json',JSON.stringify({setup:{roster,seeds,start,radius:2,goal:50,maxRounds:150,maxActions:30000,rotations:4},results},null,2));

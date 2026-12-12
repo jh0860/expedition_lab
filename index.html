@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=463d706ab78f" />
-    <link rel="stylesheet" href="retro.css?v=463d706ab78f" />
-    <link rel="stylesheet" href="responsive.css?v=463d706ab78f" />
+    <link rel="stylesheet" href="style.css?v=de33b0f3cfec" />
+    <link rel="stylesheet" href="retro.css?v=de33b0f3cfec" />
+    <link rel="stylesheet" href="responsive.css?v=de33b0f3cfec" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -23,7 +23,7 @@
             <p class="setting-intro">In a land new to your kingdom, ancient guardians watch the forests and established settlements, Guilds, and camps hold knowledge you have yet to discover. You are one of several explorers competing for the Crown’s favor. Set out from your encampment, uncover its secrets, and return with discoveries and treasure.</p>
             <p id="standing-help"></p>
             <p id="resource-stock"></p>
-            <p>Only the encampment starts revealed. Reach a vertex touching uncharted land to reveal its entire flower for everyone. Revealing is free and permanent. Revealed means visible; explored means harvested.</p>
+            <p>The first hut selector reveals any two wilderness flowers before choosing their hut. Reach a vertex touching uncharted land to reveal its entire flower for everyone. Revealing is free and permanent. Revealed means visible; explored means harvested.</p>
             <p>Explored means harvested by any player. Explored by you means harvested by your troop. Colored dots show who explored a resource tile. Arcane Passage reaches any explored Guild.</p>
             <p>Play cards for Energy. Moving, entering, and exiting each cost 1 Energy. Hover or focus a gold destination to preview it.</p>
             <p>At a Campfire, spend 1 Energy to destroy one card from hand or discard, once per player per Campfire.</p>
@@ -68,6 +68,7 @@
           <section id="hand" aria-label="Your cards"></section>
         </div>
         <div id="action-dock" class="board-panel" data-hand-action>
+            <section id="setup-panel" aria-live="polite" hidden></section>
             <output id="table-readout" aria-live="polite"></output>
             <p id="destination" class="destination" aria-live="polite">Hover over a destination to preview your move.</p>
             <button id="reopen-harvest" type="button" aria-controls="harvest" hidden>Choose resource card</button>
@@ -183,7 +184,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=463d706ab78f","./src/action-menu.js":"./src/action-menu.js?v=463d706ab78f","./src/app.js":"./src/app.js?v=463d706ab78f","./src/board.js":"./src/board.js?v=463d706ab78f","./src/bots.js":"./src/bots.js?v=463d706ab78f","./src/card-art.js":"./src/card-art.js?v=463d706ab78f","./src/card-hand.js":"./src/card-hand.js?v=463d706ab78f","./src/combat-table.js":"./src/combat-table.js?v=463d706ab78f","./src/combat.js":"./src/combat.js?v=463d706ab78f","./src/content.js":"./src/content.js?v=463d706ab78f","./src/discovery.js":"./src/discovery.js?v=463d706ab78f","./src/expedition-panel.js":"./src/expedition-panel.js?v=463d706ab78f","./src/flower-outlines.js":"./src/flower-outlines.js?v=463d706ab78f","./src/game.js":"./src/game.js?v=463d706ab78f","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=463d706ab78f","./src/market-panel.js":"./src/market-panel.js?v=463d706ab78f","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=463d706ab78f","./src/online-client.js":"./src/online-client.js?v=463d706ab78f","./src/planning.js":"./src/planning.js?v=463d706ab78f","./src/responsive-table.js":"./src/responsive-table.js?v=463d706ab78f","./src/tile-art.js":"./src/tile-art.js?v=463d706ab78f","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=463d706ab78f","./src/turn-feedback.js":"./src/turn-feedback.js?v=463d706ab78f"}}</script>
-    <script type="module" src="src/app.js?v=463d706ab78f"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=de33b0f3cfec","./src/action-menu.js":"./src/action-menu.js?v=de33b0f3cfec","./src/app.js":"./src/app.js?v=de33b0f3cfec","./src/board.js":"./src/board.js?v=de33b0f3cfec","./src/bots.js":"./src/bots.js?v=de33b0f3cfec","./src/card-art.js":"./src/card-art.js?v=de33b0f3cfec","./src/card-hand.js":"./src/card-hand.js?v=de33b0f3cfec","./src/combat-table.js":"./src/combat-table.js?v=de33b0f3cfec","./src/combat.js":"./src/combat.js?v=de33b0f3cfec","./src/content.js":"./src/content.js?v=de33b0f3cfec","./src/discovery.js":"./src/discovery.js?v=de33b0f3cfec","./src/expedition-panel.js":"./src/expedition-panel.js?v=de33b0f3cfec","./src/flower-outlines.js":"./src/flower-outlines.js?v=de33b0f3cfec","./src/game.js":"./src/game.js?v=de33b0f3cfec","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=de33b0f3cfec","./src/market-panel.js":"./src/market-panel.js?v=de33b0f3cfec","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=de33b0f3cfec","./src/online-client.js":"./src/online-client.js?v=de33b0f3cfec","./src/planning.js":"./src/planning.js?v=de33b0f3cfec","./src/responsive-table.js":"./src/responsive-table.js?v=de33b0f3cfec","./src/setup-panel.js":"./src/setup-panel.js?v=de33b0f3cfec","./src/setup.js":"./src/setup.js?v=de33b0f3cfec","./src/tile-art.js":"./src/tile-art.js?v=de33b0f3cfec","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=de33b0f3cfec","./src/turn-feedback.js":"./src/turn-feedback.js?v=de33b0f3cfec"}}</script>
+    <script type="module" src="src/app.js?v=de33b0f3cfec"></script>
   </body>
 </html>

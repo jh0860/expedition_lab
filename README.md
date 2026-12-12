@@ -239,3 +239,12 @@ The same game now supports invite-code rooms via a separate Cloudflare Worker
 and SQLite Durable Objects backend. See [MULTIPLAYER.md](MULTIPLAYER.md) for the
 one-time free account setup, deployment commands, joining rooms, and local
 testing. Local pass-and-play and bots still work without any online service.
+
+### Opening placement
+
+New games roll dice for placement priority, with tied rolls rerolled. The winner
+chooses first or last hut selection. The first actual selector reveals any two
+face-down wilderness flowers publicly, then chooses a free hut; the other
+players place in order. The last hut selector plays first, then turns proceed clockwise around the occupied encampment huts. Starting hands
+are drawn after setup. The highlighted flowers and huts are clickable; online
+players can only make choices on their own setup turn.

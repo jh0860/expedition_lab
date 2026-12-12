@@ -1,4 +1,4 @@
-import { createGame, applyAction, chooseBot } from "../src/game.js";
+import { createSimulationGame as createGame, applyAction, chooseBot } from "../src/game.js";
 import { cards, marketDeck } from "../src/content.js";
 const mode = process.argv[2] || "duel";
 const count = Number(process.argv[3] || (mode === "multiplayer" ? 10 : 50));
@@ -150,6 +150,7 @@ for (const [gameIndex, { seed, bots }] of schedule.entries()) {
     game: gameIndex + 1,
     seed,
     bots,
+    turnOrder: state.turnOrder,
     winner: state.winner === null ? null : bots[state.winner],
     winnerSeat: state.winner === null ? null : state.winner + 1,
     rounds: state.round,

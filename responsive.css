@@ -177,3 +177,18 @@ summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid
 #reopen-harvest[hidden] { display:none!important; }
 #hide-harvest { margin-top:12px;min-height:44px;width:100%; }
 .harvest-required-note { color:#d9c7a3;font-size:12px;text-align:center;margin:6px 0 0; }
+
+/* Setup is a board interaction, not a modal that blocks the map. */
+#setup-panel[hidden],#market-tray[hidden],#toggle-actions[hidden],#end-turn[hidden] { display:none!important; }
+#action-dock.is-setup { width:min(330px,var(--action-available-width)); }
+#action-dock.is-setup #destination,#action-dock.is-setup #table-readout { display:none; }
+#setup-panel { grid-column:1/-1;display:grid;gap:5px; }
+#setup-panel h2 { font-size:15px;margin:0;color:#ecd3a0; }
+#setup-panel p { font-size:12px;line-height:1.35;margin:0;color:#ddd0af; }
+#setup-panel button { min-height:44px; }
+.setup-target { fill:#e8c66b15;stroke:#e8c66b;stroke-width:.07;cursor:pointer;pointer-events:all; }
+.setup-target:hover,.setup-target:focus { fill:#e8c66b55;stroke:#fff1bd;outline:none; }
+@media(max-width:700px) {
+  #action-dock.is-setup { width:calc(100vw - 16px); }
+  #world-playzone { grid-row:4; }
+}

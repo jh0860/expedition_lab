@@ -1,4 +1,4 @@
-import { createGame, applyAction, chooseBot } from "../src/game.js";
+import { createSimulationGame as createGame, applyAction, chooseBot } from "../src/game.js";
 import { cards, marketDeck } from "../src/content.js";
 const mode = process.argv[2] || "duel";
 const count = Number(process.argv[3] || (mode === "multiplayer" ? 10 : 50));
@@ -160,6 +160,7 @@ for (const [gameIndex, { seed, bots }] of schedule.entries()) {
     game: gameIndex + 1,
     seed,
     bots,
+    turnOrder: state.turnOrder,
     winner: state.winner === null ? null : bots[state.winner],
     winnerSeat: state.winner === null ? null : state.winner + 1,
     rounds: state.round,
@@ -190,7 +191,7 @@ console.log(
       roundLimit: 150,
       protocol:
         mode === "duel"
-          ? "All ten pairs: two mirrored seed blocks plus one balanced orientation; five games per pair, twenty appearances and ten first seats per policy"
+          ? "All ten pairs: two mirrored seed blocks plus one balanced orientation; five games per pair, twenty appearances and ten seat-zero assignments per policy (actual first turn determined by setup dice)"
           : "Five omission lineups with reversed-seat repeats; eight appearances per policy, twice in each seat",
       results,
     },

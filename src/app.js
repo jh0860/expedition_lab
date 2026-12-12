@@ -23,10 +23,11 @@ import {createTreasureFeedback,renderStandingScore,renderCoinSupply} from "./tre
 import {createBoardView,setupPlayerDrawer} from "./responsive-table.js";
 import {setupPlanning} from "./planning.js";
 import {createHarvestDialog} from "./harvest-dialog.js";
+import {renderSetupPanel} from "./setup-panel.js";
 import {setupOnline} from "./online-client.js";
 import {acquiredCards,showAcquisitions} from "./acquisition-feedback.js";
 const treasureFeedback=createTreasureFeedback();
-let state = createGame();
+let state = createGame({setup:true});
 let online=null, localState=null;
 const ownSeat=()=>online?.seat??null;
 const isOnline=()=>ownSeat()!==null;
@@ -38,8 +39,8 @@ const colors = ["#f0bd62", "#7ac9d6", "#de91b1", "#adce77"];
 const $ = (id) => document.getElementById(id);
 let touchSelected=null;
 const boardView=createBoardView($("board"),{getTroop:()=>{
-  const p=state.players[ownSeat()??state.active];return p.position.startsWith("t:")?state.board.tiles[p.position.slice(2)]:state.board.vertices[p.position];
-},onNavigate:()=>{touchSelected=null;$("board").querySelector(".move-preview")?.replaceChildren();}});
+  const p=state.players[ownSeat()??state.active];if(!p.position)return null;return p.position.startsWith("t:")?state.board.tiles[p.position.slice(2)]:state.board.vertices[p.position];
+},isMobile:()=>!state.setup&&window.matchMedia("(max-width:700px), (pointer:coarse) and (max-width:950px)").matches,onNavigate:()=>{touchSelected=null;$("board").querySelector(".move-preview")?.replaceChildren();}});
 setupPlayerDrawer();
 const harvestDialog=createHarvestDialog({
   dialog:$("harvest"),reopen:$("reopen-harvest"),hideButton:$("hide-harvest"),
@@ -47,6 +48,7 @@ const harvestDialog=createHarvestDialog({
 });
 const needsHarvest=()=>canAct()&&Boolean(state.harvestChoice);
 function destinationHint(){
+  if(state.setup)return "Setup: follow the placement instructions." ;
   if(needsHarvest())return "Resource reward pending — choose a card before continuing.";
   return window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
 }
@@ -90,6 +92,11 @@ function resetTable() { treasureFeedback.clear();toasts.clear(); playedCards = [
 function act(action) {
   if(combatPlaying || $("acquired").open)return;
   if(isOnline()){if(canAct())void online.send(action);return;}
+  if(state.setup){
+    try {state=applyAction(state,action);if(!state.setup)boardView.reset();render();}
+    catch(error){alert(error.message);}
+    return;
+  }
   if(action.type==="resolveCombat") { void resolveAnimatedCombat();return; }
   try {
     const before = state;
@@ -141,9 +148,15 @@ function render() {
   const p = state.players[state.active], viewer=state.players[ownSeat()??state.active],
     actions = getActions();
   $("game-options").hidden=isOnline();$("bot-options").hidden=isOnline();
+  $("action-dock").classList.toggle("is-setup",Boolean(state.setup));
+  $("open-planning").disabled=Boolean(state.setup);
+  $("market-tray").hidden=Boolean(state.setup);
+  renderSetupPanel($("setup-panel"),state,actions,act);
+  $("toggle-actions").hidden=Boolean(state.setup);
+  $("end-turn").hidden=Boolean(state.setup);
   $("bot-strategy").value = p.bot || "courier";
   $("table-readout").textContent=`${canAct()?state.turn.movement+" Energy":"Waiting"} · ${viewer.treasure} Treasure · ${viewer.bank}/${state.config.goal} Standing`;
-  $("status").textContent =
+  $("status").textContent = state.setup? `Setup · Player ${state.active+1}${isOnline()&&canAct()?" · Your choice":""}` :
     state.winner === null
       ? `Round ${state.round} · Player ${state.active + 1}${isOnline()?(canAct()?" · Your turn":` · You are P${ownSeat()+1}`):""}`
       : `Player ${state.winner + 1} has earned the Crown’s favor!`;
@@ -174,7 +187,7 @@ function render() {
   $("market-tray").classList.toggle("can-buy", actions.some(a=>a.type === "buy"));
   $("market-stock").textContent = `${state.market.deck.length} in reserve · Restocks at turn end. Purchases go to your discard pile. Pay with carried treasure.`;
   if (state.encounter || state.winner !== null) closeMarket();
-  $("hand").hidden = canAct() && Boolean(state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
+  $("hand").hidden = Boolean(state.setup) || canAct() && Boolean(state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
   worldHand.update(handContext(actions));
   $("played-cards").replaceChildren();
   if (playedCards.length) {
@@ -189,7 +202,8 @@ function render() {
     caption.textContent = `${cards[latest].name} played · ${playedCards.length} this turn`;
     $("played-cards").append(caption);
   }
-  if(needsHarvest())$("actions").textContent="Choose your resource reward before taking any other action.";
+  if(state.setup){closeActions();$("actions").replaceChildren();}
+  else if(needsHarvest())$("actions").textContent="Choose your resource reward before taking any other action.";
   else if(canAct())renderActionMenu($("actions"), state, actions, {onAction: act, label});
   else {$("actions").textContent=`Player ${state.active+1} is taking their turn. You can inspect your hand and plan your next turn.`;}
   const playable=new Set(actions.filter(a=>a.type === "play").map(a=>a.index)).size;
@@ -432,6 +446,7 @@ function render() {
       if (option.dataset.travelKey === travelKey(action)) bindDestination(option, action, vertex, description);
   }
   state.players.forEach((player, i) => {
+    if(!player.position)return;
     const pos = player.position.startsWith("t:")
       ? state.board.tiles[player.position.slice(2)]
       : state.board.vertices[player.position];
@@ -446,6 +461,14 @@ function render() {
       class: "piece",
     });
   });
+  // Setup selects whole face-down flowers or individual unclaimed huts.
+  for(const action of actions.filter(a=>a.type==="revealSetupFlower"||a.type==="chooseHut")){
+    const isFlower=action.type==="revealSetupFlower";
+    const points=isFlower?flowerIndex(state.board).flowers.find(f=>f.id===action.tile).vertices:state.board.tiles[action.tile].vertices;
+    const target=element("polygon",{points:points.map(id=>{const v=state.board.vertices[id];return `${v.x},${v.y}`;}).join(" "),class:"setup-target",role:"button",tabindex:0,"aria-label":isFlower?`Reveal uncharted flower ${action.tile}`:`Choose hut ${action.tile}`});
+    target.onclick=event=>{event.stopPropagation();act(action);};
+    target.onkeydown=event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();act(action);}};
+  }
 }
 function renderDiscardChoice() {
   const dialog=$("discard-choice"),single=state.handChoice;
@@ -655,6 +678,7 @@ $("resolve-combat").onclick = () => act({ type: "resolveCombat" });
 $("new").onclick = () => {
   if(isOnline())return;
   state = createGame({
+    setup:true,
     seed: Number($("seed").value),
     players: Number($("players").value),
     // Expansion board setup is parked. The engine still supports radius 3.
@@ -687,6 +711,11 @@ $("step").onclick = () => {
 };
 $("turn").onclick = () => {
   if(isOnline())return;
+  if(state.setup){
+    const seat=state.active;
+    for(let i=0;i<4&&state.setup&&state.active===seat;i++)act(chooseBot(state));
+    return;
+  }
   const active = state.active, acquisitions=[];
   let count = 0;
   while (state.active === active && state.winner === null && count++ < 100) {
@@ -698,7 +727,7 @@ $("turn").onclick = () => {
 $("save").onclick = () => {
   if(isOnline())return;
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 17, state })], {
+    new Blob([JSON.stringify({ version: 18, state })], {
       type: "application/json",
     }),
   );
@@ -730,6 +759,7 @@ online=setupOnline({
     const treasureSource=action?treasureFeedback.capture(action,before):null;
     function finish() {
       state=data.state;
+      if(before.setup&&!state.setup)boardView.reset();
       if(first || state.active!==before.active || state.round!==before.round || action?.type==="end")resetTable();
       else if(action?.type==="play")playedCards.push(before.players[before.active].hand[action.index]);
       if(action && (action.type==="choosePlayedCard" || (action.type==="campfireDestroy" && action.zone==="discard" && playedCardIndices(before).includes(action.index)))) {
@@ -738,7 +768,7 @@ online=setupOnline({
       closeActions();
       if(action?.type==="buy")closeMarket();
       render();
-      if(action) {
+      if(action && !before.setup) {
         toasts.show(effectMessages(before,state,action));
         treasureFeedback.show(before,state,action,treasureSource);
         showAcquisitions($("acquired"),acquiredCards(before,state,action));

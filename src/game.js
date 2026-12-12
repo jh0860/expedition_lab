@@ -18,6 +18,7 @@ import {
 import { chooseStrategy, botStrategies, courierPlan, choosePioneer, chooseDiscard, chooseHandTarget } from "./bots.js";
 import { combatSequence } from "./combat.js";
 import { buildBoard } from "./board.js";
+import {startSetup,setupActions,applySetup,chooseSetupBot} from "./setup.js";
 export function random(state) {
   state.rng = (Math.imul(state.rng, 1664525) + 1013904223) >>> 0;
   return state.rng / 4294967296;
@@ -120,8 +121,8 @@ export function createGame(options = {}) {
   for (let i = 0; i < config.players; i++) {
     const deck = shuffle(state, [...startingDeck]);
     const p = {
-      base: bases[i].id,
-      position: `t:${bases[i].id}`,
+      base: config.setup ? null : bases[i].id,
+      position: config.setup ? null : `t:${bases[i].id}`,
       troop: "standard",
       bot: config.bots?.[i] || "courier",
       camp: null,
@@ -137,7 +138,7 @@ export function createGame(options = {}) {
       extraTurns: 0,
       courierPhase: "invest",
     };
-    draw(state, p);
+    if(!config.setup)draw(state, p);
     state.players.push(p);
   }
   if (
@@ -149,10 +150,18 @@ export function createGame(options = {}) {
   setupMarket(state);
   for (const [type,stock] of Object.entries(resourceStock)) {state.resourceDecks[type]=shuffle(state,[...stock]);state.resourceTaken[type]=[];}
   begin(state);
+  if(config.setup)startSetup(state,random);
+  return state;
+}
+// Headless playtests use the same setup as human games, completed by bots.
+export function createSimulationGame(options={}){
+  let state=createGame({...options,setup:true});
+  while(state.setup)state=applyAction(state,chooseBot(state));
   return state;
 }
 export function legalActions(s) {
   if (s.winner !== null) return [];
+  if(s.setup)return setupActions(s);
   const p = s.players[s.active],
     actions = [];
   if(s.handChoice)return [
@@ -315,6 +324,13 @@ export function applyAction(state, action) {
     throw Error("Illegal action");
   const s = structuredClone({ ...state, board: null });
   s.board = state.board;
+  if(s.setup){
+    if(applySetup(s,action)){
+      for(const player of s.players)draw(s,player);
+      begin(s);
+    }
+    return s;
+  }
   const p = s.players[s.active];
   const say = (text) => {
     s.log.push(`R${s.round} · P${s.active + 1} ${text}`);
@@ -494,8 +510,10 @@ function endTurn(s) {
   restockMarket(s);
   if (p.extraTurns > 0) p.extraTurns--;
   else {
-    s.active = (s.active + 1) % s.players.length;
-    if (s.active === 0) s.round++;
+    const order=s.turnOrder || s.players.map((_,i)=>i);
+    const index=(order.indexOf(s.active)+1)%order.length;
+    s.active=order[index];
+    if(index===0)s.round++;
   }
   begin(s);
   return s;
@@ -503,6 +521,7 @@ function endTurn(s) {
 // Breadth-first routing over legal geometry. Bots use the same action API as humans.
 export function chooseBot(s, strategy = s.players[s.active].bot || "courier") {
   if (s.winner !== null) return { type: "end" };
+  if(s.setup)return chooseSetupBot(s,legalActions(s));
   if(s.handChoice)return chooseHandTarget(s,legalActions(s),strategy);
   if(s.discardChoice) return chooseDiscard(s,legalActions(s));
   if (s.harvestChoice) return choosePioneer(s, legalActions(s), strategy);
@@ -586,7 +605,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -595,6 +614,25 @@ export function loadGame(save) {
     throw Error("Unsupported save.");
   }
   const state = structuredClone(save.state);
+  const seats=state.players.map((_,i)=>i);
+  const permutation=a=>Array.isArray(a)&&a.length===seats.length&&new Set(a).size===seats.length&&a.every(i=>seats.includes(i));
+  if(state.turnOrder!==undefined&&!permutation(state.turnOrder))throw Error("Invalid turn order.");
+  if(state.setup){
+    const u=state.setup;
+    if(!["priority","reveal","hut"].includes(u.phase)||!permutation(u.ranking)||!Array.isArray(u.rolls)||u.rolls.length!==seats.length||!u.rolls.every(r=>Array.isArray(r)&&r.length&&r.every(n=>Number.isInteger(n)&&n>=1&&n<=6))||
+      !Array.isArray(u.placed)||!Array.isArray(u.revealed)||u.revealed.length>2||new Set(u.revealed).size!==u.revealed.length||
+      !Array.isArray(u.placementOrder)||(u.phase==="priority"?u.placementOrder.length!==0:!permutation(u.placementOrder))||
+      u.placed.length>=seats.length||u.placed.some((i,j)=>i!==u.placementOrder[j])||
+      state.active!==(u.phase==="priority"?u.ranking[0]:u.placementOrder[u.placed.length])||
+      (u.phase==="priority"&&(u.placed.length||u.revealed.length))||
+      (u.phase==="reveal"&&(u.placed.length||u.revealed.length>=2))||
+      (u.phase==="hut"&&state.config.fog&&u.revealed.length!==2)||
+      u.revealed.some(id=>!flowerIndex(state.board).flowers.some(f=>f.id===id&&!state.board.tiles[id].town)||!state.revealedFlowers?.includes(id))||
+      state.players.some((p,i)=>p.hand.length!==0||(u.placed.includes(i)?state.board.tiles[p.base]?.type!=="town"||p.position!==`t:${p.base}`:p.base!==null||p.position!==null))||
+      new Set(state.players.filter(p=>p.base).map(p=>p.base)).size!==u.placed.length)
+      throw Error("Invalid expedition setup.");
+  }
+
   state.config.fog ??= false;
   for (const player of state.players) {
     player.campfiresUsed ??= [];
@@ -615,7 +653,7 @@ export function loadGame(save) {
   if(!state.config.fog)state.revealedFlowers=[...flowerIds];
   if(state.config.fog)for(const player of state.players){
     const known=[player.base,...(player.visited||[]),player.camp,player.recruitSite].filter(Boolean);
-    if(player.position.startsWith("t:"))known.push(player.position.slice(2));
+    if(player.position?.startsWith("t:"))known.push(player.position.slice(2));
     else known.push(...(state.board.vertices[player.position]?.tiles||[]));
     if(known.some(id=>!isRevealed(state,id)))throw Error("Discovery state hides an occupied or explored flower.");
   }

@@ -1,4 +1,4 @@
-import { createGame, applyAction, chooseBot } from "../src/game.js";
+import { createSimulationGame as createGame, applyAction, chooseBot } from "../src/game.js";
 import { cards, marketDeck } from "../src/content.js";
 const seed = Number(process.argv[2] || 42);
 if (!Number.isInteger(seed) || seed < 0)
@@ -86,6 +86,7 @@ for (let rotation = 0; rotation < 4; rotation++) {
     seed,
     rotation,
     bots,
+    turnOrder: state.turnOrder,
     winner: state.winner === null ? null : bots[state.winner],
     winnerSeat: state.winner === null ? null : state.winner + 1,
     rounds: state.round,

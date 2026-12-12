@@ -98,7 +98,7 @@ export async function handleRoom(storage,request,code,operation) {
   if(operation==="start") {
     if(seat!==0)return error(403,"Only the host can start.");
     if(room.game || room.seats.length!==room.capacity)return error(409,"Wait for all seats to join.");
-    room.game=createGame({players:room.capacity,seed:seed()});room.revision++;await save();return reply(200,snapshot(room,seat));
+    room.game=createGame({players:room.capacity,seed:seed(),setup:true});room.revision++;await save();return reply(200,snapshot(room,seat));
   }
   if(operation==="action") {
     if(!room.game)return error(409,"Game has not started.");

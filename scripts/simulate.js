@@ -1,4 +1,4 @@
-import { createGame, applyAction, chooseBot } from "../src/game.js";
+import { createSimulationGame as createGame, applyAction, chooseBot } from "../src/game.js";
 const count = Number(process.argv[2] || 10);
 if (!Number.isInteger(count) || count < 1 || count > 10000)
   throw Error("Use a game count from 1 to 10000.");
@@ -17,6 +17,7 @@ for (let seed = 1; seed <= count; seed++) {
   }
   results.push({
     seed,
+    turnOrder: game.turnOrder,
     winner: game.winner === null ? null : game.winner + 1,
     rounds: game.round,
     actions,
