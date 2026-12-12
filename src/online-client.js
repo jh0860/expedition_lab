@@ -2,6 +2,7 @@ import {defaultRoomServer} from "./multiplayer-config.js";
 
 const storageKey="expedition-room-v1";
 export function normalizeServer(value) {
+  if(!value.trim())throw Error("Enter the room server URL from your host, or open their full invitation link.");
   let url;try{url=new URL(value.trim());}catch{throw Error("Paste the full room server URL, including https://.");}
   if(url.username || url.password || url.search || url.hash || url.pathname!=="/" ||
     !(url.protocol==="https:" || (url.protocol==="http:" && ["localhost","127.0.0.1","[::1]"].includes(url.hostname))))
@@ -15,8 +16,11 @@ export function setupOnline({onGame,onLeave}) {
   const url=new URL(location.href);
   $("online-server").value=url.searchParams.get("server")||defaultRoomServer;
   $("online-code").value=url.searchParams.get("room")||"";
-  function notice(message) {
-    $("online-message").textContent=message;
+  function notice(message,kind="info") {
+    for(const id of ["online-message","online-connect-status"]){
+      $(id).textContent=message;
+      $(id).dataset.kind=kind;
+    }
     $("online-indicator").textContent=session?`Room ${session.code} · ${message}`:"Online room";
   }
   function store() {
@@ -24,6 +28,7 @@ export function setupOnline({onGame,onLeave}) {
   }
   function updateControls() {
     $("online-connect").hidden=Boolean(session);
+    $("online-message").hidden=!session;
     $("online-lobby").hidden=!session;
     $("online-create").disabled=busy;
     $("online-join").disabled=busy;
@@ -33,11 +38,20 @@ export function setupOnline({onGame,onLeave}) {
     for(const id of fields)$(id).disabled=busy;
   }
   async function request(server,path,{method="GET",body,token}={}) {
-    const response=await fetch(server+path,{method,headers:{
+    // AbortSignal.timeout is not supported in some mobile browsers.
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    let response;
+    try {
+      response=await fetch(server+path,{method,headers:{
       ...(body!==undefined?{"Content-Type":"application/json"}:{}),
       ...(token?{Authorization:`Bearer ${token}`}:{})},
       ...(body!==undefined?{body:JSON.stringify(body)}:{}),
-      cache:"no-store",signal:AbortSignal.timeout(12000)});
+      cache:"no-store",signal:controller.signal});
+    }catch(error){
+      if(controller.signal.aborted)throw Error("Room server did not respond. Check the URL and try again.");
+      throw Error("Could not connect to the room server. Check the host's Worker URL and your internet connection.");
+    }finally {clearTimeout(timer);}
     const data=await response.json().catch(()=>({}));
     if(!response.ok) {const e=Error(data.error||`Room server returned ${response.status}.`);e.status=response.status;throw e;}
     if(data.protocol!==1 && !data.left)throw Error("This room server is incompatible with this version of Expedition Lab.");
@@ -67,7 +81,7 @@ export function setupOnline({onGame,onLeave}) {
     busy=true;updateControls();
     try {await work();}
     catch(e) {
-      notice(e.message||"Unable to connect.");
+      notice(e.message||"Unable to connect.","error");
       if(session && [401,404].includes(e.status)) {leaveLocal();notice("Room expired or seat no longer available.");if(!dialog.open)dialog.showModal();}
     }
     finally {busy=false;updateControls();}
@@ -79,6 +93,7 @@ export function setupOnline({onGame,onLeave}) {
   }
   function connect(join) {
     return operation(async()=>{
+      notice(join?"Joining room…":"Creating room…","loading");
       const server=normalizeServer($("online-server").value);
       const code=$("online-code").value.trim().toUpperCase();
       if(join && !/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw Error("Enter a six-character room code.");
@@ -113,6 +128,9 @@ export function setupOnline({onGame,onLeave}) {
   $("online-indicator").onclick=()=>{if(!dialog.open)dialog.showModal();};
   $("online-create").onclick=()=>connect(false);
   $("online-join").onclick=()=>connect(true);
+  $("online-code").addEventListener("keydown",event=>{
+    if(event.key==="Enter"&&!event.isComposing){event.preventDefault();void connect(true);}
+  });
   $("online-start").onclick=()=>operation(async()=>{
     const data=await request(session.server,`/rooms/${session.code}/start`,{method:"POST",token:session.token,body:{}});await receive(data);
   });
@@ -136,8 +154,9 @@ export function setupOnline({onGame,onLeave}) {
       (!url.searchParams.has("room")||url.searchParams.get("room")===saved.code) &&
       (!url.searchParams.has("server")||normalizeServer(url.searchParams.get("server"))===saved.server)) {
       session=saved;updateControls();notice("Reconnecting…");queueMicrotask(poll);
-    } else if(url.searchParams.has("room"))queueMicrotask(()=>dialog.showModal());
+    }
   }catch{}
+  if(!session && url.searchParams.has("room"))queueMicrotask(()=>{if(!dialog.open)dialog.showModal();});
   setInterval(poll,3000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)void poll();});
   return {send,get seat(){return snapshot?.started?snapshot.seat:null;},get actions(){return snapshot?.actions||[];},get busy(){return busy;}};

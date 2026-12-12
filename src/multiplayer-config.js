@@ -1,3 +1,3 @@
-// Optional: after deploying, paste your public workers.dev URL here.
-// Keep empty to enter the server URL in the Online room dialog instead.
-export const defaultRoomServer = "";
+// Public default Worker endpoint for Expedition Lab. Invitation links or the
+// room-server field can still override it for a different server or local tests.
+export const defaultRoomServer = "https://expedition-lab-rooms.jh0860.workers.dev";

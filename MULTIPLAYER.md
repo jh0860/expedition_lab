@@ -33,13 +33,19 @@ a domain, an always-running computer, or a Node server on the internet.
 7. Open Expedition Lab, click **Online room**, and paste the Worker URL. Pick
    the player count, enter an optional name, then Create room. Copy the invite
    link and send it to friends. Each opens it, enters a name and joins.
-   Start becomes available when all seats have joined.
+   Start becomes available when all seats have joined. The room code alone
+   does not identify the Worker: guests must open the full invitation link
+   or enter the same exact HTTPS server URL. On phones, tap Join room or
+   press Go/Enter in the code field. Connection errors appear next to Join.
+   The laptop can host the room via the deployed Worker even if the phone
+   uses cellular data; localhost URLs only work on the originating device.
 
-Optional: for room-code-only joining without needing to paste a server URL,
-open `src/multiplayer-config.js` and set `defaultRoomServer` to your real HTTPS
-Worker URL (keep the quotes). Then run `npm run refresh-assets` and commit the
-updated configuration and generated index/CSS to GitHub. This URL is public,
-not a password or an API key. Invite links already include the endpoint.
+The default public room server is now
+`https://expedition-lab-rooms.jh0860.workers.dev`; guests can enter only the
+room code and click Join. To use another backend, edit the room server field
+or open its invitation link. The default can be changed in
+`src/multiplayer-config.js`, followed by `npm run refresh-assets`. The URL
+is public, not a password or an API key.
 
 No need to install Wrangler globally or put your Cloudflare credentials in
 GitHub. Do not share your account password, API tokens or player seat tokens.

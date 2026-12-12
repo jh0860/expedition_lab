@@ -192,3 +192,10 @@ summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid
   #action-dock.is-setup { width:calc(100vw - 16px); }
   #world-playzone { grid-row:4; }
 }
+
+#online-message[hidden] { display:none!important; }
+#online-connect-status { margin:6px 0 0;color:#e4ca91;overflow-wrap:anywhere; }
+#online-connect-status:empty { display:none; }
+#online-room [data-kind="error"] { color:#ffbd9a;font-weight:bold; }
+#online-room [data-kind="loading"] { color:#e7d9b4; }
+#online-room :is(input,select,button) { min-height:44px;font-size:16px; }

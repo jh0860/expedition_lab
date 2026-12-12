@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=de33b0f3cfec" />
-    <link rel="stylesheet" href="retro.css?v=de33b0f3cfec" />
-    <link rel="stylesheet" href="responsive.css?v=de33b0f3cfec" />
+    <link rel="stylesheet" href="style.css?v=e5c7f7d3e5bb" />
+    <link rel="stylesheet" href="retro.css?v=e5c7f7d3e5bb" />
+    <link rel="stylesheet" href="responsive.css?v=e5c7f7d3e5bb" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -97,14 +97,16 @@
     </main>
     <dialog id="online-room" aria-labelledby="online-title">
       <h2 id="online-title">Online expeditions</h2>
-      <p id="online-message" role="status">Create a room or join friends.</p>
+      <p id="online-message" role="status" hidden>Create a room or join friends.</p>
       <section id="online-connect" class="online-fields">
-        <label>Room server URL <input id="online-server" type="url" placeholder="https://expedition-lab-rooms.…workers.dev" /></label>
+        <p class="online-note">Joining from another device? Open the host’s full invitation link, or enter the same room server URL and room code.</p>
+        <label>Room server URL <input id="online-server" type="url" autocapitalize="none" autocomplete="url" spellcheck="false" placeholder="https://expedition-lab-rooms.…workers.dev" /></label>
         <label>Explorer name <input id="online-name" maxlength="30" placeholder="Optional" /></label>
         <label>Players <select id="online-capacity"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
         <button id="online-create">Create room</button>
-        <label>Room code <input id="online-code" maxlength="6" autocomplete="off" placeholder="ABC234" /></label>
+        <label>Room code <input id="online-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABC234" /></label>
         <button id="online-join">Join room</button>
+        <p id="online-connect-status" role="status" aria-live="polite"></p>
       </section>
       <section id="online-lobby" hidden>
         <h3>Room <strong id="online-room-code"></strong></h3>
@@ -184,7 +186,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=de33b0f3cfec","./src/action-menu.js":"./src/action-menu.js?v=de33b0f3cfec","./src/app.js":"./src/app.js?v=de33b0f3cfec","./src/board.js":"./src/board.js?v=de33b0f3cfec","./src/bots.js":"./src/bots.js?v=de33b0f3cfec","./src/card-art.js":"./src/card-art.js?v=de33b0f3cfec","./src/card-hand.js":"./src/card-hand.js?v=de33b0f3cfec","./src/combat-table.js":"./src/combat-table.js?v=de33b0f3cfec","./src/combat.js":"./src/combat.js?v=de33b0f3cfec","./src/content.js":"./src/content.js?v=de33b0f3cfec","./src/discovery.js":"./src/discovery.js?v=de33b0f3cfec","./src/expedition-panel.js":"./src/expedition-panel.js?v=de33b0f3cfec","./src/flower-outlines.js":"./src/flower-outlines.js?v=de33b0f3cfec","./src/game.js":"./src/game.js?v=de33b0f3cfec","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=de33b0f3cfec","./src/market-panel.js":"./src/market-panel.js?v=de33b0f3cfec","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=de33b0f3cfec","./src/online-client.js":"./src/online-client.js?v=de33b0f3cfec","./src/planning.js":"./src/planning.js?v=de33b0f3cfec","./src/responsive-table.js":"./src/responsive-table.js?v=de33b0f3cfec","./src/setup-panel.js":"./src/setup-panel.js?v=de33b0f3cfec","./src/setup.js":"./src/setup.js?v=de33b0f3cfec","./src/tile-art.js":"./src/tile-art.js?v=de33b0f3cfec","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=de33b0f3cfec","./src/turn-feedback.js":"./src/turn-feedback.js?v=de33b0f3cfec"}}</script>
-    <script type="module" src="src/app.js?v=de33b0f3cfec"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=e5c7f7d3e5bb","./src/action-menu.js":"./src/action-menu.js?v=e5c7f7d3e5bb","./src/app.js":"./src/app.js?v=e5c7f7d3e5bb","./src/board.js":"./src/board.js?v=e5c7f7d3e5bb","./src/bots.js":"./src/bots.js?v=e5c7f7d3e5bb","./src/card-art.js":"./src/card-art.js?v=e5c7f7d3e5bb","./src/card-hand.js":"./src/card-hand.js?v=e5c7f7d3e5bb","./src/combat-table.js":"./src/combat-table.js?v=e5c7f7d3e5bb","./src/combat.js":"./src/combat.js?v=e5c7f7d3e5bb","./src/content.js":"./src/content.js?v=e5c7f7d3e5bb","./src/discovery.js":"./src/discovery.js?v=e5c7f7d3e5bb","./src/expedition-panel.js":"./src/expedition-panel.js?v=e5c7f7d3e5bb","./src/flower-outlines.js":"./src/flower-outlines.js?v=e5c7f7d3e5bb","./src/game.js":"./src/game.js?v=e5c7f7d3e5bb","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=e5c7f7d3e5bb","./src/market-panel.js":"./src/market-panel.js?v=e5c7f7d3e5bb","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=e5c7f7d3e5bb","./src/online-client.js":"./src/online-client.js?v=e5c7f7d3e5bb","./src/planning.js":"./src/planning.js?v=e5c7f7d3e5bb","./src/responsive-table.js":"./src/responsive-table.js?v=e5c7f7d3e5bb","./src/setup-panel.js":"./src/setup-panel.js?v=e5c7f7d3e5bb","./src/setup.js":"./src/setup.js?v=e5c7f7d3e5bb","./src/tile-art.js":"./src/tile-art.js?v=e5c7f7d3e5bb","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=e5c7f7d3e5bb","./src/turn-feedback.js":"./src/turn-feedback.js?v=e5c7f7d3e5bb"}}</script>
+    <script type="module" src="src/app.js?v=e5c7f7d3e5bb"></script>
   </body>
 </html>
