@@ -615,6 +615,13 @@ export function loadGame(save) {
   }
   const state = structuredClone(save.state);
   const seats=state.players.map((_,i)=>i);
+  // Older saves have no public history. A broken optional journal must not
+  // prevent resuming a valid game.
+  const validEvent=e=>typeof e?.label==="string" && Array.isArray(e.changes) &&
+    e.changes.every(line=>typeof line==="string") && (e.card===undefined||Object.hasOwn(cards,e.card));
+  if(state.tableHistory!==undefined && (!Array.isArray(state.tableHistory) || state.tableHistory.length>6 ||
+    !state.tableHistory.every(t=>seats.includes(t?.seat)&&Number.isInteger(t.round)&&typeof t.closed==="boolean"&&
+      Array.isArray(t.events)&&t.events.length<=80&&t.events.every(validEvent))))delete state.tableHistory;
   const permutation=a=>Array.isArray(a)&&a.length===seats.length&&new Set(a).size===seats.length&&a.every(i=>seats.includes(i));
   if(state.turnOrder!==undefined&&!permutation(state.turnOrder))throw Error("Invalid turn order.");
   if(state.setup){

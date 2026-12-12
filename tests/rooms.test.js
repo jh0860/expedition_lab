@@ -70,7 +70,17 @@ test("separate HTTP clients create, join, start, play, reconnect, and cannot dou
   assert.deepEqual(attempts.map(x=>x.status).sort(),[200,409]);
   const updated=attempts.find(x=>x.status===200);
   assert.equal(updated.state.players[active].hand.length,4);
-  const end=await req(room+"/action",{revision:updated.revision,action:{type:"end"}},clients[active].token);
+  const secondPlay=updated.actions.find(a=>a.type==="play");
+  const second=await req(room+"/action",{revision:updated.revision,action:secondPlay},clients[active].token);
+  const end=await req(room+"/action",{revision:second.revision,action:{type:"end"}},clients[active].token);
+  // No polls from the spectator between the first play and the turn boundary.
+  const reconnected=await read(otherSeat);
+  const previous=reconnected.state.tableHistory.at(-1);
+  assert.equal(previous.seat,active);
+  assert.equal(previous.closed,true);
+  assert.deepEqual(previous.events.map(e=>e.card),[
+    view.state.players[active].hand[play.index],updated.state.players[active].hand[secondPlay.index],undefined]);
+  assert.ok(reconnected.state.players[active].hand.every(id=>id===null));
   assert.equal(end.state.active,view.state.turnOrder[1]);assert.deepEqual(end.actions,[]);
   const next=await read(end.state.active);
   assert.ok(next.actions.some(a=>a.type==="end"));

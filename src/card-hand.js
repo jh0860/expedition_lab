@@ -112,7 +112,7 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
       b.classList.toggle("is-selected", selected === index);
       b.classList.toggle("is-unavailable", !choices(index).length);
       b.setAttribute("aria-pressed", String(selected === index));
-      b.setAttribute("aria-label", `${card.name}. ${describeCard(card).join(" ")} Convert for ${card.value} Standing. ${expanded ? selected === index ? "Activate again to play." : "Select card." : "Open your hand."}`);
+      b.setAttribute("aria-label", `${card.name}. ${describeCard(card).join(" ")} Convert for ${card.value} Standing. ${expanded ? selected === index ? (choices(index).length ? "Activate again to play." : "Inspect only.") : "Select card." : "Open your hand."}`);
       b.style.setProperty("--card-x", `${middle * (expanded ? spread : 5)}px`);
       b.style.setProperty("--card-angle", `${middle * (expanded ? Math.min(3, 18 / Math.max(1,count)) : 2)}deg`);
       b.style.setProperty("--card-y", `${expanded ? Math.abs(middle) * 3 : Math.abs(middle) * -1}px`);
@@ -235,6 +235,9 @@ export function createCardHand(root, { onPlay, targetLabel, dropTarget, alwaysEx
   resize.observe(root);
   return {
     update(next) {
+      // A room poll should not put down a card the waiting player is reading.
+      if(next.watching && context?.watching && next.owner===owner &&
+          next.hand.length===context.hand.length && next.hand.every((id,i)=>id===context.hand[i]))return;
       if (drag) finishDrag({clientX:-1,clientY:-1},true);
       if (owner !== next.owner) expanded = alwaysExpanded;
       owner = next.owner; context = next; selected = null; paint();

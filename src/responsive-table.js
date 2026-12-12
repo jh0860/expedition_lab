@@ -7,83 +7,96 @@ export function fitBounds(bounds,width,height) {
 export function zoomCamera(box,factor,anchor={x:box.x+box.width/2,y:box.y+box.height/2}) {
   return {x:anchor.x-(anchor.x-box.x)/factor,y:anchor.y-(anchor.y-box.y)/factor,width:box.width/factor,height:box.height/factor};
 }
-export function constrainCamera(box,bounds) {
-  // Keep at least a quarter of the map in view, even during a fast touch drag.
-  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-  return {...box,x:clamp(box.x,bounds.x-box.width*.75,bounds.x+bounds.width-box.width*.25),y:clamp(box.y,bounds.y-box.height*.75,bounds.y+bounds.height-box.height*.25)};
-}
 export function createBoardView(svg,{getTroop,onNavigate=()=>{},isMobile=()=>typeof window!=="undefined"&&window.matchMedia("(max-width:700px), (pointer:coarse) and (max-width:950px)").matches}) {
   let bounds,base,box,zoom=1,key,dragged=false,suppressUntil=0;
-  const pointers=new Map();
+  const scroller=document.getElementById("board-scroll");
+  const slider=document.getElementById("zoom-slider");
   const rect=()=>svg.getBoundingClientRect();
-  const point=(x,y)=>{const r=rect();return {x:box.x+(x-r.left)*box.width/r.width,y:box.y+(y-r.top)*box.height/r.height};};
   const apply=()=>{
     if(!box)return;
-    box=constrainCamera(box,bounds);
     svg.setAttribute('viewBox',`${box.x} ${box.y} ${box.width} ${box.height}`);
-    document.getElementById('board-zoom').textContent=`${Math.round(zoom*100)}%`;
+  };
+  function syncZoom(){
+    const percent=Math.round(zoom*100);
+    slider.value=percent;
+    slider.setAttribute("aria-valuetext",percent+"%");
+    document.getElementById('board-zoom').textContent=percent+"%";
     document.getElementById('zoom-in').disabled=zoom>=4;
     document.getElementById('zoom-out').disabled=zoom<=1;
-  };
-  function changeZoom(factor,anchor) {
-    if(!box)return;
-    const next=Math.max(1,Math.min(4,zoom*factor));
-    box=zoomCamera(box,next/zoom,anchor);zoom=next;apply();
   }
-  function fit(){if(!base)return;zoom=1;box={...base};apply();onNavigate();}
+  function changeZoom(value) {
+    if(!box)return;
+    const next=Math.max(1,Math.min(4,value));
+    box=zoomCamera(box,next/zoom);zoom=next;apply();syncZoom();onNavigate();
+  }
+  function fit(){if(!base)return;zoom=1;box={...base};syncZoom();apply();onNavigate();}
   function focusTroop(){
     if(!base)return;
     const p=getTroop();if(!p)return;
-    if(zoom<1.8)changeZoom(1.8/zoom);
+    if(zoom<1.8)changeZoom(1.8);
     box={...box,x:p.x-box.width/2,y:p.y-box.height/2};apply();onNavigate();
   }
-  document.getElementById('zoom-in').onclick=()=>changeZoom(1.3);
-  document.getElementById('zoom-out').onclick=()=>changeZoom(1/1.3);
+  slider.oninput=()=>changeZoom(Number(slider.value)/100);
+  document.getElementById('zoom-in').onclick=()=>changeZoom(zoom+.25);
+  document.getElementById('zoom-out').onclick=()=>changeZoom(zoom-.25);
   document.getElementById('fit-board').onclick=fit;
   document.getElementById('find-troop').onclick=focusTroop;
-  svg.addEventListener('wheel',event=>{
-    if(!event.ctrlKey && !event.metaKey)return; // Ordinary wheel scrolling still scrolls the page.
-    event.preventDefault();changeZoom(event.deltaY<0?1.15:1/1.15,point(event.clientX,event.clientY));
-  },{passive:false});
-  svg.addEventListener('pointerdown',event=>{
-    if(event.button!==0 || !box)return;
-    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY});
-    if(pointers.size===1)dragged=false;
 
+  // The same native scroll surface covers the board and its margins. Keep
+  // only the visible SVG in memory. Rebase far from the origin so a long
+  // swipe can continue past any edge without hitting a camera clamp.
+  const origin=20000;
+  let left=origin,top=origin;
+  scroller.scrollLeft=left;scroller.scrollTop=top;
+  function pan(dx,dy){
+    if(!box||(!dx&&!dy))return;
+    const r=rect();
+    if(!r.width||!r.height)return;
+    box.x+=dx*box.width/r.width;
+    box.y+=dy*box.height/r.height;
+    onNavigate();apply();
+  }
+  scroller.addEventListener("scroll",()=>{
+    const x=scroller.scrollLeft,y=scroller.scrollTop;
+    pan(x-left,y-top);
+    left=x;top=y;
+    if(Math.abs(left-origin)>15000)scroller.scrollLeft=left=origin;
+    if(Math.abs(top-origin)>15000)scroller.scrollTop=top=origin;
+  },{passive:true});
+
+  // Native touch scrolling cancels the pointer sequence itself. Only a
+  // mouse/pen needs drag emulation. A tap still reaches the original target.
+  let drag=null;
+  svg.addEventListener("pointerdown",event=>{
+    if(event.button!==0||!box||event.pointerType==="touch")return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    dragged=false;
   });
-  svg.addEventListener('pointermove',event=>{
-    const old=pointers.get(event.pointerId);if(!old)return;
-    const previous=[...pointers.values()];
-    const next={...old,x:event.clientX,y:event.clientY};pointers.set(event.pointerId,next);
-    if(pointers.size>1) {
-      const current=[...pointers.values()];
-      const mid=ps=>({x:(ps[0].x+ps[1].x)/2,y:(ps[0].y+ps[1].y)/2});
-      const dist=ps=>Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y);
-      const a=mid(previous),b=mid(current);
-      changeZoom(dist(current)/Math.max(1,dist(previous)),point(a.x,a.y));
-      const r=rect();box.x-=(b.x-a.x)*box.width/r.width;box.y-=(b.y-a.y)*box.height/r.height;
-      dragged=true;
-    } else {
-      if(!dragged && Math.hypot(next.x-old.startX,next.y-old.startY)<6)return;
-      const r=rect();box.x-=(next.x-old.x)*box.width/r.width;box.y-=(next.y-old.y)*box.height/r.height;
-      dragged=true;
-    }
-    if(dragged){if(!svg.hasPointerCapture(event.pointerId))svg.setPointerCapture(event.pointerId);event.preventDefault();suppressUntil=Date.now()+400;svg.classList.add('is-panning');onNavigate();apply();}
+  svg.addEventListener("pointermove",event=>{
+    if(drag?.id!==event.pointerId)return;
+    const dx=drag.x-event.clientX,dy=drag.y-event.clientY;
+    if(!dragged&&Math.hypot(dx,dy)<6)return;
+    if(!dragged)svg.setPointerCapture(event.pointerId);
+    dragged=true;
+    svg.classList.add("is-panning");
+    drag.x=event.clientX;drag.y=event.clientY;
+    event.preventDefault();pan(dx,dy);
   });
   function release(event){
-    pointers.delete(event.pointerId);if(!pointers.size)svg.classList.remove('is-panning');
-    if(dragged)suppressUntil=Date.now()+400;
+    if(drag?.id!==event.pointerId)return;
+    drag=null;svg.classList.remove("is-panning");
+    if(dragged)suppressUntil=Date.now()+300;
   }
-  for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,release);
-  svg.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch' && !svg.hasPointerCapture(event.pointerId))release(event);});
-  svg.addEventListener('click',event=>{
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])svg.addEventListener(type,release);
+  svg.addEventListener("pointerleave",event=>{if(!svg.hasPointerCapture(event.pointerId))release(event);});
+  svg.addEventListener("click",event=>{
     if(Date.now()<suppressUntil){event.preventDefault();event.stopImmediatePropagation();}
   },true);
   const resize=new ResizeObserver(()=>{
     if(!bounds)return;
     const r=rect(),center={x:box.x+box.width/2,y:box.y+box.height/2};
     base=fitBounds(bounds,r.width,r.height);box=zoomCamera(base,zoom);
-    if(zoom>1){box.x=center.x-box.width/2;box.y=center.y-box.height/2;}apply();
+    box.x=center.x-box.width/2;box.y=center.y-box.height/2;apply();
   });resize.observe(svg);
   return {setBounds(next){
     const nextKey=JSON.stringify(next);bounds=next;
@@ -97,7 +110,7 @@ export function createBoardView(svg,{getTroop,onNavigate=()=>{},isMobile=()=>typ
         if(p){box.x=p.x-box.width/2;box.y=p.y-box.height/2;}
       }
     }
-    apply();
+    syncZoom();apply();
   },reset(){key=undefined;},fit,focusTroop};
 }
 

@@ -92,9 +92,17 @@ that line in the new release and run `npm run refresh-assets`.
 4. Open the site in a fresh tab, create a new online room, and check both
    devices. Existing rooms retain their old board geometry.
 
-For frontend-only changes, step 2 is usually unnecessary. For this map
-revision, both steps 2 and 3 are required because board generation runs
-on the authoritative server as well as the local client.
+For the turn history update, **deploy the Worker and update GitHub Pages**.
+The Worker records public actions in each accepted turn. Clients receive the
+latest six turn records (up to 80 events each) in the normal room snapshot,
+so updates are visible on the next poll, roughly every three seconds. No extra
+requests or database migration are required. Previously unrecorded actions
+cannot be reconstructed from older rooms. An older Worker can supply the
+active stats and the cards still in play, but cannot provide the full history.
+
+On either device, tap the active player's stats to read recent actions and
+changes. Draws show counts only. Phones keep your own cards visible while
+waiting. The colored stats above the board always belong to the active player.
 
 ## No-account local test (optional)
 

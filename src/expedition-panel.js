@@ -15,7 +15,7 @@ function node(tag, className, text) {
   if (text !== undefined) el.textContent = text;
   return el;
 }
-function icon(name) {
+export function icon(name) {
   const el=node("span",`expedition-icon icon-${name}`);
   el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
   return el;
@@ -64,7 +64,7 @@ export function renderExpedition(root, state, color) {
   for(const [label,count] of [["Hand",p.hand.length],["Draw pile",p.deck.length],["Discard",p.discard.length]]) {
     const cell=node("div",""); cell.append(node("dt","",label),node("dd","",String(count))); piles.append(cell);
   }
-  const pileHeading=node("div","expedition-pile-heading"); pileHeading.append(icon("cards"),node("span","","Your cards"));
+  const pileHeading=node("div","expedition-pile-heading"); pileHeading.append(icon("cards"),node("span","","Card piles"));
   root.append(pileHeading,piles);
   if (state.turn.remoteBanking) {
     const effect=node("div","expedition-active-effect","Banker active · Convert anywhere this turn"); root.append(effect);

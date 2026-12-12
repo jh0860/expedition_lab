@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fitBounds,zoomCamera,constrainCamera} from '../src/responsive-table.js';
+import {fitBounds,zoomCamera} from '../src/responsive-table.js';
 const map={x:-12,y:-16,width:24,height:32};
 for(const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]])test(`board camera contains every tile at fit on ${width}×${height}`,()=>{
  const view=fitBounds(map,width,height);
@@ -8,7 +8,7 @@ for(const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[1440,900
  assert.ok(view.x+view.width>=map.x+map.width-1e-9 && view.y+view.height>=map.y+map.height-1e-9);
  assert.ok(Math.abs(view.width/view.height-width/height)<1e-9);
 });
-test('pinch zoom preserves the board point under the fingers, including off-center zoom',()=>{
+test('zoom preserves the selected anchor',()=>{
  const view=fitBounds(map,390,600),anchor={x:view.x+view.width*.2,y:view.y+view.height*.7};
  const zoomed=zoomCamera(view,2,anchor);
  assert.ok(Math.abs((anchor.x-zoomed.x)/zoomed.width-.2)<1e-9);
@@ -16,20 +16,12 @@ test('pinch zoom preserves the board point under the fingers, including off-cent
  const restored=zoomCamera(zoomed,.5,anchor);
  for(const key of Object.keys(view))assert.ok(Math.abs(restored[key]-view[key])<1e-9);
 });
-test('fast drags cannot lose the board entirely outside the viewport',()=>{
- for(const sign of [-1,1]){
-  const box=constrainCamera({x:sign*10000,y:sign*10000,width:8,height:12},map);
-  assert.ok(box.x<map.x+map.width && box.y<map.y+map.height);
-  assert.ok(box.x+box.width>map.x && box.y+box.height>map.y);
- }
-});
-
 import {createBoardView} from '../src/responsive-table.js';
 function browserHarness(t,{mobile=false,troop={x:0,y:0}}={}){
  const listeners=new Map(),attrs=new Map(),captured=new Set(),controls=new Map(),classes=new Set();
  const svg={getBoundingClientRect:()=>({left:0,top:0,width:390,height:600}),setAttribute:(k,v)=>attrs.set(k,v),addEventListener:(type,fn)=>listeners.set(type,fn),hasPointerCapture:id=>captured.has(id),setPointerCapture:id=>captured.add(id),classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}};
  const oldDoc=globalThis.document,oldResize=globalThis.ResizeObserver;
- globalThis.document={getElementById:id=>{if(!controls.has(id))controls.set(id,{});return controls.get(id);}};
+ globalThis.document={getElementById:id=>{if(!controls.has(id))controls.set(id,{addEventListener:(type,fn)=>listeners.set(type,fn),setAttribute(){}});return controls.get(id);}};
  globalThis.ResizeObserver=class{observe(){}};
  t.after(()=>{globalThis.document=oldDoc;globalThis.ResizeObserver=oldResize;});
  let navigations=0;const view=createBoardView(svg,{getTroop:()=>troop,isMobile:()=>mobile,onNavigate:()=>navigations++});view.setBounds(map);
@@ -43,7 +35,7 @@ test('a touch tap does not capture the pointer away from its destination or bloc
 });
 test('drag navigation pans the camera and suppresses the trailing move click',t=>{
  const h=browserHarness(t),before=h.attrs.get('viewBox');
- h.fire('pointerdown');h.fire('pointermove',{clientX:170});h.fire('pointerup',{clientX:170});
+ h.fire('pointerdown',{pointerType:'mouse'});h.fire('pointermove',{clientX:170,pointerType:'mouse'});h.fire('pointerup',{clientX:170,pointerType:'mouse'});
  let blocked=false;h.fire('click',{stopImmediatePropagation(){blocked=true;}});
  assert.equal(blocked,true);assert.notEqual(h.attrs.get('viewBox'),before);assert.ok(h.navigations()>0);
 });
@@ -53,10 +45,34 @@ test('zoom survives a board rerender and Fit map restores every tile',t=>{
  h.view.fit();assert.equal(h.controls.get('board-zoom').textContent,'100%');
  assert.equal(h.attrs.get('viewBox'),Object.values(fitBounds(map,390,600)).join(' '));
 });
-test('two-finger gestures zoom without making a game move',t=>{
- const h=browserHarness(t);h.fire('pointerdown',{clientX:100});h.fire('pointerdown',{pointerId:2,clientX:200});
- h.fire('pointermove',{pointerId:2,clientX:250});assert.equal(h.controls.get('board-zoom').textContent,'150%');
- h.fire('pointercancel',{pointerId:2});h.fire('pointerup');assert.ok(h.navigations()>0);
+test("touch gestures leave scrolling to the browser and do not pinch zoom",t=>{
+ const h=browserHarness(t);h.fire("pointerdown",{clientX:100});h.fire("pointerdown",{pointerId:2,clientX:200});
+ h.fire("pointermove",{pointerId:2,clientX:250});assert.equal(h.controls.get("board-zoom").textContent,"100%");
+ assert.equal(h.captured.size,0);
+});
+
+test("native scroll travels freely off every edge, rebases and fits again",t=>{
+ const h=browserHarness(t),scroll=h.controls.get("board-scroll"),before=h.attrs.get("viewBox");
+ for(const sign of [1,-1]){
+  scroll.scrollTop=20000+sign*17000;scroll.scrollLeft=20000+sign*16500;
+  h.fire("scroll");
+  const [x,y]=h.attrs.get("viewBox").split(" ").map(Number);
+  assert.ok(sign*x>500&&sign*y>500);
+  assert.equal(scroll.scrollTop,20000);assert.equal(scroll.scrollLeft,20000);
+  h.view.fit();assert.equal(h.attrs.get("viewBox"),before);
+ }
+});
+
+test("zoom bar keeps a panned center and stays in sync with buttons and Find troop",t=>{
+ const h=browserHarness(t),slider=h.controls.get("zoom-slider");
+ const center=()=>{const [x,y,w,d]=h.attrs.get("viewBox").split(" ").map(Number);return [x+w/2,y+d/2]};
+ h.controls.get("board-scroll").scrollTop+=240;h.fire("scroll");const original=center();
+ slider.value=250;slider.oninput();assert.equal(h.controls.get("board-zoom").textContent,"250%");
+ assert.ok(Math.abs(center()[1]-original[1])<1e-8);
+ h.controls.get("zoom-in").onclick();assert.equal(slider.value,275);
+ h.view.fit();assert.equal(slider.value,100);
+ h.view.focusTroop();assert.equal(slider.value,180);
+ assert.deepEqual(center(),[0,0]);
 });
 
 test('mobile begins at 133% centered on the troop, preserves manual navigation, and resets for a new game',t=>{

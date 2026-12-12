@@ -5,7 +5,6 @@ import {
   previewCombat,
   playedCardIndices,
   legalActions,
-  applyAction,
   chooseBot,
   loadGame,
 } from "./game.js";
@@ -24,6 +23,8 @@ import {createBoardView,setupPlayerDrawer} from "./responsive-table.js";
 import {setupPlanning} from "./planning.js";
 import {createHarvestDialog} from "./harvest-dialog.js";
 import {renderSetupPanel} from "./setup-panel.js";
+import {applyTableAction as applyAction} from "./table-history.js";
+import {renderActivity,renderJournal} from "./turn-strip.js";
 import {setupOnline} from "./online-client.js";
 import {acquiredCards,showAcquisitions} from "./acquisition-feedback.js";
 const treasureFeedback=createTreasureFeedback();
@@ -40,20 +41,36 @@ const $ = (id) => document.getElementById(id);
 let touchSelected=null;
 const boardView=createBoardView($("board"),{getTroop:()=>{
   const p=state.players[ownSeat()??state.active];if(!p.position)return null;return p.position.startsWith("t:")?state.board.tiles[p.position.slice(2)]:state.board.vertices[p.position];
-},isMobile:()=>!state.setup&&window.matchMedia("(max-width:700px), (pointer:coarse) and (max-width:950px)").matches,onNavigate:()=>{touchSelected=null;$("board").querySelector(".move-preview")?.replaceChildren();}});
+},isMobile:()=>!state.setup&&window.matchMedia("(max-width:700px), (pointer:coarse) and (max-width:950px)").matches,onNavigate:()=>{touchSelected=null;$("destination").classList.remove("previewing");$("destination").textContent=destinationHint();$("board").querySelector(".move-preview")?.replaceChildren();}});
 setupPlayerDrawer();
+const phone=window.matchMedia("(max-width:700px), (max-height:500px) and (max-width:950px)");
+const panels=[document.querySelector(".expedition-status"),document.querySelector(".board-options")];
+function positionTools(){
+  const toggle=$("toggle-players");
+  toggle.textContent=phone.matches?"Menu":"Players & stats";
+  toggle.setAttribute("aria-label",phone.matches?"Menu and players":"Players and stats");
+  (phone.matches?$("phone-tools"):$("board-navigation")).append(toggle);
+  if(phone.matches)$("drawer-tools").append(...panels);
+  else document.querySelector(".map").prepend(...panels);
+}
+phone.addEventListener("change",positionTools);
+positionTools();
+$("phone-room").onclick=()=>$("online-room").showModal();
+$("phone-market").onclick=()=>$("toggle-market").click();
+$("turn-strip").onclick=()=>{closeActions();closeMarket();renderJournal(state,colors);$("turn-journal").showModal();$("turn-journal").scrollTop=0;};
+$("close-history").onclick=()=>$("turn-journal").close();
 const harvestDialog=createHarvestDialog({
   dialog:$("harvest"),reopen:$("reopen-harvest"),hideButton:$("hide-harvest"),
   canFocus:()=>!document.querySelector("dialog[open]"),
 });
 const needsHarvest=()=>canAct()&&Boolean(state.harvestChoice);
 function destinationHint(){
+  if(!canAct())return "";
   if(state.setup)return "Setup: follow the placement instructions." ;
   if(needsHarvest())return "Resource reward pending — choose a card before continuing.";
   return window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
 }
 function resetGameView(){harvestDialog.reset();boardView.reset();}
-let playedCards = [];
 const toasts=createEffectToasts(()=>{
   const dialog=document.querySelector("dialog[open]");
   let root=dialog?.querySelector(".effect-toast-stack");
@@ -73,13 +90,14 @@ $("dismiss-acquired").onclick=()=>$("acquired").close();
 $("acquired").addEventListener('close',()=>$("toggle-actions").focus({preventScroll:true}));
 function handContext(actions) {
   const seat=ownSeat()??state.active, p=state.players[seat];
-  return {hand:p.hand, actions, owner:`${seat}:${state.round}`, playerLabel:`Player ${seat+1}'s hand`, deckCount:p.deck.length, discardCount:p.discard.length};
+  return {hand:p.hand, actions, watching:!canAct(), owner:`${seat}:${state.round}`, playerLabel:`Player ${seat+1}'s hand`, deckCount:p.deck.length, discardCount:p.discard.length};
 }
 function closeActions() {
   $("action-menu").hidden = true;
   $("toggle-actions").setAttribute("aria-expanded", "false");
   const preview = $("board").querySelector(".move-preview");
   preview?.replaceChildren();
+  $("destination").classList.remove("previewing");
   $("destination").textContent = destinationHint();
 }
 function closeMarket() {
@@ -88,7 +106,7 @@ function closeMarket() {
   $("close-market").hidden = true;
   $("market-content").inert = true;
 }
-function resetTable() { treasureFeedback.clear();toasts.clear(); playedCards = []; worldHand.reset(); combatHand.reset(); closeActions(); closeMarket(); }
+function resetTable() { treasureFeedback.clear();toasts.clear(); worldHand.reset(); combatHand.reset(); closeActions(); closeMarket(); }
 function act(action) {
   if(combatPlaying || $("acquired").open)return;
   if(isOnline()){if(canAct())void online.send(action);return;}
@@ -101,17 +119,11 @@ function act(action) {
   try {
     const before = state;
     const treasureSource=treasureFeedback.capture(action,before);
-    const played = action.type === "play" ? before.players[before.active].hand[action.index] : null;
     state = applyAction(state, action);
     closeActions();
     if (before.encounter && !state.encounter) toasts.clear();
     if (action.type === "buy") closeMarket();
     if (state.active !== before.active || state.round !== before.round || action.type === "end" || (action.type === "resolveCombat" && !state.cleared.includes(before.encounter.tile))) resetTable();
-    else if (played) playedCards.push(played);
-    if(action.type === "choosePlayedCard" || (action.type === "campfireDestroy" && action.zone === "discard" && playedCardIndices(before).includes(action.index))) {
-      const index=playedCards.lastIndexOf(before.players[before.active].discard[action.index]);
-      if(index>=0)playedCards.splice(index,1);
-    }
     render();
     toasts.show(effectMessages(before,state,action));
     treasureFeedback.show(before,state,action,treasureSource);
@@ -152,14 +164,24 @@ function render() {
   $("open-planning").disabled=Boolean(state.setup);
   $("market-tray").hidden=Boolean(state.setup);
   renderSetupPanel($("setup-panel"),state,actions,act);
-  $("toggle-actions").hidden=Boolean(state.setup);
-  $("end-turn").hidden=Boolean(state.setup);
+  $("toggle-actions").hidden=Boolean(state.setup)||!canAct();
+  $("end-turn").hidden=Boolean(state.setup)||!canAct();
   $("bot-strategy").value = p.bot || "courier";
   $("table-readout").textContent=`${canAct()?state.turn.movement+" Energy":"Waiting"} · ${viewer.treasure} Treasure · ${viewer.bank}/${state.config.goal} Standing`;
   $("status").textContent = state.setup? `Setup · Player ${state.active+1}${isOnline()&&canAct()?" · Your choice":""}` :
     state.winner === null
       ? `Round ${state.round} · Player ${state.active + 1}${isOnline()?(canAct()?" · Your turn":` · You are P${ownSeat()+1}`):""}`
       : `Player ${state.winner + 1} has earned the Crown’s favor!`;
+  $("phone-status").textContent=state.setup?(isOnline()&&canAct()?"Your choice":`Setup · P${state.active+1}`):
+    state.winner!==null?`P${state.winner+1} wins!`:`R${state.round} · ${isOnline()&&canAct()?"Your turn":"P"+(state.active+1)}`;
+  $("phone-status").style.color=colors[state.active];
+  $("phone-room").textContent=isOnline()?`Room · P${ownSeat()+1}`:"Online room";
+  $("phone-market").hidden=Boolean(state.setup);
+  $("phone-market").classList.toggle("can-buy",actions.some(a=>a.type==="buy"));
+  $("board-scroll").classList.toggle("placing",Boolean(state.setup));
+  $("board-scroll").classList.toggle("watching",!canAct()&&!state.setup);
+  $("board-scroll").classList.toggle("empty-hand",!viewer.hand.length);
+  renderActivity(state,colors);
   $("standing-help").textContent=`Standing represents favor with the Crown. The first explorer to reach ${state.config.goal} Standing wins. Your home hut and the marketplace are in the central encampment.`;
   $("scores").replaceChildren();
   state.players.forEach((player, i) => {
@@ -189,19 +211,6 @@ function render() {
   if (state.encounter || state.winner !== null) closeMarket();
   $("hand").hidden = Boolean(state.setup) || canAct() && Boolean(state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
   worldHand.update(handContext(actions));
-  $("played-cards").replaceChildren();
-  if (playedCards.length) {
-    const latest = playedCards.at(-1);
-    const face = document.createElement("div");
-    face.className = "game-card played-card";
-    const {fragment, type} = cardFace(latest);
-    face.dataset.type = type;
-    face.append(fragment);
-    $("played-cards").append(face);
-    const caption = document.createElement("span");
-    caption.textContent = `${cards[latest].name} played · ${playedCards.length} this turn`;
-    $("played-cards").append(caption);
-  }
   if(state.setup){closeActions();$("actions").replaceChildren();}
   else if(needsHarvest())$("actions").textContent="Choose your resource reward before taking any other action.";
   else if(canAct())renderActionMenu($("actions"), state, actions, {onAction: act, label});
@@ -234,6 +243,7 @@ function render() {
   renderDiscardChoice();
   const svg = $("board");
   svg.replaceChildren();
+  $("destination").classList.remove("previewing");
   $("destination").textContent = destinationHint();
   const tiles = Object.values(state.board.tiles),
     xs = tiles.map((t) => t.x),
@@ -361,6 +371,7 @@ function render() {
     "pointer-events": "none",
   });
   function clearPreview() {
+    $("destination").classList.remove("previewing");
     preview.replaceChildren();
     $("destination").textContent =
       window.matchMedia("(pointer: coarse)").matches ? "Tap a destination to preview; tap again to move." : "Hover over a destination to preview your move.";
@@ -371,6 +382,7 @@ function render() {
     target.setAttribute("aria-label", description);
     function showPreview() {
       clearPreview();
+      $("destination").classList.add("previewing");
       const from = p.position.startsWith("t:")
         ? state.board.tiles[p.position.slice(2)]
         : state.board.vertices[p.position];
@@ -656,7 +668,7 @@ $("toggle-market").onclick = () => {
 };
 $("close-market").onclick = () => { closeMarket(); $("toggle-market").focus(); };
 document.addEventListener("click", event => {
-  if (!$("market-tray").classList.contains("is-expanded") || $("market-tray").contains(event.target)) return;
+  if (!$("market-tray").classList.contains("is-expanded") || $("market-tray").contains(event.target) || event.target===$("phone-market")) return;
   closeMarket();
   if (!event.target.closest("[data-hand-action], #hand")) { event.preventDefault(); event.stopImmediatePropagation(); }
 }, true);
@@ -761,10 +773,6 @@ online=setupOnline({
       state=data.state;
       if(before.setup&&!state.setup)boardView.reset();
       if(first || state.active!==before.active || state.round!==before.round || action?.type==="end")resetTable();
-      else if(action?.type==="play")playedCards.push(before.players[before.active].hand[action.index]);
-      if(action && (action.type==="choosePlayedCard" || (action.type==="campfireDestroy" && action.zone==="discard" && playedCardIndices(before).includes(action.index)))) {
-        const index=playedCards.lastIndexOf(before.players[before.active].discard[action.index]);if(index>=0)playedCards.splice(index,1);
-      }
       closeActions();
       if(action?.type==="buy")closeMarket();
       render();
@@ -800,6 +808,7 @@ online=setupOnline({
   },
   onLeave() {
     if(localState){state=localState;localState=null;}
+    if($("turn-journal").open)$("turn-journal").close();
     for(const id of ["combat","harvest","discard-choice","site-claim","acquired"])if($(id).open)$(id).close();
     planning.reset();resetGameView();resetTable();render();
   }

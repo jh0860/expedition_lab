@@ -285,7 +285,8 @@ temporarily closes the digital reward dialog without changing the game state,
 and a persistent Choose resource card control restores the same choice.
 Movement and End turn remain unavailable. Recruitment and Training Camp
 claims are still optional. The phone camera begins at 133% of whole-map fit,
-centered on the player's troop; Fit map, pinch zoom and pan remain available.
+centered on the player's troop. Use the slider for zoom, scroll freely in both
+directions, and use Fit map or Find troop to recover the view.
 Reset the initial camera only for a new game, loaded save, or online session.
 These conveniences are presentation-only and do not modify tabletop rules.
 

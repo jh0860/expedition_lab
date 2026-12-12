@@ -4,14 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=e5c7f7d3e5bb" />
-    <link rel="stylesheet" href="retro.css?v=e5c7f7d3e5bb" />
-    <link rel="stylesheet" href="responsive.css?v=e5c7f7d3e5bb" />
+    <link rel="stylesheet" href="style.css?v=e4df86b4e84f" />
+    <link rel="stylesheet" href="retro.css?v=e4df86b4e84f" />
+    <link rel="stylesheet" href="responsive.css?v=e4df86b4e84f" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
     <main>
+      <div id="board-scroll"><div class="board-plane">
       <section class="map">
+        <div id="phone-tools" data-hand-action>
+          <strong id="phone-status"></strong>
+          <button id="phone-room">Online room</button>
+          <button id="phone-market" aria-controls="market-tray" hidden>Market</button>
+        </div>
         <section class="board-panel expedition-status" data-hand-action aria-label="Turn status">
           <span class="table-title">Expedition Lab</span>
           <strong id="status" aria-live="polite"></strong>
@@ -55,14 +61,17 @@
           <button id="close-market" aria-label="Collapse marketplace" hidden>Close marketplace</button>
         </section>
         <nav id="board-navigation" class="board-panel" data-hand-action aria-label="Board view controls">
-          <button id="zoom-out" aria-label="Zoom out">−</button><output id="board-zoom" aria-live="polite">100%</output><button id="zoom-in" aria-label="Zoom in">+</button>
+          <button id="zoom-out" aria-label="Zoom out">−</button><input type="range" id="zoom-slider" min="100" max="400" value="100" aria-label="Map zoom" /><output id="board-zoom" aria-live="polite">100%</output><button id="zoom-in" aria-label="Zoom in">+</button>
           <button id="fit-board">Fit map</button><button id="find-troop">Find troop</button>
           <button id="toggle-players" aria-expanded="false" aria-controls="player-panel">Players &amp; stats</button>
         </nav>
+        <button id="turn-strip" class="board-panel" data-hand-action aria-controls="turn-journal" aria-haspopup="dialog" hidden>
+          <span id="turn-values"></span>
+          <span class="turn-line"><span id="turn-latest" aria-live="polite"></span><span class="history-link">History ›</span></span>
+        </button>
         <div id="world-playzone" class="table-playzone" aria-label="Card play area">
           <svg id="board" role="group" aria-label="Game board"></svg>
           <div class="drop-instruction" aria-hidden="true">Release to play your card</div>
-          <div id="played-cards" class="played-cards" aria-live="polite"></div>
         </div>
         <div id="table-dock">
           <section id="hand" aria-label="Your cards"></section>
@@ -80,9 +89,11 @@
             </section>
         </div>
       </section>
+      </div></div>
       <button id="player-shade" aria-label="Close player details" hidden></button>
       <aside id="player-panel" aria-label="Players and expedition">
         <button id="close-players">Back to board</button>
+        <div id="drawer-tools" data-hand-action></div>
         <section id="scores"></section>
         <section>
           <h2>Current expedition</h2>
@@ -95,6 +106,10 @@
         </section>
       </aside>
     </main>
+    <dialog id="turn-journal" aria-labelledby="history-title">
+      <header><h2 id="history-title">Turn history</h2><button id="close-history">Back to board</button></header>
+      <div id="history-list"></div>
+    </dialog>
     <dialog id="online-room" aria-labelledby="online-title">
       <h2 id="online-title">Online expeditions</h2>
       <p id="online-message" role="status" hidden>Create a room or join friends.</p>
@@ -186,7 +201,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=e5c7f7d3e5bb","./src/action-menu.js":"./src/action-menu.js?v=e5c7f7d3e5bb","./src/app.js":"./src/app.js?v=e5c7f7d3e5bb","./src/board.js":"./src/board.js?v=e5c7f7d3e5bb","./src/bots.js":"./src/bots.js?v=e5c7f7d3e5bb","./src/card-art.js":"./src/card-art.js?v=e5c7f7d3e5bb","./src/card-hand.js":"./src/card-hand.js?v=e5c7f7d3e5bb","./src/combat-table.js":"./src/combat-table.js?v=e5c7f7d3e5bb","./src/combat.js":"./src/combat.js?v=e5c7f7d3e5bb","./src/content.js":"./src/content.js?v=e5c7f7d3e5bb","./src/discovery.js":"./src/discovery.js?v=e5c7f7d3e5bb","./src/expedition-panel.js":"./src/expedition-panel.js?v=e5c7f7d3e5bb","./src/flower-outlines.js":"./src/flower-outlines.js?v=e5c7f7d3e5bb","./src/game.js":"./src/game.js?v=e5c7f7d3e5bb","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=e5c7f7d3e5bb","./src/market-panel.js":"./src/market-panel.js?v=e5c7f7d3e5bb","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=e5c7f7d3e5bb","./src/online-client.js":"./src/online-client.js?v=e5c7f7d3e5bb","./src/planning.js":"./src/planning.js?v=e5c7f7d3e5bb","./src/responsive-table.js":"./src/responsive-table.js?v=e5c7f7d3e5bb","./src/setup-panel.js":"./src/setup-panel.js?v=e5c7f7d3e5bb","./src/setup.js":"./src/setup.js?v=e5c7f7d3e5bb","./src/tile-art.js":"./src/tile-art.js?v=e5c7f7d3e5bb","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=e5c7f7d3e5bb","./src/turn-feedback.js":"./src/turn-feedback.js?v=e5c7f7d3e5bb"}}</script>
-    <script type="module" src="src/app.js?v=e5c7f7d3e5bb"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=e4df86b4e84f","./src/action-menu.js":"./src/action-menu.js?v=e4df86b4e84f","./src/app.js":"./src/app.js?v=e4df86b4e84f","./src/board.js":"./src/board.js?v=e4df86b4e84f","./src/bots.js":"./src/bots.js?v=e4df86b4e84f","./src/card-art.js":"./src/card-art.js?v=e4df86b4e84f","./src/card-hand.js":"./src/card-hand.js?v=e4df86b4e84f","./src/combat-table.js":"./src/combat-table.js?v=e4df86b4e84f","./src/combat.js":"./src/combat.js?v=e4df86b4e84f","./src/content.js":"./src/content.js?v=e4df86b4e84f","./src/discovery.js":"./src/discovery.js?v=e4df86b4e84f","./src/expedition-panel.js":"./src/expedition-panel.js?v=e4df86b4e84f","./src/flower-outlines.js":"./src/flower-outlines.js?v=e4df86b4e84f","./src/game.js":"./src/game.js?v=e4df86b4e84f","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=e4df86b4e84f","./src/market-panel.js":"./src/market-panel.js?v=e4df86b4e84f","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=e4df86b4e84f","./src/online-client.js":"./src/online-client.js?v=e4df86b4e84f","./src/planning.js":"./src/planning.js?v=e4df86b4e84f","./src/responsive-table.js":"./src/responsive-table.js?v=e4df86b4e84f","./src/setup-panel.js":"./src/setup-panel.js?v=e4df86b4e84f","./src/setup.js":"./src/setup.js?v=e4df86b4e84f","./src/table-history.js":"./src/table-history.js?v=e4df86b4e84f","./src/tile-art.js":"./src/tile-art.js?v=e4df86b4e84f","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=e4df86b4e84f","./src/turn-feedback.js":"./src/turn-feedback.js?v=e4df86b4e84f","./src/turn-strip.js":"./src/turn-strip.js?v=e4df86b4e84f"}}</script>
+    <script type="module" src="src/app.js?v=e4df86b4e84f"></script>
   </body>
 </html>

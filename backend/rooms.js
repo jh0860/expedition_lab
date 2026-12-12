@@ -1,5 +1,6 @@
 // The authoritative room protocol is runtime-independent so it can be tested in Node.
-import {createGame, applyAction, legalActions, previewCombat} from "../src/game.js";
+import {applyTableAction} from "../src/table-history.js";
+import {createGame, legalActions, previewCombat} from "../src/game.js";
 import {isRevealed, flowerIndex} from "../src/discovery.js";
 
 export const protocol = 1;
@@ -110,7 +111,7 @@ export async function handleRoom(storage,request,code,operation) {
     const combat=actual.type==="resolveCombat"?previewCombat(room.game):null;
     // The combat RNG is never sent, only the already-resolved playback.
     if(combat)delete combat.rng;
-    room.game=applyAction(room.game,actual);room.revision++;await save();
+    room.game=applyTableAction(room.game,actual);room.revision++;await save();
     return reply(200,{...snapshot(room,seat),combat});
   }
   if(operation==="leave" && !room.game) {
