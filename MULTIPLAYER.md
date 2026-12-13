@@ -52,7 +52,7 @@ GitHub. Do not share your account password, API tokens or player seat tokens.
 
 ## Play and reconnect
 
-- 2–4 people, each on their own device or independent browser tab.
+- 2–4 people, each using a separate device or browser profile.
 - The host starts a full lobby, then the game follows the ordinary rules.
 - Everyone sees shared exploration, market offers, standings, positions, public
   log and turn effects. Only your own card identities and private choices reach
@@ -60,17 +60,54 @@ GitHub. Do not share your account password, API tokens or player seat tokens.
 - The inactive player can inspect their upcoming hand and make private plans;
   actions are disabled until their turn. The active player sees private encounter
   and reward dialogs.
-- The room checks for changes about every three seconds while the tab is visible.
-  Actions are accepted by the server immediately. Combat playback uses the
-  actual server-generated sequence. No player can move out of turn.
-- Refresh the same tab to reconnect. Closing that tab or clearing its session
-  storage may lose the private seat credential. The room is not a public
-  matchmaking system; share invitations only with participants.
-- If a guest leaves before starting, another guest can take the slot. Starting
-  reserves the seats for that game. Leaving a started game forfeits the local
-  credential; there is no seat replacement yet. Keep the tab and use Close
-  instead if you just want to hide the room dialog. Rooms expire seven days
-  after the last join, start or accepted game action.
+### Returning to your seat
+
+Reloading the original tab reconnects automatically. After closing a tab or
+restarting the browser, visit the same site and choose **Online room → Resume**
+for your room. Entering that code on the same server also resumes your seat.
+On a phone, tap **Room** or the connection status at the top of the table.
+Keep the original tab open until you have refreshed it with this release if
+you are upgrading a game started under the old tab-only system.
+
+- **Close** hides the room controls. Play and syncing continue.
+- **Step away** stops this tab's requests, marks you Inactive if reachable and
+  saves your seat for later. Everyone can step away to pause a match.
+- **Leave lobby** frees a guest slot before setup begins.
+- **End room** permanently deletes the entire lobby or match after host confirmation.
+- **Forget** clears this browser's saved access. It does not free a seat or
+  remove a room from the server.
+
+The private seat key stays in the browser profile. Anyone using that profile
+can resume your seat. Clearing site data or closing a private browsing session
+can lose the key. If storage is blocked, keep your tab open. The invitation
+and room code cannot recover an occupied seat on another device.
+Rooms expire seven days after the last room change. Polling never renews them.
+
+### Presence and substitute players
+
+The roster shows **Online** (green) or **Inactive** (grey). After five
+minutes without contact, the server marks the seat Inactive. Other players
+see the change on their next room update. A successful check-in restores
+Online, even if no game action occurred. **Step away** explicitly signals
+inactivity immediately. Check with the player before substituting.
+
+Once the match starts, the host can choose **Assign bot** next to an inactive
+player. Any guest can cover the inactive host, who keeps exclusive room deletion
+rights. The Delver bot continues from the exact current choice, including setup
+and combat. A connected human client requests one server-selected action at
+a time. Simultaneous requests cannot apply the same revision twice. No hidden
+hand is sent to the substitute's controller. A returning owner selects
+**Reclaim my seat** to stop future bot moves. Completed moves stand.
+
+### Idle requests
+
+Visible rooms poll every 3 seconds for the first two minutes without a room
+change, every 10 seconds until five minutes, then every 30 seconds. After
+15 minutes updates stop until a tap, key, wheel or return to the tab.
+An entirely idle visible tab makes about 77 periodic checks before stopping.
+Presence changes alone do not reset this timer. Hidden tabs and completed
+games stop periodic checks. An active bot turn uses a shorter 1.5-second
+interval while a human client is watching. Bots never run on a server timer.
 
 ## Future updates
 
@@ -92,7 +129,17 @@ that line in the new release and run `npm run refresh-assets`.
 4. Open the site in a fresh tab, create a new online room, and check both
    devices. Existing rooms retain their old board geometry.
 
-For the turn history update, **deploy the Worker and update GitHub Pages**.
+For this room management update, **deploy the Worker and update GitHub Pages**.
+The configured Worker URL is already included. The room version file is
+`src/room-version.js`. Change interfaceVersion for visual releases, ruleset
+for incompatible rules or state changes and protocol for incompatible
+request formats. Run `npm run refresh-assets` after edits. The Worker checks
+declared versions before processing game actions. Legacy rooms default to
+ruleset 1. A mismatch stops automatic syncing and preserves the stored
+game. Reload the updated client or restore the matching release. The server
+does not run multiple rules engines and cannot detect unmarked rules edits.
+
+
 The Worker records public actions in each accepted turn. Clients receive the
 latest six turn records (up to 80 events each) in the normal room snapshot,
 so updates are visible on the next poll, roughly every three seconds. No extra
@@ -118,8 +165,7 @@ In the other:
 npm run rooms:local
 ```
 
-Open http://127.0.0.1:8080 in two separate new browser tabs (do not duplicate an
-existing room tab). In the first, create a 2-player room with server URL
+Open http://127.0.0.1:8080 in two separate browser profiles (for example, a normal window and a private window). In the first, create a 2-player room with server URL
 http://127.0.0.1:8787. In the second, open the invite, join, then start in
 the first. This local test uses the same HTTP and game protocol, but stores state
 in memory and disappears when the terminal closes. It is not available on

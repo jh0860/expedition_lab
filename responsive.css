@@ -279,3 +279,18 @@ summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid
   #world-playzone {height:calc(100% - 80px);margin-top:80px;}
   .effect-toast-stack:not(.in-dialog) {top:87px;}
 }
+
+/* Room controls stay in the dialog so they do not obscure the board. */
+#online-room [hidden] {display:none!important;}
+#online-saved:not(:empty) {padding-bottom:9px;margin-bottom:12px;border-bottom:1px solid #97805b;}
+#online-saved:not(:empty)::before {content:"Saved seats";display:block;color:#efcf89;}
+#online-saved small,#online-version {display:block;letter-spacing:normal;font:12px/1.4 Georgia,serif;overflow-wrap:anywhere;color:#c6bca4;}
+#online-roster {list-style:none;padding:0;margin:8px 0;}
+#online-roster li {display:flex;align-items:center;gap:7px;border-bottom:1px solid #a4927044;padding:8px 0;overflow-wrap:anywhere;}
+#online-roster li::before {content:"";width:10px;height:10px;border-radius:50%;background:#999;flex:none;box-shadow:0 0 0 1px #16170d;}
+#online-roster [data-status="online"]::before {background:#a8cf78;}
+#online-roster [data-status="inactive"]::before {background:#999;}
+#online-roster button {margin-left:auto;font-size:14px;flex:none;}
+#online-end {color:#ffd7c8;background:var(--grain),#692f26;}
+#online-reclaim,#online-saved button:first-child {color:#ffdfa1;border-color:#bea276;}
+#online-lobby h3 {margin-bottom:6px;}

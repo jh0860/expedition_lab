@@ -32,7 +32,7 @@ let state = createGame({setup:true});
 let online=null, localState=null;
 const ownSeat=()=>online?.seat??null;
 const isOnline=()=>ownSeat()!==null;
-const canAct=()=>!isOnline()||ownSeat()===state.active;
+const canAct=()=>!isOnline()||(!online.covered&&ownSeat()===state.active);
 const getActions=()=>isOnline()?online.actions:legalActions(state);
 const planning = setupPlanning(() => state, ownSeat);
 let combatPlaying=false, combatSkip=false;
@@ -771,6 +771,7 @@ online=setupOnline({
     const treasureSource=action?treasureFeedback.capture(action,before):null;
     function finish() {
       state=data.state;
+      if(!canAct()&&$("site-claim").open)$("site-claim").close();
       if(before.setup&&!state.setup)boardView.reset();
       if(first || state.active!==before.active || state.round!==before.round || action?.type==="end")resetTable();
       closeActions();

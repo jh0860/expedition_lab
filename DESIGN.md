@@ -216,9 +216,10 @@ mechanical rule changes. The authoritative service validates all actions,
 resolves random events, and persists room state. Player-specific projections
 redact other hands, hidden draw order and unrevealed terrain. Participants
 can privately plan during other turns, with public scouting reports shared
-across devices. For this first online prototype, every room has 2–4 human seats,
-and visible clients poll for changes; start and reconnect are managed by an
-invite code and private seat credential. See MULTIPLAYER.md for deployment.
+across devices. Each room begins with 2–4 human seats. A temporary Delver
+can play for an absent participant until the owner reclaims their seat.
+Presence, adaptive polling and seat recovery are digital playtest conveniences.
+See MULTIPLAYER.md for deployment and version compatibility.
 
 ## Future playtesting analytics (parked)
 

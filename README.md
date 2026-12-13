@@ -242,6 +242,11 @@ and SQLite Durable Objects backend. See [MULTIPLAYER.md](MULTIPLAYER.md) for the
 one-time free account setup, deployment commands, joining rooms, and local
 testing. Local pass-and-play and bots still work without any online service.
 
+Use **Online room** for saved seats, connection status, temporary Delver
+substitution and host controls. **Step away** stops syncing and keeps your seat
+on this browser. **End room** permanently deletes the match for everyone.
+Update the Worker and the site together for this release.
+
 ### Opening placement
 
 New games roll dice for placement priority, with tied rolls rerolled. The winner

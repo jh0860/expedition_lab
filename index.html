@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=e4df86b4e84f" />
-    <link rel="stylesheet" href="retro.css?v=e4df86b4e84f" />
-    <link rel="stylesheet" href="responsive.css?v=e4df86b4e84f" />
+    <link rel="stylesheet" href="style.css?v=b845756c878d" />
+    <link rel="stylesheet" href="retro.css?v=b845756c878d" />
+    <link rel="stylesheet" href="responsive.css?v=b845756c878d" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -114,7 +114,8 @@
       <h2 id="online-title">Online expeditions</h2>
       <p id="online-message" role="status" hidden>Create a room or join friends.</p>
       <section id="online-connect" class="online-fields">
-        <p class="online-note">Joining from another device? Open the host’s full invitation link, or enter the same room server URL and room code.</p>
+        <div id="online-saved" aria-label="Saved seats"></div>
+        <p class="online-note">Join with the host’s code or invitation. Use a separate device or browser profile for each player.</p>
         <label>Room server URL <input id="online-server" type="url" autocapitalize="none" autocomplete="url" spellcheck="false" placeholder="https://expedition-lab-rooms.…workers.dev" /></label>
         <label>Explorer name <input id="online-name" maxlength="30" placeholder="Optional" /></label>
         <label>Players <select id="online-capacity"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
@@ -126,13 +127,19 @@
       <section id="online-lobby" hidden>
         <h3>Room <strong id="online-room-code"></strong></h3>
         <ol id="online-roster"></ol>
-        <label>Invitation link <input id="online-invite" readonly /></label>
+        <label id="invite-label">Invitation link <input id="online-invite" readonly /></label>
         <button id="online-copy">Copy invite</button>
         <button id="online-start">Start expedition</button>
-        <button id="online-leave">Leave room</button>
+        <button id="online-reclaim" hidden>Reclaim my seat</button>
+        <p class="online-note" id="online-storage"></p>
+        <button id="online-pause">Step away</button>
+        <button id="online-leave" hidden>Leave lobby</button>
+        <button id="online-end" hidden>End room</button>
+        <p class="online-note">Players become Inactive after five minutes without contact or immediately when they choose Step away. The host can assign a bot to an inactive player. Any player can cover an inactive host.</p>
       </section>
       <button id="online-close">Close</button>
-      <p class="online-note">Each device sees only its own hand. Keep this tab to reconnect after a refresh.</p>
+      <small id="online-version"></small>
+      <p class="online-note">Private seats are remembered on this browser. Anyone using this profile can resume them. Use Forget to remove a saved seat.</p>
     </dialog>
     <dialog id="planning" aria-labelledby="planning-title">
       <h2 id="planning-title">Plan next turn</h2>
@@ -201,7 +208,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=e4df86b4e84f","./src/action-menu.js":"./src/action-menu.js?v=e4df86b4e84f","./src/app.js":"./src/app.js?v=e4df86b4e84f","./src/board.js":"./src/board.js?v=e4df86b4e84f","./src/bots.js":"./src/bots.js?v=e4df86b4e84f","./src/card-art.js":"./src/card-art.js?v=e4df86b4e84f","./src/card-hand.js":"./src/card-hand.js?v=e4df86b4e84f","./src/combat-table.js":"./src/combat-table.js?v=e4df86b4e84f","./src/combat.js":"./src/combat.js?v=e4df86b4e84f","./src/content.js":"./src/content.js?v=e4df86b4e84f","./src/discovery.js":"./src/discovery.js?v=e4df86b4e84f","./src/expedition-panel.js":"./src/expedition-panel.js?v=e4df86b4e84f","./src/flower-outlines.js":"./src/flower-outlines.js?v=e4df86b4e84f","./src/game.js":"./src/game.js?v=e4df86b4e84f","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=e4df86b4e84f","./src/market-panel.js":"./src/market-panel.js?v=e4df86b4e84f","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=e4df86b4e84f","./src/online-client.js":"./src/online-client.js?v=e4df86b4e84f","./src/planning.js":"./src/planning.js?v=e4df86b4e84f","./src/responsive-table.js":"./src/responsive-table.js?v=e4df86b4e84f","./src/setup-panel.js":"./src/setup-panel.js?v=e4df86b4e84f","./src/setup.js":"./src/setup.js?v=e4df86b4e84f","./src/table-history.js":"./src/table-history.js?v=e4df86b4e84f","./src/tile-art.js":"./src/tile-art.js?v=e4df86b4e84f","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=e4df86b4e84f","./src/turn-feedback.js":"./src/turn-feedback.js?v=e4df86b4e84f","./src/turn-strip.js":"./src/turn-strip.js?v=e4df86b4e84f"}}</script>
-    <script type="module" src="src/app.js?v=e4df86b4e84f"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=b845756c878d","./src/action-menu.js":"./src/action-menu.js?v=b845756c878d","./src/app.js":"./src/app.js?v=b845756c878d","./src/board.js":"./src/board.js?v=b845756c878d","./src/bots.js":"./src/bots.js?v=b845756c878d","./src/card-art.js":"./src/card-art.js?v=b845756c878d","./src/card-hand.js":"./src/card-hand.js?v=b845756c878d","./src/combat-table.js":"./src/combat-table.js?v=b845756c878d","./src/combat.js":"./src/combat.js?v=b845756c878d","./src/content.js":"./src/content.js?v=b845756c878d","./src/discovery.js":"./src/discovery.js?v=b845756c878d","./src/expedition-panel.js":"./src/expedition-panel.js?v=b845756c878d","./src/flower-outlines.js":"./src/flower-outlines.js?v=b845756c878d","./src/game.js":"./src/game.js?v=b845756c878d","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=b845756c878d","./src/market-panel.js":"./src/market-panel.js?v=b845756c878d","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=b845756c878d","./src/online-client.js":"./src/online-client.js?v=b845756c878d","./src/planning.js":"./src/planning.js?v=b845756c878d","./src/responsive-table.js":"./src/responsive-table.js?v=b845756c878d","./src/room-seats.js":"./src/room-seats.js?v=b845756c878d","./src/room-version.js":"./src/room-version.js?v=b845756c878d","./src/setup-panel.js":"./src/setup-panel.js?v=b845756c878d","./src/setup.js":"./src/setup.js?v=b845756c878d","./src/table-history.js":"./src/table-history.js?v=b845756c878d","./src/tile-art.js":"./src/tile-art.js?v=b845756c878d","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=b845756c878d","./src/turn-feedback.js":"./src/turn-feedback.js?v=b845756c878d","./src/turn-strip.js":"./src/turn-strip.js?v=b845756c878d"}}</script>
+    <script type="module" src="src/app.js?v=b845756c878d"></script>
   </body>
 </html>

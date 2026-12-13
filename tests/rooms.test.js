@@ -116,7 +116,7 @@ test("deck-conversion indices use sorted inventory, then map to the actual serve
   const game=createGame({players:2});game.turn.movement=1;
   game.players[0].deck=["wander","barter","strike"];
   const room={code:"ABC234",capacity:2,seats:[{name:"A",token:"a".repeat(64)},{name:"B",token:"b".repeat(64)}],revision:5,updated:Date.now(),game};
-  const storage={get:async()=>room,put:async(_,v)=>Object.assign(room,v),delete:async()=>{}};
+  const storage={get:async k=>k==="room"?room:undefined,put:async(k,v)=>{if(k==="room")Object.assign(room,v);},delete:async()=>{}};
   const action=actionsFor(game,0).find(a=>a.type==="deposit"&&a.zone==="deck"&&a.index===0);
   assert.ok(action);
   const response=await handleRoom(storage,new Request("http://local/ABC234/action",{method:"POST",headers:{Authorization:"Bearer "+"a".repeat(64)},body:JSON.stringify({revision:5,action})}),"ABC234","action");
