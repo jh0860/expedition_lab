@@ -1,3 +1,4 @@
+import {commissionAwards} from "./commissions.js";
 import {cards} from './content.js';
 
 // Visual transactions use actual state changes: capped rewards, spending, and
@@ -5,9 +6,12 @@ import {cards} from './content.js';
 export function treasureTransactions(before,after,action) {
   const player=before.active,p=before.players[player],next=after.players[player];
   const treasure=next.treasure-p.treasure, standing=next.bank-p.bank, events=[];
-  if(standing>0)events.push({kind:action.type==='deposit'?'card':'convert',player,amount:standing,from:p.bank,to:next.bank,treasure:next.treasure});
-  else if(treasure>0)events.push({kind:'gain',player,amount:treasure,from:p.treasure,to:next.treasure});
-  else if(treasure<0)events.push({kind:action.type==='resolveCombat'?'lost':'spend',player,amount:-treasure,from:p.treasure,to:next.treasure});
+  const awards=commissionAwards(before,after);
+  if(awards.length)events.push({kind:'commission',player,amount:standing,from:p.bank,to:next.bank,
+    label:awards.map(a=>a.name+" +"+a.points).join(" · "),converted:action.type==="bank"?p.treasure:0});
+  else if(standing>0)events.push({kind:action.type==='deposit'?'card':'convert',player,amount:standing,from:p.bank,to:next.bank,treasure:next.treasure});
+  if(treasure>0)events.push({kind:'gain',player,amount:treasure,from:p.treasure,to:next.treasure});
+  else if(treasure<0 && action.type!=='bank')events.push({kind:action.type==='resolveCombat'?'lost':'spend',player,amount:-treasure,from:p.treasure,to:next.treasure});
   const offered=action.type==='play'?(cards[p.hand[action.index]]?.treasure||0):action.type==='resolveCombat'&&after.cleared.includes(before.encounter?.tile)?before.encounter.loot:0;
   if(offered>Math.max(0,treasure))events.push({kind:'capacity',player,amount:offered-Math.max(0,treasure),to:next.treasure});
   return events;
@@ -60,15 +64,16 @@ export function createTreasureFeedback() {
       const layer=node('div','treasure-effects');host.append(layer);effects.push(()=>layer.remove());
       const receipt=node('div','treasure-receipt');receipt.setAttribute('role','status');
       for(const event of events) {
-        const text=event.kind==='gain'?`+${event.amount} treasure · Carried ${event.to} / ${after.config.carry}`:
+        const text=event.kind==='commission'?`♛ ${event.label} Standing${event.converted?" · Converted "+event.converted+" treasure":""}`:
+          event.kind==='gain'?`+${event.amount} treasure · Carried ${event.to} / ${after.config.carry}`:
           event.kind==='convert'?`Converted ${event.amount} treasure · +${event.amount} Standing`:
           event.kind==='card'?`Card converted · +${event.amount} Standing`:
           event.kind==='capacity'?`${event.amount} treasure left behind · Carry limit ${after.config.carry}`:
           event.kind==='lost'?`Lost ${event.amount} carried treasure`:`Spent ${event.amount} treasure · ${event.to} remaining`;
         receipt.append(node('div',`transaction-${event.kind}`,text));
-        if(['convert','card'].includes(event.kind))receipt.append(node('small','',`Player ${event.player+1} · Standing ${event.from} → ${event.to}`));
+        if(['convert','card','commission'].includes(event.kind))receipt.append(node('small','',`Player ${event.player+1} · Standing ${event.from} → ${event.to}`));
         if(event.kind==='capacity')continue;
-        const isStanding=['convert','card'].includes(event.kind);
+        const isStanding=['convert','card','commission'].includes(event.kind);
         const target=isStanding?document.querySelector(`[data-standing-player="${event.player}"] .standing-dial`):
           document.querySelector(`#combat[open] [data-treasure-purse="${event.player}"], #details [data-treasure-purse="${event.player}"]`);
         const targetRect=visibleRect(target),end=targetRect?center(targetRect):{x:innerWidth-65,y:80};

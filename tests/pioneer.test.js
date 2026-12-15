@@ -8,30 +8,34 @@ function arrive(s,tile) {
   s.turn.movement=2;
   return applyAction(s,{type:"enter",tile:tile.id});
 }
-for(const type of Object.keys(resources)) test(`${type}: pioneer chooses, leaves the other on top, and later visitors draw it`,()=>{
+for(const type of Object.keys(resources)) test(`${type}: pioneer chooses from three, later visitors choose between the remaining two`,()=>{
   let s=createGame();
   const tile=Object.values(s.board.tiles).find(t=>t.type===type);
   const before=structuredClone(s);
   s=arrive(s,tile);
   assert.equal(before.harvested.length,0);
   assert.equal(s.players[0].discard.length,0);
-  const [first,second]=s.harvestChoice.cards;
+  const [first,second,third]=s.harvestChoice.cards;
+  assert.deepEqual(s.harvestChoice.cards,before.resourceDecks[type].slice(-3).reverse());
   assert.ok(resources[type].includes(first) && resources[type].includes(second));
 
-  assert.deepEqual(legalActions(s),[{type:"chooseHarvest",index:0},{type:"chooseHarvest",index:1}]);
+  assert.deepEqual(legalActions(s),[{type:"chooseHarvest",index:0},{type:"chooseHarvest",index:1},{type:"chooseHarvest",index:2}]);
   assert.throws(()=>applyAction(s,{type:"end"}));
-  assert.throws(()=>applyAction(s,{type:"chooseHarvest",index:2}));
+  assert.throws(()=>applyAction(s,{type:"chooseHarvest",index:3}));
   const energy=s.turn.movement;
   s=applyAction(s,{type:"chooseHarvest",index:1});
   assert.equal(s.players[0].discard.at(-1),second);
   assert.equal(s.resourceDecks[type].at(-1),first);
-  assert.equal(loadGame({version:17,state:s}).knownResourceTop[type],first);
+  assert.deepEqual(loadGame({version:19,state:s}).resourceDecks[type].slice(-2).reverse(),[first,third]);
   assert.equal(s.turn.movement,energy);
   s=applyAction(s,{type:"end"});
   s=arrive(s,tile);
-  assert.equal(s.harvestChoice,null);
-  assert.equal(s.players[1].discard.at(-1),first);
-  assert.equal(s.knownResourceTop[type],undefined);
+  assert.deepEqual(s.harvestChoice.cards,[first,third]);
+  assert.equal(s.harvestChoice.pioneer,false);
+  assert.throws(()=>applyAction(s,{type:"end"}));
+  s=applyAction(s,{type:"chooseHarvest",index:1});
+  assert.equal(s.players[1].discard.at(-1),third);
+  assert.deepEqual(s.resourceDecks[type].slice(-2).reverse(),[first,before.resourceDecks[type].at(-4)]);
 });
 
 test("unselected top card is shown by a pioneer at another site of the same type",()=>{
@@ -42,10 +46,10 @@ test("unselected top card is shown by a pioneer at another site of the same type
   s=applyAction(s,{type:'chooseHarvest',index:0});
   s=arrive(s,tiles[1]);
   assert.equal(s.harvestChoice.cards[0],leftover);
-  assert.equal(s.knownResourceTop.forage,undefined);
+  assert.equal(s.harvestChoice.cards.length,3);
   const replacement=s.harvestChoice.cards[1];
   s=applyAction(s,{type:"chooseHarvest",index:0});
-  assert.equal(s.knownResourceTop.forage,replacement);
+  assert.equal(s.resourceDecks.forage.at(-1),replacement);
 });
 
 test("pioneer choice and pile order survive saves; old visits do not grant retroactive pioneers",()=>{
@@ -60,7 +64,8 @@ test("pioneer choice and pile order survive saves; old visits do not grant retro
   delete legacy.harvested;delete legacy.resourceDecks;delete legacy.harvestChoice;delete legacy.resourceTaken;
   s=loadGame({version:6,state:legacy});
   s=arrive(s,tile);
-  assert.equal(s.harvestChoice,null);
+  assert.equal(s.harvestChoice.pioneer,false);
+  s=applyAction(s,{type:"chooseHarvest",index:0});
   assert.ok(resources.guild.includes(s.players[0].discard.at(-1)));
 });
 

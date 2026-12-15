@@ -1,3 +1,5 @@
+import {renderPublicTable} from "./public-table.js";
+import {draftRow} from "./draft.js";
 import {blockingTerrain} from "./board.js";
 import {isRevealed,flowerIndex} from "./discovery.js";
 import {
@@ -55,6 +57,9 @@ function positionTools(){
 }
 phone.addEventListener("change",positionTools);
 positionTools();
+for(const id of ["open-public","phone-public","public-summary"])$(id).onclick=()=>{
+  closeMarket();closeActions();$("public-table").showModal();$("public-table").scrollTop=0;
+};
 $("phone-room").onclick=()=>$("online-room").showModal();
 $("phone-market").onclick=()=>$("toggle-market").click();
 $("turn-strip").onclick=()=>{closeActions();closeMarket();renderJournal(state,colors);$("turn-journal").showModal();$("turn-journal").scrollTop=0;};
@@ -193,16 +198,7 @@ function render() {
   });
   renderExpedition($("details"), state, colors[state.active]);
   renderTurnStatus($("turn-status"),state);
-  const report = $("scout-report");
-  report.replaceChildren();
-  for (const [type, name] of [["forage", "Foraging"], ["guild", "Guild"], ["mine", "Mine"]]) {
-    const id = state.knownResourceTop[type];
-    if (!id) continue;
-    const row = document.createElement("div");
-    row.textContent = `${name} next: ${cards[id].name}`;
-    report.append(row);
-  }
-  report.hidden = !report.childElementCount;
+  renderPublicTable(state);
   $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${{forage:"Foraging",guild:"Guild",mine:"Mine"}[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
   renderMarket($("market"), state, actions, act);
   $("market-access").textContent = canAct()?marketAccess(state, actions):"Waiting for your turn";
@@ -227,7 +223,7 @@ function render() {
   }
   const end = actions.find(a => a.type === "end");
   $("end-turn").disabled = !end;
-  $("end-turn").title = state.handChoice ? "Choose a hand card first" : state.discardChoice ? "Finish discarding for Unburden first" : state.harvestChoice ? "Choose your pioneer reward first" : state.encounter ? "Resolve combat before ending your turn" : state.winner !== null ? "Game finished" : "Finish your turn and draw a new hand";
+  $("end-turn").title = state.handChoice ? "Choose a hand card first" : state.discardChoice ? "Finish discarding for Unburden first" : state.harvestChoice ? "Choose your resource card first" : state.encounter ? "Resolve combat before ending your turn" : state.winner !== null ? "Game finished" : "Finish your turn and draw a new hand";
   if (state.encounter || state.winner !== null) closeActions();
   $("log").replaceChildren();
   state.log
@@ -277,7 +273,9 @@ function render() {
     );
     title.textContent = !isRevealed(state,t.id)?"Uncharted land":t.id===viewer.base ? `Player ${(ownSeat()??state.active)+1} home hut · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
       ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].speed} Speed · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
-      : t.type === "mountain" ? "Mountain · Impassable" : t.type === "grassland" ? "Grassland · Open terrain, no encounter or reward" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type === "campfire" ? "Campfire · Spend 1 Energy to destroy one card · Once per player" : t.type;
+      : t.type === "mountain" ? "Mountain · Impassable" : t.type === "grassland" ? "Grassland · Open terrain, no encounter or reward" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type === "campfire" ? "Campfire · Destroy one card for free · Once per player" : t.type;
+    if(isRevealed(state,t.id) && resources[t.type] && !isExplored(state,t.id,ownSeat()??state.active))
+      title.textContent+=" · "+(draftRow(state,t.type).map(id=>cards[id].name).join(" / ")||"Pile exhausted");
     if(isRevealed(state,t.id) && resources[t.type])title.textContent += isExplored(state,t.id,ownSeat()??state.active) ? " · Explored by you" : isExplored(state,t.id) ? " · Explored · Not explored by you" : " · Unexplored";
     poly.append(title);
     if(!isRevealed(state,t.id))continue;
@@ -551,6 +549,10 @@ function renderHarvest() {
   const key=JSON.stringify([state.active,choice.tile,choice.cards]);
   harvestDialog.update(key,()=>{
     closeActions();closeMarket();worldHand.reset();
+    const name={forage:"Foraging",guild:"Guild",mine:"Mine"}[state.board.tiles[choice.tile].type];
+    $("harvest-title").textContent=name+" draft"+(choice.pioneer?" · Pioneer":"");
+    $("harvest-help").textContent=(choice.cards.length===3?"You revealed a third card. ":"")+"Choose one for your discard pile. Remaining cards stay face up.";
+    $("harvest").classList.toggle("three-choices",choice.cards.length===3);
     $("harvest-cards").replaceChildren();
     for(const [index,id] of choice.cards.entries()){
       const button=document.createElement("button"),{fragment,type}=cardFace(id);
@@ -739,7 +741,7 @@ $("turn").onclick = () => {
 $("save").onclick = () => {
   if(isOnline())return;
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 18, state })], {
+    new Blob([JSON.stringify({ version: 19, state })], {
       type: "application/json",
     }),
   );

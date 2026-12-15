@@ -1,3 +1,4 @@
+import {newProgress,refreshCommissions,settleCommissions,loadCommissions} from "./commissions.js";
 import {isRevealed,initializeDiscovery,revealAtVertex,flowerIndex,isFrontier,siteNames} from "./discovery.js";
 import {
   defaults,
@@ -62,6 +63,7 @@ function draw(state, p, count = Math.max(0, 5 - p.hand.length)) {
 function begin(state) {
   const p = state.players[state.active];
   state.turn = {
+    commission: newProgress(),
     movement: state.config.movement + playerStats(p).movement,
     power: 0,
     health: 0,
@@ -102,7 +104,6 @@ export function createGame(options = {}) {
     cleared: [],
     harvested: [],
     resourceDecks: {},
-    knownResourceTop: {},
     resourceTaken: {},
     resourceStockVersion: 2,
     harvestChoice: null,
@@ -151,6 +152,7 @@ export function createGame(options = {}) {
   for (const [type,stock] of Object.entries(resourceStock)) {state.resourceDecks[type]=shuffle(state,[...stock]);state.resourceTaken[type]=[];}
   begin(state);
   if(config.setup)startSetup(state,random);
+  refreshCommissions(state,shuffle);
   return state;
 }
 // Headless playtests use the same setup as human games, completed by bots.
@@ -187,7 +189,7 @@ export function legalActions(s) {
     if (s.turn.movement > 0)
       for (const vertex of tile.vertices)
         if (!occupied(s, vertex)) add("exit", { to: vertex });
-    if (tile.type === "campfire" && !p.campfiresUsed.includes(tile.id) && s.turn.movement >= 1) {
+    if (tile.type === "campfire" && !p.campfiresUsed.includes(tile.id)) {
       for (const zone of ["hand", "discard"])
         p[zone].forEach((_, index) => add("campfireDestroy", { zone, index }));
     }
@@ -294,10 +296,6 @@ function occupied(s, vertex) {
 function spend(s, p, cost) {
   p.treasure -= cost;
 }
-function resourceDraw(s, type) {
-  delete s.knownResourceTop[type];
-  return s.resourceDecks[type].pop();
-}
 function rewardSite(s, p, tile, say) {
   if (resources[tile.type] && !isExplored(s,tile.id,s.active)) {
     p.visited.push(tile.id);
@@ -305,11 +303,12 @@ function rewardSite(s, p, tile, say) {
     if(pioneer)s.harvested.push(tile.id);
     const deck=s.resourceDecks[tile.type];
     if(!deck.length){say(`${tile.type} reward pile is exhausted.`);return;}
-    if(pioneer && deck.length>=2) {
-      s.harvestChoice={tile:tile.id,cards:[resourceDraw(s,tile.type),resourceDraw(s,tile.type)]};
-      say(`pioneered a ${tile.type} site: choose one of the top two reward cards.`);
+    if(deck.length>=2) {
+      const options=deck.splice(pioneer ? -3 : -2).reverse();
+      s.harvestChoice={tile:tile.id,cards:options,pioneer};
+      say(`${pioneer ? "pioneered" : "explored"} a ${tile.type} site. Choose one of ${options.length} cards.`);
     } else {
-      const id=resourceDraw(s,tile.type);
+      const id=deck.pop();
       p.discard.push(id);s.resourceTaken[tile.type].push(id);
       say(`acquired ${cards[id].name}${pioneer ? " (last card in pile)" : ""}.`);
     }
@@ -357,15 +356,12 @@ export function applyAction(state, action) {
   if(action.type === "finishDiscard")s.discardChoice=null;
   if (action.type === "chooseHarvest") {
     const choice=s.harvestChoice, type=s.board.tiles[choice.tile].type;
-    const id=choice.cards[action.index], other=choice.cards[1-action.index];
+    const [id]=choice.cards.splice(action.index,1);
     p.discard.push(id);
-    if (other) {
-      s.resourceDecks[type].push(other);
-      s.knownResourceTop[type] = other;
-    }
+    s.resourceDecks[type].push(...choice.cards.reverse());
     s.resourceTaken[type].push(id);
     s.harvestChoice=null;
-    say(`chose ${cards[id].name} as pioneer; ${other ? `left ${cards[other].name} on top` : "the pile is now exhausted"}.`);
+    say(`drafted ${cards[id].name} from the ${type} pile.`);
   }
   if (action.type === "move") {
     p.position = action.to;
@@ -477,7 +473,6 @@ export function applyAction(state, action) {
     if (played) s.turn.playedCards.splice(s.turn.playedCards.lastIndexOf(id), 1);
     s.destroyed.push(id);
     p.campfiresUsed.push(p.position.slice(2));
-    s.turn.movement--;
     say(`destroyed ${cards[id].name} at a Campfire.`);
   }
   if (action.type === "deposit") {
@@ -494,6 +489,7 @@ export function applyAction(state, action) {
       `converted ${cards[id].name} to Standing; shuffled the remaining draw deck.`,
     );
   }
+  settleCommissions(state,s,action,say);
   updateCourierPlans(s);
   if (p.bank >= s.config.goal) {
     s.winner = s.active;
@@ -508,6 +504,7 @@ function endTurn(s) {
   s.turn.playedCards=[];
   draw(s, p);
   restockMarket(s);
+  refreshCommissions(s,shuffle);
   if (p.extraTurns > 0) p.extraTurns--;
   else {
     const order=s.turnOrder || s.players.map((_,i)=>i);
@@ -605,7 +602,7 @@ function chooseBasicBot(s) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -710,7 +707,8 @@ export function loadGame(save) {
     throw Error("Invalid resource piles in save.");
   if (state.harvestChoice) {
     const choice=state.harvestChoice, type=state.board.tiles[choice.tile]?.type;
-    if (!resources[type] || !Array.isArray(choice.cards) || ![1,2].includes(choice.cards.length) || choice.cards.some(id=>!resources[type].includes(id)) ||
+    if(save.version<19)choice.pioneer??=true;
+    if (!resources[type] || typeof choice.pioneer!=="boolean" || !Array.isArray(choice.cards) || ![1,2,3].includes(choice.cards.length) || (!choice.pioneer && choice.cards.length>2) || choice.cards.some(id=>!resources[type].includes(id)) ||
         state.encounter || !state.harvested.includes(choice.tile) || !state.players[state.active]?.visited.includes(choice.tile) ||
         state.players[state.active]?.position !== `t:${choice.tile}` || !Array.isArray(state.resourceDecks[type]))
       throw Error("Invalid pioneer choice in save.");
@@ -731,6 +729,9 @@ export function loadGame(save) {
         !Object.hasOwn(resources, type) || state.resourceDecks[type].at(-1) !== id)) {
     throw Error("Invalid known resource card.");
   }
+  delete state.knownResourceTop;
+  delete state.publicDraft;
+  loadCommissions(state,shuffle);
   if (save.version < 8) {
     state.config.takeoverCost = 3;
     if (state.encounter) {

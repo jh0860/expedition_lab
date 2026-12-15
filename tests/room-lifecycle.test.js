@@ -11,6 +11,7 @@ async function table(n=2){
   const players=[];
   async function call(i,op="",body,params=""){
     const path=op==="create"?"/rooms":"/rooms/"+players[0].code+(op?"/"+op:"");
+    if(!body && !params.includes("ruleset="))params+=(params?"&":"?")+"ruleset="+ruleset;
     const req=new Request("http://localhost"+path+params,{method:body?"POST":"GET",
       headers:players[i]?{Authorization:"Bearer "+players[i].token}:{},
       body:body?JSON.stringify({protocol,ruleset,...body}):undefined});
@@ -102,11 +103,11 @@ test("a bot can cover either seat during placement and only one move wins a poll
 });
 function fixture(game){
   const code="ABC234";
-  const store=new Map([["room",{code,revision:0,updated:Date.now(),capacity:2,game,
+  const store=new Map([["room",{code,ruleset,revision:0,updated:Date.now(),capacity:2,game,
       seats:[{name:"Host",token:"a".repeat(64)},{name:"Guest",token:"b".repeat(64)}]}]]);
   const storage={get:async k=>structuredClone(store.get(k)),put:async(k,v)=>store.set(k,structuredClone(v))};
   async function call(index,op="state",body){
-    const request=new Request("http://localhost/"+code,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+"ab"[index].repeat(64)},body:body?JSON.stringify(body):undefined});
+    const request=new Request("http://localhost/"+code+"?ruleset="+ruleset,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+"ab"[index].repeat(64)},body:body?JSON.stringify(body):undefined});
     const r=await handleRoom(storage,request,code,op);
     return {status:r.status,...await r.json()};
   }

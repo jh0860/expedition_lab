@@ -1,3 +1,4 @@
+import {commissionAwards} from "./commissions.js";
 // Public table actions are independent of discard protection and the private
 // hand. Record at resolution so a short turn can pass entirely between polls.
 import {applyAction} from "./game.js";
@@ -44,6 +45,7 @@ function publicEvent(before,action,after) {
   }
   if(after.harvestChoice)event.label+=" · choosing a reward";
   else if(after.encounter&&action.type==="enter")event.label+=" · in combat";
+  for(const award of commissionAwards(before,after))event.label+=" · ♛ "+award.name;
   const start=totals(before);
   // A defeat or End turn already has the next player's stats in 'after'.
   const end=closed?{...start,treasure:next.treasure}:totals(after);

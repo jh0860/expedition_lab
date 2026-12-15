@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {applyAction, createGame, legalActions, loadGame} from "../src/game.js";
+import {actionsFor} from "../backend/rooms.js";
+import {effectMessages} from "../src/turn-feedback.js";
 
-test("a Campfire destroys one card for one Energy, once per site for each player", () => {
+test("a Campfire destroys one card for free, once per site for each player", () => {
   let state = createGame({fog: false});
   const sites = Object.values(state.board.tiles).filter(tile => tile.type === "campfire");
   assert.equal(sites.length, 8);
@@ -13,22 +15,42 @@ test("a Campfire destroys one card for one Energy, once per site for each player
   player.discard = ["wander"];
   state.turn.playedCards = ["wander"];
   const burn = {type: "campfireDestroy", zone: "discard", index: 0};
-  assert.throws(() => applyAction(state, burn), /Illegal action/);
   state.turn.movement = 2;
   assert.ok(legalActions(state).some(action => action.type === burn.type && action.zone === "hand"));
   assert.throws(() => applyAction(state, {...burn, zone: "deck"}), /Illegal action/);
   state = applyAction(state, burn);
   assert.deepEqual(state.destroyed, ["wander"]);
-  assert.equal(state.turn.movement, 1);
+  assert.equal(state.turn.movement, 2);
   assert.equal(state.players[0].bank, 0);
   assert.deepEqual(state.turn.playedCards, []);
   state = loadGame({version: 17, state});
-  assert.throws(() => applyAction(state, burn), /Illegal action/);
+  assert.throws(() => applyAction(state, {...burn, zone: "hand"}), /Illegal action/);
   state.players[0].position = `t:${sites[1].id}`;
   assert.ok(legalActions(state).some(action => action.type === burn.type));
   state.active = 1;
   state.players[1].position = `t:${site.id}`;
   assert.ok(legalActions(state).some(action => action.type === burn.type));
+});
+
+test("spending the last Energy to enter still allows a free Campfire use, but exit costs 1", () => {
+  let state = createGame({fog: false});
+  const site = Object.values(state.board.tiles).find(tile => tile.type === "campfire");
+  const [vertex] = site.vertices;
+  state.players[0].position = vertex;
+  state.players[0].hand = ["wander", "strike", "wander"];
+  state = applyAction(state, {type: "play", index: 0});
+  state = applyAction(state, {type: "enter", tile: site.id});
+  assert.equal(state.turn.movement, 0);
+  const burn = {type: "campfireDestroy", zone: "hand", index: 0};
+  assert.ok(actionsFor(state, 0).some(a => a.type === burn.type && a.zone === burn.zone));
+  const after = applyAction(state, burn);
+  assert.deepEqual(effectMessages(state, after, burn).lines, ["Destroyed Strike"]);
+  assert.deepEqual(after.destroyed, ["strike"]);
+  assert.equal(after.turn.movement, 0);
+  assert.ok(!legalActions(after).some(a => a.type === "exit" || a.type === burn.type));
+  state = applyAction(after, {type: "play", index: 0});
+  state = applyAction(state, {type: "exit", to: vertex});
+  assert.equal(state.turn.movement, 0);
 });
 
 test("legacy expansion saves load without Campfire history", () => {

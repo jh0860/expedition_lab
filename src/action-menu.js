@@ -77,13 +77,13 @@ export function renderActionMenu(root, state, actions, {onAction, label}) {
       const id = p[action.zone][action.index], key = `${action.zone}:${id}`;
       if (seen.has(key)) return [];
       seen.add(key);
-      return [{action, text: `Destroy ${cards[id].name}`, note: `${action.zone === "hand" ? "Hand" : "Discard"} · 1 Energy`}];
+      return [{action, text: `Destroy ${cards[id].name}`, note: `${action.zone === "hand" ? "Hand" : "Discard"} · Free`}];
     }));
     if (!options.length) {
       const message = document.createElement("p");
       message.className = "action-menu-empty";
       message.textContent = used ? "You already used this Campfire." :
-        "Campfire: spend 1 Energy to destroy one card from hand or discard.";
+        "You have no cards in your hand or discard pile to destroy.";
       root.append(message);
     }
   }

@@ -1,3 +1,4 @@
+import {commissionAwards} from "./commissions.js";
 import {resources} from './content.js';
 import {cardFace} from './card-hand.js';
 
@@ -9,10 +10,10 @@ export function acquiredCards(before,after,action) {
     const id=before.market.offers[action.index];
     return id?[{id,player,source:'Marketplace'}]:[];
   }
-  const result=[];
+  const result=[],awards=commissionAwards(before,after);
   for(const pile of Object.keys(resources)) {
     const previous=before.resourceTaken[pile].length;
-    for(const id of after.resourceTaken[pile].slice(previous))result.push({id,player,source:{forage:'Foraging Site',guild:'Guild',mine:'Mine'}[pile]});
+    for(const id of after.resourceTaken[pile].slice(previous))result.push({id,player,...(awards.length?{awards}:{}),source:{forage:'Foraging Site',guild:'Guild',mine:'Mine'}[pile]});
   }
   return result;
 }
@@ -21,6 +22,8 @@ export function showAcquisitions(dialog,events) {
   const title=dialog.querySelector('#acquired-title'),note=dialog.querySelector('#acquired-note'),gallery=dialog.querySelector('#acquired-cards');
   title.textContent=events.length===1?'Card acquired':'Cards acquired';
   note.textContent='Added to your discard pile. You can draw these cards on a later draw or reshuffle.';
+  const awards=events.flatMap(event=>event.awards||[]);
+  if(awards.length)note.textContent+=" ♛ "+awards.map(a=>a.name+" +"+a.points+" Standing").join(" · ");
   gallery.replaceChildren();
   for(const {id,source,player} of events) {
     const figure=document.createElement('figure');figure.className='acquired-card';

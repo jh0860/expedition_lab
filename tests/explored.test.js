@@ -23,6 +23,8 @@ test('Passage to a Guild explored only by a rival grants your first reward witho
  assert.ok(legalActions(s).some(a=>a.type==='play' && a.tile===guild.id));
  s=applyAction(s,{type:'play',index:0,tile:guild.id});
  assert.equal(s.players[1].position,`t:${guild.id}`);assert.equal(isExplored(s,guild.id,1),true);
+ assert.equal(s.harvestChoice.pioneer,false);assert.equal(s.harvestChoice.cards.length,2);
+ s=applyAction(s,{type:"chooseHarvest",index:0});
  assert.equal(s.harvestChoice,null);assert.deepEqual(s.players[1].discard,['arcanePassage',top]);
  assert.equal(s.resourceDecks.guild.length,count-1);assert.equal(s.turn.movement,0);
  s.players[1].hand=['arcanePassage'];s=applyAction(s,{type:'play',index:0,tile:guild.id});

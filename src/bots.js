@@ -1,3 +1,4 @@
+import {draftRow} from "./draft.js";
 import {isRevealed,isFrontier} from "./discovery.js";
 import { cards, playerStats, resources, hazards, guardians, isExplored, cardEffect, combatOdds } from "./content.js";
 
@@ -541,11 +542,16 @@ export function chooseStrategy(s, actions, strategy) {
     const odds=combatOdds(power,health,speed,guardians[type]);
     return profile.risk ? odds>=.5 : odds===1;
   };
+  // Only public information influences routing. Treat objectives as incentives
+  // alongside each strategy's priorities, without overriding combat safety.
+  const progress=s.turn.commission;
+  const open=id=>s.commissions.offers.includes(id)&&!progress.claimed.includes(id);
+  const supplyRun=open("supply") && p.treasure>=10;
   const urgentHome =
     p.bank + p.treasure + depositValue >= s.config.goal ||
     p.treasure >= s.config.carry;
   const returnHome =
-    urgentHome ||
+    urgentHome || supplyRun ||
     p.treasure >= profile.bankAt ||
     depositValue >= profile.homeValue;
   const home=plays.find(a=>cards[p.hand[a.index]].returnBase);
@@ -562,7 +568,13 @@ export function chooseStrategy(s, actions, strategy) {
           : 0;
     if (urgentHome) return 0;
     if (resources[tile.type] && s.resourceDecks[tile.type].length && !isExplored(s,tile.id,s.active))
-      return profile[tile.type];
+    {
+      const wanted=draftRow(s,tile.type).some(id=>(profile.keep?.[id]||0)>count(id));
+      const commission=(tile.type==="mine" && open("royal") && !isExplored(s,tile.id) ? 6 : 0)
+        +(tile.type==="guild" && open("relations") ? 4 : 0)
+        +(open("master") && progress.types.length && !progress.types.includes(tile.type) ? 6 : 0);
+      return profile[tile.type]+(wanted?3:0)+commission;
+    }
     if (
       tile.type === "training" &&
       s.owners[tile.id] !== s.active &&
@@ -570,7 +582,7 @@ export function chooseStrategy(s, actions, strategy) {
       (s.owners[tile.id] === undefined || spendable >= s.config.takeoverCost)
     )
       return (
-        profile.training +
+        profile.training + (open("military") ? 2 : 0) +
         (strategy === "opportunist" && s.owners[tile.id] !== undefined ? 8 : 0)
       );
     if (
@@ -592,7 +604,7 @@ export function chooseStrategy(s, actions, strategy) {
       !s.cleared.includes(tile.id) &&
       allowedFight(tile.type)
     )
-      return tile.type===profile.farmForest ? 55 : profile.fight;
+      return (tile.type===profile.farmForest ? 55 : profile.fight)+(open("frontier") && progress.victories ? 5 : 0);
     return 0;
   };
   const tiles = Object.values(s.board.tiles);
@@ -644,7 +656,7 @@ export function chooseStrategy(s, actions, strategy) {
           (id) => s.board.tiles[id].type === "market",
         ))
     ) {
-      const value = isFrontier(s,node.at) ? (urgentHome?0:22) : node.at.startsWith("t:")
+      const value = isFrontier(s,node.at) ? (urgentHome?0:open("pathfinder")?26:22) : node.at.startsWith("t:")
         ? targetValue(s.board.tiles[node.at.slice(2)])
         : Math.max(...marketOptions.map((id) => marketPriorities[id]));
       const score = value / (node.cost + 2);

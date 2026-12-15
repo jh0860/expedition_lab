@@ -188,3 +188,9 @@ Official references:
 - https://developers.cloudflare.com/durable-objects/platform/pricing/
 - https://developers.cloudflare.com/workers/platform/pricing/
 - https://developers.cloudflare.com/workers/wrangler/commands/general/
+
+## Shared draft release · Ruleset 2
+
+Finish ruleset 1 rooms before updating. Deploy the Worker with `npm run rooms:deploy` and publish the matching GitHub Pages files. Refresh each device and create a new room. Existing ruleset 1 rooms require the earlier release. Local JSON saves migrate separately.
+
+Each seat receives the public resource rows, including a pioneer's temporary third option, plus the two public Crown Commissions and current progress. Only the active player can submit a draft choice. The Worker hides all future resource draws and the Commission deck. It awards Standing, checks victory and handles replacements during normal actions without additional polling.

@@ -29,29 +29,51 @@ The land is inhabited; it is new to the explorers’ kingdom, not uninhabited. T
 
 One troop per player. Five cards in hand. Standard troops begin each turn with zero Energy. Cards generate Energy, pooled for the turn. Moving along an edge, entering a tile, exiting a tile, and converting one card at base each cost 1 Energy. Unspent Energy expires at turn end. Mountains are impassable and edges between two mountain/hazard tiles are blocked. The central encampment has unrestricted occupancy. Other vertices hold one troop.
 
-Resource sites grant one card per player into the discard pile. Cards can be played from hand or permanently converted from hand, discard, or draw deck at home. Inventory travels with the troop. Standing is secure. Defeat returns the same troop home, removes carried treasure, preserves its upgrade and deck, and ends the turn with normal hand cleanup.
+Each player can draft one card into their discard pile per resource site while stock lasts. Cards can be played from hand or permanently converted from hand, discard, or draw deck at home. Inventory travels with the troop. Standing is secure. Defeat returns the same troop home, removes carried treasure, preserves its upgrade and deck, and ends the turn with normal hand cleanup.
 
 Cleared hazards stay cleared globally and no longer trigger combat. Every tile exit costs 1 Energy, including cleared forests; there are no free exits or once-per-turn trail benefits to track. Cleared terrain still blocks the same edges.
 
-Training Camps grant the Fighter bonus (+1 Power and +1 Health) while owned. First claim is free after entering. Taking an owned Camp costs 2 paid to the supply, using carried treasure. Each player owns at most one. Ownership survives defeat. Camps never grant Energy.
+Training Camps grant the Fighter bonus (+1 Power and +1 Health) while owned. First claim is free after entering. Taking an owned Camp costs 3 carried treasure paid to the supply. Each player owns at most one. Ownership survives defeat. Camps never grant Energy.
 
-Recruitment Sites grant the Scout bonus (+1 Energy per turn). Training Camps grant the Fighter bonus (+1 Power and +1 Health). These bonuses are independent and can both be held: combined stats are 2 Power, 3 Health, and 1 automatic Energy.
+Recruitment Sites grant the Scout bonus (+1 Energy per turn and +1 Speed). Training Camps grant the Fighter bonus (+1 Power and +1 Health). These bonuses are independent and can both be held: combined stats are 2 Power, 3 Health, and 1 automatic Energy.
 
 ## Provisional implementation choices
 
 The default test map has 19 flowers (133 hexes) and the full map has 37. The former seven-flower size remains supported by the engine for older saves. Geometry follows the uploaded HTML's offset basis (-3,1) and (-2,3). Wilderness content distribution is simplified and uses repeated Forage, Camp, Recruit, Guild and Mine flowers rather than the design document's 25-flower draw pool. Mines in the small map permit frontier testing without long journeys.
 
-The current victory target is 50 Standing. Twenty card definitions are provided: fourteen starter/exploration cards and six single-use market cards (see rosters below). The starting deck is five Wander, two Strike, and three Barter. The shared market offers two consumables from a finite six-card deck, one copy of each unique market card. Recruitment costs 3 and grants the Scout bonus. All purchases and site fees use carried treasure. These prices and selection rules are scaffolding.
+Players start with six Wander, two Strike and two Barter. Two Marketplace offers come from eight single-use cards. Both Training Camps and Recruitment Sites are free for their first owner and cost 3 carried treasure to take over. Ownership bonuses apply immediately. Guardian Speed is 2, 3 or 4 by tier. Higher Speed strikes first and ties use a coin flip. Power and Health bonuses last through the turn. The carry limit is 20 treasure.
 
-Camp upgrades affect the current turn on first acquisition and future turns while held. Recruit Energy changes affect remaining actions immediately. Encounter monsters have Speed 2 like troops, so a seeded coin flip determines initiative. Dark encounters use 1 Power/3 Health and award 2 treasure. Black encounters use 3 Power/6 Health and award 5. Played Power and Health last through the turn. Loot beyond capacity is discarded in this prototype. Treasure lost on defeat is removed.
+## Shared face-up draft
+
+During setup, shuffle the three finite resource piles separately. Deal two cards face up beside each pile. All sites of the same type share one row. These six cards come from the printed stock. The Crown Commissions and the rows are public before hut selection.
+
+On your first harvest of each individual site, take one card from the corresponding row into your discard pile. If you are the first explorer of that site, reveal a third card from the reserve before choosing, if one remains. Leave every unchosen card face up. Immediately fill empty spaces from the reserve until two cards are showing or the reserve runs out. Keep duplicate copies. If only one card remains, take it automatically. An empty row still records exploration. Never reshuffle a resource pile.
+
+## Crown Commissions
+
+Shuffle the seven Commission cards. Reveal two alongside the resource rows. The first player to meet a face-up objective gains its Standing immediately, including during a turn that ends in defeat. Resolve a mandatory draft before awarding its Standing. A player can claim both commissions with one action. Claim each only once per appearance. Mark a claimed card until cleanup. Reaching 50 ends the game immediately.
+
+| Commission | Requirement | Standing |
+| --- | --- | ---: |
+| Secure the Frontier | Defeat two guardians of any tier in one turn | 2 |
+| Establish Relations | Explore a Guild | 2 |
+| Royal Expedition | Pioneer a Mine | 3 |
+| Supply the Encampment | Convert at least 10 carried treasure at your own hut in a single conversion | 2 |
+| Pathfinder | Reveal at least two new flowers in one turn after setup | 2 |
+| Military Presence | Gain ownership of a Training Camp, including a takeover or Seize Control | 1 |
+| Master Explorer | Explore sites of two different resource types in one turn | 3 |
+
+Personal first harvests count for exploration goals even when another player pioneered the site. Arcane Passage can qualify. Setup scouting, repeat visits, card conversions and remote treasure conversions do not advance these goals.
+
+At turn end, including defeat or an extra turn, discard claimed commissions and any that no player can still complete. Refill to two, skipping impossible draws. Reshuffle the Commission discard pile as needed. Clear turn progress. No objective expires just for being difficult. Players can track the two objectives with the cards themselves and a marker on a partially completed goal.
 
 ## Next implementation work
 
-Starting draft and Key Cards, finite resource decks and trailblazer top-three selection, equipment and non-treasure items, Bounties, dropped loot, richer troop rosters, and more capable bots remain to implement. There is no claim that these placeholder cards or bots establish balance. Full-board travel and deadlocks need broader playtesting.
+Starting deck draft and Key Cards, equipment and non-treasure items, Bounties, dropped loot, richer troop rosters, and more capable bots remain to implement. There is no claim that these placeholder cards or bots establish balance. Full-board travel and deadlocks need broader playtesting.
 
 ## Tabled design systems
 
-Multiple troops, roaming monsters, raiding and defenses, Cave/Chest/Artifact, Clock and day/night events, fog of war, and the proposed rival-progress commission bonus.
+Multiple troops, roaming monsters, raiding and defenses, Cave/Chest/Artifact, Clock and day/night events, and the proposed rival-progress commission bonus.
 
 ## Combat preparation window
 
@@ -90,11 +112,11 @@ Focus has been merged into Energy. Only the Scout bonus from an owned Recruitmen
 | Ancient Blessing | +6 Energy, +5 Power/+5 Health, +3 Speed | 10 | Mine · 2 copies |
 | Relic | Destroy: +20 treasure | 25 | Mine · 2 copies |
 
-The starting deck has 10 cards; draw five at turn cleanup. Resource piles are finite and shared: 20 Foraging, 20 Guild, and 6 Mine cards, with no refill. Common (green) means three copies, uncommon (blue) means two, and rare (red) means one. Each resource tile can be harvested once per player. Its first harvest offers the pioneer choice of two cards, taking one and leaving the other on top. Played reusable cards enter discard but are excluded from reshuffling until turn end. Unplayed cards are discarded at cleanup.
+The starting deck has 10 cards; draw five at turn cleanup. Resource piles are finite and shared: 20 Foraging, 20 Guild, and 6 Mine cards, with no refill. Common (green) means three copies, uncommon (blue) means two, and rare (red) means one. Each resource tile can be harvested once per player. Choose one of two face-up cards, or one of three when pioneering if stock permits. Played reusable cards enter discard but are excluded from reshuffling until turn end. Unplayed cards are discarded at cleanup.
 
 Transmute draws before choosing a discard, allowing the newly drawn card as a target. Supply Cache discards first; Recycle destroys another hand card first. Recycle cannot be played alone. If Transmute has no card to draw or discard, it completes the possible effects without opening an empty choice. Card bonuses last for the turn; combat Health resets for each encounter. Treasure persists between turns up to carrying capacity 20, is lost on defeat, and can be spent or freely converted to Standing at base. Card conversion costs 1 Energy per card, from any owned zone, and shuffles the draw deck. Generated bonuses remain if a played card is converted or destroyed. Trinket, Relic, and market cards are destroyed on use. New games use the revised starter and copy counts; older saves retain their finite piles and decks while using updated card effects.
 
-Explored is a rules term for a resource tile (Foraging Site, Guild, or Mine) harvested by any player. Guilds explored by you are those harvested by your own troop. Visibility alone does not count. Harvesting an exhausted pile records exploration without awarding a card. Arcane Passage selects any explored Guild tile center from anywhere outside combat, with no Energy cost. A Guild explored only by another player is a valid destination; arriving harvests it for you, granting the usual top card into discard if stock remains. The pioneer bonus has already been claimed. Returning to a Guild explored by you grants no additional card. Teleporting to the current explored Guild is permitted. Leaving still costs 1 Energy. Passage is unavailable during combat preparation.
+Explored is a rules term for a resource tile (Foraging Site, Guild, or Mine) harvested by any player. Guilds explored by you are those harvested by your own troop. Visibility alone does not count. Harvesting an exhausted pile records exploration without awarding a card. Arcane Passage selects any explored Guild tile center from anywhere outside combat, with no Energy cost. A Guild explored only by another player is a valid destination; arriving harvests it for you, offering the shared Guild draft if stock remains. The pioneer bonus has already been claimed. Returning to a Guild explored by you grants no additional card. Teleporting to the current explored Guild is permitted. Leaving still costs 1 Energy. Passage is unavailable during combat preparation.
 
 The victory target is 50 Standing. A Relic converts for 25 Standing, half the target. Existing saves keep the victory target recorded when they were created; start a new game to use 50.
 
@@ -205,7 +227,7 @@ The forest-clearing Energy reward remains unchanged: entering and exiting a fres
 
 ## Campfires and board size
 
-Historical layout (superseded by Map pacing revision below): six Foraging flowers with one Campfire each. While on a Campfire, spend 1 Energy to destroy one card from hand or discard. Each player can use each Campfire once. This gives no Standing. Normal movement costs apply, and effects from a card already played this turn remain active. The 37-flower board is parked as an expansion candidate. Existing large-map saves can still load.
+Each of the eight Foraging flowers has one Campfire. Once per Campfire, each player on the tile may destroy one card from their hand or discard pile for free, even at zero Energy. This gives no Standing. Effects from a card already played this turn remain active. Entering and exiting each cost 1 Energy. The 37-flower board is parked as an expansion candidate. Existing large-map saves can still load.
 
 Future forest encounters may offer different monsters within the same terrain tier. Some victories will reward Energy and others will not, so a route through uncleared forests should not guarantee an Energy refund.
 
@@ -280,7 +302,7 @@ deck growth, time to victory and treasure availability in human playtests.
 
 ### Digital presentation — resource choice and mobile camera
 
-Pioneer rewards remain mandatory in the rules engine: selecting a card is the
+Whenever a draft offers multiple cards, selecting a card is the
 only legal game action until the pending choice is resolved. Escape or Hide
 temporarily closes the digital reward dialog without changing the game state,
 and a persistent Choose resource card control restores the same choice.
@@ -304,8 +326,7 @@ six unclaimed encampment huts. Players draw their starting hands after all
 huts are chosen, and the last hut selector plays first. Subsequent turns
 follow clockwise around the occupied huts of the encampment, skipping empty
 huts; a round advances when that order wraps.
-The setup reveals no card resources, grants no rewards, and does not count as
-harvesting. No starting resource compensation.
+Opening flower reveals grant no rewards and do not count as harvesting or toward Pathfinder. The public draft and commissions are visible throughout setup.
 
 The website automates the dice and highlights eligible flowers/huts; only the
 current selector may act, and online reveals are public. New games and online

@@ -21,7 +21,7 @@ test("pioneer choice opens, Escape hides it, re-render preserves dismissal, and 
   h.controller.update(key,()=>populated++);
   assert.equal(h.dialog.open,false);assert.equal(populated,1);
   assert.deepEqual(s,old);
-  assert.deepEqual(legalActions(s),[{type:"chooseHarvest",index:0},{type:"chooseHarvest",index:1}]);
+  assert.deepEqual(legalActions(s),[{type:"chooseHarvest",index:0},{type:"chooseHarvest",index:1},{type:"chooseHarvest",index:2}]);
   assert.throws(()=>applyAction(s,{type:"end"}),/Illegal action/);
   assert.throws(()=>applyAction(s,{type:"exit",to:tile.vertices[0]}),/Illegal action/);
   h.reopen.onclick();assert.equal(h.dialog.open,true);

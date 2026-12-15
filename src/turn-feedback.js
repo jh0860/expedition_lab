@@ -7,7 +7,7 @@ export function effectMessages(before,after,action) {
   const found=(after.revealedFlowers||[]).filter(id=>!(before.revealedFlowers||[]).includes(id));
   if(found.length)return {title:"Land charted",lines:found.map(id=>`${siteNames[after.board.tiles[id].type]} discovered`)};
   const amount=(value,label)=>{if(value>0)lines.push(`+${value} ${label}`);};
-  if(action.type === "campfireDestroy")return {title:"Campfire",lines:[`Destroyed ${cards[p[action.zone][action.index]].name}`, "−1 Energy"]};
+  if(action.type === "campfireDestroy")return {title:"Campfire",lines:[`Destroyed ${cards[p[action.zone][action.index]].name}`]};
   if(action.type === "play") {
     const card=cardEffect(cards[p.hand[action.index]],action);
     amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health"); amount(card.speed || 0,"Speed");

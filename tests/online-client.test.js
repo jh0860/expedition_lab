@@ -1,3 +1,4 @@
+import {ruleset} from "../src/room-version.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {setupOnline,pollDelay} from "../src/online-client.js";
@@ -40,7 +41,7 @@ test("join with only a room code reports the missing server next to the join but
 });
 test("invitation fills the endpoint and code, and joins a real two-seat local room even with storage unavailable",async t=>{
   const service=createLocalRoomService();
-  const host=await service(new Request("http://localhost/rooms",{method:"POST",body:JSON.stringify({capacity:2,name:"Laptop"})})).then(r=>r.json());
+  const host=await service(new Request("http://localhost/rooms",{method:"POST",body:JSON.stringify({capacity:2,name:"Laptop",ruleset})})).then(r=>r.json());
   const invite="https://example.com/expedition_lab/?server="+encodeURIComponent("https://example.workers.dev")+"&room="+host.code;
   const h=harness(t,{url:invite,storageUnavailable:true,fetcher:(url,options)=>service(new Request(url,options))});
   await Promise.resolve();
@@ -51,7 +52,7 @@ test("invitation fills the endpoint and code, and joins a real two-seat local ro
   await h.node("online-join").onclick();
   assert.equal(h.node("online-lobby").hidden,false);
   assert.match(h.node("online-message").textContent,/2\/2 joined/);
-  const snapshot=await service(new Request("http://localhost/rooms/"+host.code,{headers:{Authorization:"Bearer "+host.token}})).then(r=>r.json());
+  const snapshot=await service(new Request("http://localhost/rooms/"+host.code+"?ruleset="+ruleset,{headers:{Authorization:"Bearer "+host.token}})).then(r=>r.json());
   assert.equal(snapshot.roster[1].name,"Phone");
 });
 test("network failure or unsupported endpoint leaves an actionable error, and Enter submits the room code",async t=>{
@@ -69,7 +70,7 @@ test("network failure or unsupported endpoint leaves an actionable error, and En
 
 test("the published default server lets a fresh guest join with only the room code",async t=>{
   const service=createLocalRoomService();
-  const host=await service(new Request("http://localhost/rooms",{method:"POST",body:JSON.stringify({capacity:2,name:"Laptop"})})).then(r=>r.json());
+  const host=await service(new Request("http://localhost/rooms",{method:"POST",body:JSON.stringify({capacity:2,name:"Laptop",ruleset})})).then(r=>r.json());
   let requested;
   const h=harness(t,{fetcher:(url,options)=>{requested=url;return service(new Request(url,options));}});
   assert.equal(defaultRoomServer,"https://expedition-lab-rooms.jh0860.workers.dev");
@@ -111,7 +112,7 @@ test("after Step away a fresh tab can resume without a second join, and host del
   await h.node("online-create").onclick();
   const {code,token}=JSON.parse([...h.disk.values()][0]);
   assert.ok(!h.node("online-invite").value.includes(token));
-  const guest=await service(new Request(defaultRoomServer+"/rooms/"+code+"/join",{method:"POST",body:"{}"})).then(r=>r.json());
+  const guest=await service(new Request(defaultRoomServer+"/rooms/"+code+"/join",{method:"POST",body:JSON.stringify({ruleset})})).then(r=>r.json());
   await h.events.visibilitychange();
   await h.node("online-start").onclick();
   await h.node("online-pause").onclick();
@@ -128,7 +129,7 @@ test("after Step away a fresh tab can resume without a second join, and host del
   await h.node("online-end").onclick();assert.equal(h.disk.size,1);
   globalThis.confirm=()=>true;
   await h.node("online-end").onclick();assert.equal(h.disk.size,0);
-  assert.equal((await service(new Request(defaultRoomServer+"/rooms/"+code,{headers:{Authorization:"Bearer "+guest.token}}))).status,404);
+  assert.equal((await service(new Request(defaultRoomServer+"/rooms/"+code+"?ruleset="+ruleset,{headers:{Authorization:"Bearer "+guest.token}}))).status,404);
 });
 test("version mismatch stops polling and preserves the saved seat",async t=>{
   let now=1700000000000;
@@ -151,8 +152,8 @@ test("a visible client advances a substitute, then stops when its owner reclaims
   await h.node("online-create").onclick();
   const code=h.node("online-room-code").textContent;
   const link=defaultRoomServer+"/rooms/"+code;
-  const guest=await service(new Request(link+"/join",{method:"POST",body:"{}"})).then(r=>r.json());
-  const guestPost=op=>service(new Request(link+"/"+op,{method:"POST",headers:{Authorization:"Bearer "+guest.token},body:"{}"})).then(r=>r.json());
+  const guest=await service(new Request(link+"/join",{method:"POST",body:JSON.stringify({ruleset})})).then(r=>r.json());
+  const guestPost=op=>service(new Request(link+"/"+op,{method:"POST",headers:{Authorization:"Bearer "+guest.token},body:JSON.stringify({ruleset})})).then(r=>r.json());
   await h.events.visibilitychange();
   await h.node("online-start").onclick();
   await guestPost("pause");

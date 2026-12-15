@@ -1,3 +1,4 @@
+import {ruleset} from "../src/room-version.js";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {once} from "node:events";
@@ -12,7 +13,7 @@ test("separate HTTP clients create, join, start, play, reconnect, and cannot dou
   await once(server,"listening");t.after(()=>server.close());
   const base=`http://127.0.0.1:${server.address().port}`;
   const req=async(path,body,token)=>{
-    const response=await fetch(base+path,{method:body===undefined?"GET":"POST",headers:{...(token?{Authorization:`Bearer ${token}`}:{}),...(body!==undefined?{"Content-Type":"application/json"}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});
+    const response=await fetch(base+path+(path.includes("?")?"&":"?")+"ruleset="+ruleset,{method:body===undefined?"GET":"POST",headers:{...(token?{Authorization:`Bearer ${token}`}:{}),...(body!==undefined?{"Content-Type":"application/json"}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});
     assert.equal(response.headers.get("access-control-allow-origin"),"*");
     return {status:response.status,...await response.json()};
   };
@@ -91,7 +92,7 @@ test("separate HTTP clients create, join, start, play, reconnect, and cannot dou
   assert.equal((await req(`/rooms/${newRoom.code}`,undefined,h.token)).status,401);
 });
 
-test("redaction preserves 19 flower outlines and public counts, but hides all uncharted terrain, hidden draws and pioneer options",()=>{
+test("redaction preserves 19 flower outlines and public counts, but hides all uncharted terrain, hidden draws and private player actions",()=>{
   const game=createGame({players:4,seed:199});
   const hidden=Object.keys(game.board.tiles).filter(id=>!isRevealed(game,id));
   const view=projectGame(game,1);
@@ -115,11 +116,11 @@ test("redaction preserves 19 flower outlines and public counts, but hides all un
 test("deck-conversion indices use sorted inventory, then map to the actual server card",async()=>{
   const game=createGame({players:2});game.turn.movement=1;
   game.players[0].deck=["wander","barter","strike"];
-  const room={code:"ABC234",capacity:2,seats:[{name:"A",token:"a".repeat(64)},{name:"B",token:"b".repeat(64)}],revision:5,updated:Date.now(),game};
+  const room={code:"ABC234",ruleset,capacity:2,seats:[{name:"A",token:"a".repeat(64)},{name:"B",token:"b".repeat(64)}],revision:5,updated:Date.now(),game};
   const storage={get:async k=>k==="room"?room:undefined,put:async(k,v)=>{if(k==="room")Object.assign(room,v);},delete:async()=>{}};
   const action=actionsFor(game,0).find(a=>a.type==="deposit"&&a.zone==="deck"&&a.index===0);
   assert.ok(action);
-  const response=await handleRoom(storage,new Request("http://local/ABC234/action",{method:"POST",headers:{Authorization:"Bearer "+"a".repeat(64)},body:JSON.stringify({revision:5,action})}),"ABC234","action");
+  const response=await handleRoom(storage,new Request("http://local/ABC234/action",{method:"POST",headers:{Authorization:"Bearer "+"a".repeat(64)},body:JSON.stringify({ruleset,revision:5,action})}),"ABC234","action");
   assert.equal(response.status,200);
   assert.ok(!room.game.players[0].deck.includes("barter"));
   assert.equal(room.game.players[0].bank,1);

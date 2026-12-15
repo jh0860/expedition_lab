@@ -294,3 +294,60 @@ summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid
 #online-end {color:#ffd7c8;background:var(--grain),#692f26;}
 #online-reclaim,#online-saved button:first-child {color:#ffdfa1;border-color:#bea276;}
 #online-lobby h3 {margin-bottom:6px;}
+
+/* Each public pile and commission is visible without opening a player hand. */
+#open-public {width:100%;color:#f3d691;margin:6px 0 2px;padding:6px 2px;}
+#public-summary {display:block;width:100%;padding:9px;text-align:left;margin:0 0 12px;font:14px/1.3 Georgia,serif;background:var(--grain),#2b2d25;border:2px ridge #938567;}
+.royal-label {display:block;font-weight:bold;color:#f0cc83;font-size:16px;}
+.royal-label small,#draft-piles small {float:right;font:normal 13px/1.5 Georgia,serif;color:#c4b592;}
+#orders,#full-orders {display:grid;gap:6px;margin:7px 0 10px;}
+.royal-order {padding:8px 10px;background:var(--grain),linear-gradient(115deg,#5a412d,#3c3027);border:1px solid #9c8053;border-left:3px solid #cf9951;box-shadow:inset 0 0 8px #120e0b70;}
+.royal-order strong {color:#ffe3a8;}
+.royal-order b {float:right;color:#ffda77;padding-left:4px;}
+.royal-order > span {display:block;color:#e1d1b3;margin-top:3px;}
+.royal-order.fulfilled {border-color:#80956b;background:var(--grain),#36442c;}
+#draft-summary {display:grid;font-size:13px;margin-top:5px;}
+#draft-summary .draft-line {display:grid;grid-template-columns:55px 1fr;border-top:1px solid #685e46;padding:5px 0;color:#e4d6b5;}
+#draft-summary strong {color:#c9b384;}
+#public-table {width:min(1150px,96vw);max-height:93dvh;color:#e2d2ad;background:var(--grain),#2a2e25;border:4px ridge #9c8c68;padding:0 18px 16px;overflow:auto;overscroll-behavior:contain;font:16px/1.35 Georgia,serif;}
+#public-table::backdrop {background:#0b0805ce;}
+#public-table header {display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:2;padding:12px 0;background:var(--grain),#2a2e25;}
+#public-table :is(h2,h3) {margin:0;color:#f2cf85;}
+#public-table p {margin:7px 0 13px;}
+#full-orders {grid-template-columns:1fr 1fr;}
+#draft-piles {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+#draft-piles section {min-width:0;padding:8px;background:#14151055;border-top:1px solid #857956;}
+.draft-faces {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;}
+.draft-faces .game-card {display:flex;flex-direction:column;width:100%;min-width:0;aspect-ratio:auto;margin:0;}
+.draft-faces .card-art {height:clamp(76px,9vw,113px);flex:none;}
+.draft-faces .card-rules {flex:auto;font-size:13px;}
+:is(#draft-piles,#harvest-cards) .card-title {white-space:normal;overflow-wrap:anywhere;height:auto;line-height:1.1;}
+#harvest.three-choices {width:min(730px,96vw);}
+.three-choices #harvest-cards {grid-template-columns:repeat(3,minmax(0,1fr));}
+#harvest-cards .game-card {height:auto;aspect-ratio:auto;}
+#harvest-cards .card-rules {font-size:14px;}
+#harvest-cards .game-card:hover,#harvest-cards .game-card:focus-visible {border-color:#eac474;}
+@media(max-width:1020px) {
+  #draft-piles {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:700px),(max-height:500px) and (max-width:950px) {
+  #phone-tools button {font-size:12px;padding-inline:5px;line-height:1.1;}
+  #phone-tools #phone-public {color:#f3d691;}
+  #phone-status {font-size:13px;white-space:normal;}
+  #public-table {padding:0 9px 12px;font-size:14px;}
+  #public-table h2 {font-size:18px;}
+  #public-table header button {padding:8px;min-height:40px;}
+  #draft-piles,#full-orders {grid-template-columns:1fr;}
+  #draft-piles section {padding:6px 0;}
+  .draft-faces .card-title {font-size:13px;}
+}
+@media(max-width:570px) {
+  #harvest.three-choices {padding:10px;}
+  .three-choices #harvest-cards {grid-template-columns:1fr;}
+  .three-choices #harvest-cards .game-card {display:grid;grid-template-columns:27% minmax(0,1fr) auto;grid-template-rows:auto auto;min-height:0;gap:3px;padding:4px;border-width:4px;}
+  .three-choices #harvest-cards .card-art {grid-row:1/3;height:100%;min-height:78px;}
+  .three-choices #harvest-cards .card-title {grid-column:2/3;min-height:25px;}
+  .three-choices #harvest-cards .card-rules {grid-column:2/4;grid-row:2;font-size:13px;min-height:44px;}
+  .three-choices #harvest-cards .card-value {grid-column:3;grid-row:1;gap:4px;}
+  .three-choices .harvest-select {display:none;}
+}
