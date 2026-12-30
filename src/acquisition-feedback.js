@@ -1,5 +1,5 @@
 import {commissionAwards} from "./commissions.js";
-import {resources} from './content.js';
+import {siteNames} from './discovery.js';
 import {cardFace} from './card-hand.js';
 
 // Rewards become acquisitions when awarded, not when pioneer options are
@@ -11,9 +11,9 @@ export function acquiredCards(before,after,action) {
     return id?[{id,player,source:'Marketplace'}]:[];
   }
   const result=[],awards=commissionAwards(before,after);
-  for(const pile of Object.keys(resources)) {
+  for(const pile of Object.keys(before.resourceDecks)) {
     const previous=before.resourceTaken[pile].length;
-    for(const id of after.resourceTaken[pile].slice(previous))result.push({id,player,...(awards.length?{awards}:{}),source:{forage:'Foraging Site',guild:'Guild',mine:'Mine'}[pile]});
+    for(const id of after.resourceTaken[pile].slice(previous))result.push({id,player,...(awards.length?{awards}:{}),source:siteNames[pile]});
   }
   return result;
 }

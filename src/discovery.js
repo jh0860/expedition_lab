@@ -24,4 +24,4 @@ export function revealAtVertex(state,vertex){
 export function isFrontier(state,vertex){
  return Boolean(state.config.fog && [...(flowerIndex(state.board).byVertex.get(vertex)||[])].some(id=>!state.revealedFlowers.includes(id)) && state.board.vertices[vertex].tiles.some(id=>isRevealed(state,id)));
 }
-export const siteNames={market:'Encampment',forage:'Foraging Site',guild:'Guild',mine:'Mine',training:'Training Camp',recruit:'Recruitment Site'};
+export const siteNames={market:'Encampment',forage:'Foraging Site',guild:'Guild',mine:'Mine',ruins:'Ruins',dark:'Foraging flower',training:'Training Camp',recruit:'Recruitment Site'};

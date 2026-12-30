@@ -5,8 +5,8 @@ import {createGame,applyAction} from './game-fixture.js';
 import {describeCard} from '../src/card-hand.js';
 test('source-based conversion values apply to every card from every owned zone, preserving exceptions and costs',()=>{
  const expected={wander:1,strike:1,barter:1};
- for(const [pile,ids] of Object.entries(resources))for(const id of ids)expected[id]={forage:1,guild:2,mine:10}[pile];
- for(const id of marketDeck)expected[id]=5;
+ for(const [pile,ids] of Object.entries(resources))for(const id of ids)expected[id]={forage:1,guild:2,mine:10,ruins:10}[pile];
+ for(const id of marketDeck)expected[id]=cards[id].cost;
  expected.trinket=7;expected.relic=25;
  assert.deepEqual(Object.keys(expected).sort(),Object.keys(cards).sort());
  for(const [id,value] of Object.entries(expected)) {

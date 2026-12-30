@@ -5,7 +5,7 @@ import { cards, playerStats, marketDeck } from "../src/content.js";
 
 for (const [id, cash, value] of [["trinket", 5, 7], ["relic", 20, 25]]) {
   test(`${id} can be destroyed for carried treasure or converted for full Standing`, () => {
-    let s = createGame();
+    let s = createGame({seed:1}); // No Supply commission
     s.players[0].hand = [id];
     s = applyAction(s, { type: "play", index: 0 });
     assert.equal(s.players[0].treasure, cash);
@@ -18,7 +18,7 @@ for (const [id, cash, value] of [["trinket", 5, 7], ["relic", 20, 25]]) {
     assert.equal(s.players[0].bank, cash);
     assert.equal(s.turn.movement, 0);
     const finiteMarket = [...s.market.deck, ...s.market.offers.filter(Boolean), ...s.market.deposited, ...s.destroyed.filter(x => marketDeck.includes(x))];
-    assert.equal(finiteMarket.length, 8);
+    assert.equal(finiteMarket.length, 7);
     s = createGame();
     s.players[0].hand = [id];
     s.turn.movement = 1;

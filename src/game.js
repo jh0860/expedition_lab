@@ -11,6 +11,7 @@ import {
   isExplored,
   resourceStock,
   legacyResourceStock,
+  previousResourceStock,
   cardEffect,
   combatOdds,
   startingDeck,
@@ -52,7 +53,7 @@ export function playedCardIndices(state) {
 function draw(state, p, count = Math.max(0, 5 - p.hand.length)) {
   for (let i = 0; i < count; i++) {
     if (!p.deck.length) {
-      const held=protectedDiscardIndices(state,p), eligible=p.discard.filter((_,index)=>!held.has(index));
+      const held=p===state.players[state.active] ? protectedDiscardIndices(state,p) : new Set(), eligible=p.discard.filter((_,index)=>!held.has(index));
       p.discard=p.discard.filter((_,index)=>held.has(index));
       p.deck=shuffle(state,eligible);
     }
@@ -105,7 +106,7 @@ export function createGame(options = {}) {
     harvested: [],
     resourceDecks: {},
     resourceTaken: {},
-    resourceStockVersion: 2,
+    resourceStockVersion: 3,
     harvestChoice: null,
     discardChoice: null,
     handChoice: null,
@@ -134,7 +135,6 @@ export function createGame(options = {}) {
       discard: [],
       hand: [],
       visited: [],
-      campfiresUsed: [],
       courierReplacements: [],
       extraTurns: 0,
       courierPhase: "invest",
@@ -175,7 +175,7 @@ export function legalActions(s) {
   if (s.encounter) {
     p.hand.forEach((id, index) => {
       if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || cards[id].drawBeforeDiscard || p.hand.length>1)actions.push({type:"play",index});}
-      else if (cards[id].choice) for (const mode of ["energy","power"]) actions.push({type:"play",index,mode});
+      else if (cards[id].choice) for (const mode of Object.keys(cards[id].choice)) actions.push({type:"play",index,mode});
       else if (!cards[id].teleport && !cards[id].seize && !cards[id].returnBase) actions.push({ type: "play", index });
     });
     if(s.encounterEntry)actions.push({type:"flee"});
@@ -189,10 +189,6 @@ export function legalActions(s) {
     if (s.turn.movement > 0)
       for (const vertex of tile.vertices)
         if (!occupied(s, vertex)) add("exit", { to: vertex });
-    if (tile.type === "campfire" && !p.campfiresUsed.includes(tile.id)) {
-      for (const zone of ["hand", "discard"])
-        p[zone].forEach((_, index) => add("campfireDestroy", { zone, index }));
-    }
     if (
       tile.type === "training" &&
       s.owners[tile.id] !== s.active &&
@@ -246,7 +242,7 @@ export function legalActions(s) {
             add("play", { index, tile: tile.id, troop: "scout" });
           } else add("play", { index, tile: tile.id });
         });
-    } else if (cards[id].choice) for (const mode of ["energy","power"]) add("play",{index,mode});
+    } else if (cards[id].choice) for (const mode of Object.keys(cards[id].choice)) add("play",{index,mode});
     else add("play", { index });
   });
   add("end");
@@ -303,14 +299,16 @@ function rewardSite(s, p, tile, say) {
     if(pioneer)s.harvested.push(tile.id);
     const deck=s.resourceDecks[tile.type];
     if(!deck.length){say(`${tile.type} reward pile is exhausted.`);return;}
-    if(deck.length>=2) {
+    // A supply of identical Caches is a mandatory gain with no choice.
+    const fixedMine=tile.type==="mine" && s.resourceStockVersion===3 && resources.mine.length===1;
+    if(deck.length>=2 && !fixedMine) {
       const options=deck.splice(pioneer ? -3 : -2).reverse();
       s.harvestChoice={tile:tile.id,cards:options,pioneer};
       say(`${pioneer ? "pioneered" : "explored"} a ${tile.type} site. Choose one of ${options.length} cards.`);
     } else {
       const id=deck.pop();
       p.discard.push(id);s.resourceTaken[tile.type].push(id);
-      say(`acquired ${cards[id].name}${pioneer ? " (last card in pile)" : ""}.`);
+      say(`acquired ${cards[id].name}${!deck.length ? " (last card in pile)" : ""}.`);
     }
   }
 }
@@ -350,8 +348,9 @@ export function applyAction(state, action) {
   }
   if(action.type === "discardForEnergy") {
     const id=p.hand.splice(action.index,1)[0];p.discard.push(id);
-    s.turn.movement+=2;s.turn.cardEnergy+=2;s.discardChoice.discarded++;
-    say(`discarded ${cards[id].name} for +2 Energy (Unburden).`);
+    const amount=cards.unburden.energyPerDiscard;
+    s.turn.movement+=amount;s.turn.cardEnergy+=amount;s.discardChoice.discarded++;
+    say(`discarded ${cards[id].name} for +${amount} Energy (${cards.unburden.name}).`);
   }
   if(action.type === "finishDiscard")s.discardChoice=null;
   if (action.type === "chooseHarvest") {
@@ -361,7 +360,7 @@ export function applyAction(state, action) {
     s.resourceDecks[type].push(...choice.cards.reverse());
     s.resourceTaken[type].push(id);
     s.harvestChoice=null;
-    say(`drafted ${cards[id].name} from the ${type} pile.`);
+    say(`chose ${cards[id].name} from the ${type} pile.`);
   }
   if (action.type === "move") {
     p.position = action.to;
@@ -466,14 +465,6 @@ export function applyAction(state, action) {
       say(`used Arcane Passage to reach Guild ${tile.id}.`);
       rewardSite(s, p, tile, say);
     }
-  }
-  if (action.type === "campfireDestroy") {
-    const played = action.zone === "discard" && protectedDiscardIndices(s, p).has(action.index);
-    const [id] = p[action.zone].splice(action.index, 1);
-    if (played) s.turn.playedCards.splice(s.turn.playedCards.lastIndexOf(id), 1);
-    s.destroyed.push(id);
-    p.campfiresUsed.push(p.position.slice(2));
-    say(`destroyed ${cards[id].name} at a Campfire.`);
   }
   if (action.type === "deposit") {
     const protectedCard=(action.zone || "hand") === "discard" && protectedDiscardIndices(s,p).has(action.index);
@@ -600,9 +591,41 @@ function chooseBasicBot(s) {
   return { type: "end" };
 }
 
+// Old saves can contain the retired consumable in stock, in a player's
+// possession, or in historical records. Preserve prior scores and turn effects.
+function retireLegacyMarketCard(state) {
+  const retired="strikeItRich";
+  const remove=list=>list.filter(id=>id!==retired);
+  const market=state.market;
+  if(market) {
+    market.deck=remove(market.deck);
+    market.deposited=remove(market.deposited);
+    // Preserve slots emptied by a purchase until normal turn cleanup.
+    market.offers=market.offers.map(id=>id===retired ? market.deck.pop()??null : id);
+  }
+  if(state.destroyed)state.destroyed=remove(state.destroyed);
+  for(const [seat,p] of state.players.entries()) {
+    const held=p.hand.includes(retired);
+    if(!held && !p.deck.includes(retired) && !p.discard.includes(retired))continue;
+    for(const zone of ["hand","deck","discard"])p[zone]=remove(p[zone]);
+    const refund=Math.min(5,Math.max(0,state.config.carry-p.treasure));
+    p.treasure+=refund;
+    state.log.push(`P${seat+1} received ${refund} carried treasure for a retired Marketplace card (carry limit applies).`);
+    if(held) {
+      // Only the active player's played cards are protected from reshuffling.
+      draw(state,p,1);
+      if(seat===state.active && state.handChoice && !p.hand.length &&
+         !(state.handChoice.card==="toss" && playedCardIndices(state).length))state.handChoice=null;
+    }
+  }
+  if(Array.isArray(state.tableHistory))for(const turn of state.tableHistory)
+    if(Array.isArray(turn?.events))for(const event of turn.events)
+      if(event?.card===retired)delete event.card;
+}
+
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -611,6 +634,7 @@ export function loadGame(save) {
     throw Error("Unsupported save.");
   }
   const state = structuredClone(save.state);
+  if(save.version<20)retireLegacyMarketCard(state);
   const seats=state.players.map((_,i)=>i);
   // Older saves have no public history. A broken optional journal must not
   // prevent resuming a valid game.
@@ -638,14 +662,10 @@ export function loadGame(save) {
   }
 
   state.config.fog ??= false;
-  for (const player of state.players) {
-    player.campfiresUsed ??= [];
-    if (!Array.isArray(player.campfiresUsed) ||
-        new Set(player.campfiresUsed).size !== player.campfiresUsed.length ||
-        player.campfiresUsed.some(id => state.board.tiles[id]?.type !== "campfire" || !isRevealed(state, id))) {
-      throw Error("Invalid Campfire history.");
-    }
-  }
+  // Retire old Campfires in place. Grassland has the same travel rules.
+  for (const tile of Object.values(state.board.tiles))
+    if (tile.type === "campfire") tile.type = "grassland";
+  for (const player of state.players) delete player.campfiresUsed;
   if(typeof state.config.fog!=="boolean")throw Error("Invalid discovery setting.");
   if(!state.revealedFlowers){
     if(save.version>=16 && state.config.fog)throw Error("Missing discovery state.");
@@ -669,9 +689,11 @@ export function loadGame(save) {
   state.harvestChoice ??= null;
   state.discardChoice ??= null;
   state.handChoice ??= null;
-  state.resourceStockVersion ??= save.version < 15 ? 1 : 2;
-  if(![1,2].includes(state.resourceStockVersion)) throw Error("Unsupported resource stock version.");
-  const savedStock=state.resourceStockVersion===1 ? legacyResourceStock : resourceStock;
+  state.resourceStockVersion ??= save.version < 15 ? 1 : save.version < 21 ? 2 : 3;
+  if(![1,2,3].includes(state.resourceStockVersion)) throw Error("Unsupported resource stock version.");
+  const savedStock=[null,legacyResourceStock,previousResourceStock,resourceStock][state.resourceStockVersion];
+  if(Object.values(state.board.tiles).some(t=>resources[t.type] && !savedStock[t.type]))
+    throw Error("Resource site has no matching pile.");
   if(state.handChoice) {
     const pending=state.handChoice,card=cards[pending.card];
     if(save.version<15 && pending.card==="recycle" && pending.draw===1)pending.draw=2;
@@ -691,7 +713,7 @@ export function loadGame(save) {
     for(const [type,stock] of Object.entries(savedStock)) {
       const available=[...stock],take=id=>{const i=available.indexOf(id);if(i<0)return false;available.splice(i,1);return true;};
       const owned=[...state.players.flatMap(p=>[...p.hand,...p.deck,...p.discard]),...state.destroyed];
-      state.resourceTaken[type]=owned.filter(id=>resources[type].includes(id)&&take(id));
+      state.resourceTaken[type]=owned.filter(id=>savedStock[type].includes(id)&&take(id));
       if(state.harvestChoice && state.board.tiles[state.harvestChoice.tile]?.type===type) {
         state.harvestChoice.cards=state.harvestChoice.cards.filter(take);
         if(!state.harvestChoice.cards.length)state.harvestChoice=null;
@@ -703,12 +725,12 @@ export function loadGame(save) {
 
   if (!Array.isArray(state.harvested) || state.harvested.some(id=>!resources[state.board.tiles[id]?.type]) ||
       !state.resourceDecks || typeof state.resourceDecks !== "object" || Array.isArray(state.resourceDecks) ||
-      Object.entries(state.resourceDecks).some(([type,deck])=>!resources[type] || !Array.isArray(deck) || deck.some(id=>!resources[type].includes(id))))
+      Object.entries(state.resourceDecks).some(([type,deck])=>!Object.hasOwn(savedStock,type) || !Array.isArray(deck) || deck.some(id=>!savedStock[type].includes(id))))
     throw Error("Invalid resource piles in save.");
   if (state.harvestChoice) {
     const choice=state.harvestChoice, type=state.board.tiles[choice.tile]?.type;
     if(save.version<19)choice.pioneer??=true;
-    if (!resources[type] || typeof choice.pioneer!=="boolean" || !Array.isArray(choice.cards) || ![1,2,3].includes(choice.cards.length) || (!choice.pioneer && choice.cards.length>2) || choice.cards.some(id=>!resources[type].includes(id)) ||
+    if (!Object.hasOwn(savedStock,type) || typeof choice.pioneer!=="boolean" || !Array.isArray(choice.cards) || ![1,2,3].includes(choice.cards.length) || (!choice.pioneer && choice.cards.length>2) || choice.cards.some(id=>!savedStock[type].includes(id)) ||
         state.encounter || !state.harvested.includes(choice.tile) || !state.players[state.active]?.visited.includes(choice.tile) ||
         state.players[state.active]?.position !== `t:${choice.tile}` || !Array.isArray(state.resourceDecks[type]))
       throw Error("Invalid pioneer choice in save.");
@@ -719,14 +741,14 @@ export function loadGame(save) {
     if(count<3)state.resourceDecks.guild.unshift("arcanePassage");
   }
   for(const [type,stock] of Object.entries(savedStock)) {
-    if(!Array.isArray(state.resourceTaken[type]) || state.resourceTaken[type].some(id=>!resources[type].includes(id)) || !Array.isArray(state.resourceDecks[type])) throw Error("Invalid finite resource stock in save.");
+    if(!Array.isArray(state.resourceTaken[type]) || state.resourceTaken[type].some(id=>!savedStock[type].includes(id)) || !Array.isArray(state.resourceDecks[type])) throw Error("Invalid finite resource stock in save.");
     const pending=state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards : [];
     const all=[...state.resourceDecks[type],...state.resourceTaken[type],...pending];
     if(stock.some(id=>all.filter(x=>x===id).length>stock.filter(x=>x===id).length)) throw Error("Resource stock exceeds rarity counts.");
   }
   if (typeof state.knownResourceTop !== "object" || Array.isArray(state.knownResourceTop) ||
       Object.entries(state.knownResourceTop).some(([type, id]) =>
-        !Object.hasOwn(resources, type) || state.resourceDecks[type].at(-1) !== id)) {
+        !Object.hasOwn(savedStock, type) || state.resourceDecks[type].at(-1) !== id)) {
     throw Error("Invalid known resource card.");
   }
   delete state.knownResourceTop;

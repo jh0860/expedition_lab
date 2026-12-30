@@ -1,9 +1,9 @@
 import {commissions} from "./commissions.js";
-import {draftRow} from "./draft.js";
+import {resourceRow,pileLabels} from "./resource-display.js";
 import {cards} from "./content.js";
 import {cardFace} from "./card-hand.js";
 
-const piles={forage:"Foraging",guild:"Guild",mine:"Mine"};
+
 const el=(tag,text,cls)=>{
   const node=document.createElement(tag);
   if(text)node.textContent=text;
@@ -23,25 +23,25 @@ function objective(id,state) {
 
 export function renderPublicTable(state) {
   const $=id=>document.getElementById(id);
-  const rows=Object.entries(piles).map(([type,label])=>({type,label,ids:draftRow(state,type)}));
+  const rows=Object.entries(pileLabels).filter(([type])=>state.resourceDecks[type]).map(([type,label])=>({type,label,ids:resourceRow(state,type)}));
   const offers=state.commissions.offers;
   const signature=JSON.stringify([rows,offers,state.active,state.turn.commission,state.resourceTaken]);
   if($("public-table").dataset.signature===signature)return;
   $("public-table").dataset.signature=signature;
   for(const root of [$("orders"),$("full-orders")])root.replaceChildren(...offers.map(id=>objective(id,state)));
-  $("draft-summary").replaceChildren();
-  $("draft-piles").replaceChildren();
+  $("resource-summary").replaceChildren();
+  $("resource-piles").replaceChildren();
   for(const {type,label,ids} of rows) {
-    const summary=el("span",null,"draft-line");
+    const summary=el("span",null,"resource-line");
     summary.append(el("strong",label),el("span",ids.map(id=>cards[id].name).join(" · ")||"Empty"));
-    $("draft-summary").append(summary);
+    $("resource-summary").append(summary);
     const group=el("section");
     const pending=state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type;
     const total=state.resourceDecks[type].length+(pending?ids.length:0);
     const heading=el("h3",label);
     heading.append(el("small",total+" left"));
     group.append(heading);
-    const faces=el("div",null,"draft-faces");
+    const faces=el("div",null,"resource-faces");
     for(const id of ids) {
       const {fragment,type:style}=cardFace(id);
       const face=el("article",null,"game-card market-card");
@@ -51,6 +51,6 @@ export function renderPublicTable(state) {
     }
     if(!ids.length)faces.append(el("p","Pile exhausted"));
     group.append(faces);
-    $("draft-piles").append(group);
+    $("resource-piles").append(group);
   }
 }

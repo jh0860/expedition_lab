@@ -8,7 +8,7 @@ import {renderActivity,renderJournal} from "../src/turn-strip.js";
 const play={type:"play",index:0};
 const end={type:"end"};
 test("observer sees every public play, actual capped gains and conversions, including consumed cards",()=>{
-  let game=createGame();
+  let game=createGame({seed:1}); // No Supply commission
   game.players[0].hand=["wander","strike","trinket","relic"];
   game.players[0].treasure=18;
   for(let i=0;i<3;i++)game=applyTableAction(game,play);

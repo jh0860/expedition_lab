@@ -4,7 +4,7 @@ export const tileColors = {
   town: "#6a6050",
   forest: "#2a4a22",
   grassland: "#77754b",
-  campfire: "#684430",
+  ruins: "#443048",
   mountain: "#3a3a3a",
   dark: "#1e1a14",
   black: "#0d0d10",
@@ -19,7 +19,7 @@ const iconTypes = {
   town: "TOWN",
   forest: "FOREST",
   grassland: "GRASSLAND",
-  campfire: "CAMPFIRE",
+  ruins: "RUINS",
   mountain: "MOUNTAIN",
   dark: "DARK_FOREST",
   black: "BLACK_FOREST",
@@ -47,26 +47,6 @@ export function drawIcon(ctx, type, x, y, size) {
   const s = size * 0.28;
   ctx.save();
   ctx.translate(x, y);
-  if (type === "CAMPFIRE") {
-    ctx.fillStyle = "#ed9d56";
-    ctx.beginPath();
-    ctx.moveTo(0, -s);
-    ctx.quadraticCurveTo(s * 1.4, s * .65, 0, s * .65);
-    ctx.quadraticCurveTo(-s, s * .55, -s * .38, -s * .35);
-    ctx.quadraticCurveTo(-s * .1, 0, 0, -s);
-    ctx.fill();
-    ctx.strokeStyle = "#dfbf91";
-    ctx.lineWidth = s * .14;
-    ctx.beginPath();
-    ctx.moveTo(-s * .65, s);
-    ctx.lineTo(s * .65, s * .65);
-    ctx.moveTo(s * .65, s);
-    ctx.lineTo(-s * .65, s * .65);
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
   ctx.globalAlpha = 0.72;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -82,6 +62,7 @@ export function drawIcon(ctx, type, x, y, size) {
     RECRUIT: "#70c090",
     MOUNTAIN: "#c0c0c0",
     MINE: "#c8a060",
+    RUINS: "#ffdd94",
     MARKET: "#f0c0b0",
     TOWN: "#f0e0c0",
     CAVE: "#c04040",
@@ -255,6 +236,20 @@ export function drawIcon(ctx, type, x, y, size) {
     ctx.lineTo(-s * 0.02, s * 0.0);
     ctx.closePath();
     ctx.fill();
+  } else if (type === "RUINS") {
+    // Broken pediment with two standing columns and one shattered stump.
+    ctx.globalAlpha = .92;
+    ctx.beginPath();
+    ctx.moveTo(-s, -.46*s);
+    ctx.lineTo(-.12*s, -s);
+    ctx.lineTo(.45*s, -.66*s);
+    ctx.lineTo(.28*s, -.46*s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(-.85*s,-.34*s,.32*s,1.04*s);
+    ctx.fillRect(-.18*s,-.34*s,.32*s,1.04*s);
+    ctx.fillRect(.5*s,.23*s,.32*s,.47*s);
+    ctx.fillRect(-s,.76*s,2*s,.23*s);
   } else if (type === "MINE") {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";

@@ -1,10 +1,10 @@
-const centers = new Set(["market", "forage", "training", "recruit", "guild", "mine", "uncharted-center"]);
 const offsets = [[0,0],[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 
-// Recover each flower from its site center, including boards in existing saves.
+// The center lattice uses (-3,1) and (-2,3). Only its points have q+3r
+// divisible by seven. This works for off-center sites, fog and old saves.
 // Only edges used by one of its seven tiles belong to the outer silhouette.
 export function flowerOutlines(board) {
-  return Object.values(board.tiles).filter(t => centers.has(t.type)).map(center => {
+  return Object.values(board.tiles).filter(t => (t.q + 3*t.r) % 7 === 0).map(center => {
     const tiles = offsets.map(([dq,dr]) => board.tiles[`${center.q+dq},${center.r+dr}`]);
     if (tiles.some(t => !t)) return null;
     const edges = new Map();

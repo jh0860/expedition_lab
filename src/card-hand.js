@@ -1,42 +1,17 @@
-import { cards } from "./content.js";
+import { cards,stockCopies } from "./content.js";
 import { cardArtwork } from "./card-art.js";
 
-function identity(card) {
-  if (card.treasure || card.name === "Trinket" || card.name === "Relic") return "treasure";
-  if (card.choice) return "energy";
-  if (card.teleport || card.returnBase || card.discardAny || card.extraTurn || card.seize || card.remoteBanking) return "arcane";
-  if (card.movement) return "energy";
-  if (card.power) return "power";
-  if (card.health) return "health";
-  if (card.draw) return "arcane";
-  return "coin";
-}
+import {cardArtType, describeCard} from "./card-rules.js";
+export {describeCard};
+
 function textElement(tag, className, text) {
   const el = document.createElement(tag);
   el.className = className;
   el.textContent = text;
   return el;
 }
-export function describeCard(card) {
-  if(card.drawBeforeDiscard)return [`Gain ${card.treasure} carried treasure.`, `Draw ${card.draw} card.`, "Discard a card from your hand."];
-  const lines = ["movement", "power", "health", "speed"].filter(k => card[k]).map(k =>
-    `+${card[k]} ${k === "movement" ? "Energy" : k[0].toUpperCase() + k.slice(1)}`);
-  if (card.choice) lines.push("Choose one: +1 Energy or +1 Power and +1 Health.");
-  if (card.discardHand) lines.push("Discard a card from your hand.");
-  if (card.discardAny) lines.push("Discard any number of cards from your hand. +2 Energy for each card discarded.");
-  if (card.returnBase) lines.push("Return to your home hut.");
-  if (card.destroyHand) lines.push(card.destroyPlayed ? "Destroy a card from your hand or cards played this turn, including Toss." : "Destroy another card from your hand.");
-  if (card.teleport) lines.push("Move to any explored Guild.");
-  if (card.extraTurn) lines.push("Take an extra turn after this turn ends.");
-  if (card.draw) lines.push(`Draw ${card.draw} card${card.draw === 1 ? "" : "s"}.`);
-  if (card.treasure) lines.push(`Gain ${card.treasure} carried treasure.`);
-  if (card.seize) lines.push("Take ownership of any Recruitment Site or Training Camp.");
-  if (card.singleUse || card.destroyOnPlay) lines.push("Destroy this card after use.");
-  if (card.remoteBanking) lines.push("Convert treasure and cards anywhere this turn. Pay normal conversion costs.");
-  return lines;
-}
 export function cardFace(id) {
-  const card = cards[id], type = identity(card);
+  const card = cards[id], type = cardArtType(card);
   const fragment = document.createDocumentFragment();
   fragment.append(textElement("span", "card-title", card.name));
   const art = document.createElement("span");
@@ -48,7 +23,7 @@ export function cardFace(id) {
   fragment.append(rules);
   const footer = textElement("span", "card-value", "");
   const rarity=textElement("span",`card-rarity rarity-${card.rarity}`,"");
-  rarity.setAttribute("role","img"); rarity.setAttribute("aria-label",`${card.rarity} rarity`); rarity.title=`${card.rarity[0].toUpperCase()+card.rarity.slice(1)} · ${ {common:3,uncommon:2,rare:1}[card.rarity]} copies in resource stock (starter deck unchanged)`;
+  rarity.setAttribute("role","img"); rarity.setAttribute("aria-label",`${card.rarity} rarity`); rarity.title=`${card.rarity[0].toUpperCase()+card.rarity.slice(1)} · ${stockCopies(id)} ${card.copies===1?"copy":"copies"}${card.source==="starter"?" per player":""}`;
   footer.append(rarity,textElement("strong", "", `${card.value}`));
   footer.setAttribute("aria-label", `Conversion value: ${card.value} Standing`);
   footer.title = `Convert for ${card.value} Standing`;

@@ -6,7 +6,7 @@ import {cards} from "./content.js";
 import {siteNames} from "./discovery.js";
 import {turnSummary} from "./turn-feedback.js";
 
-const terrain={...siteNames,town:"Hut",forest:"Forest",dark:"Dark Forest",black:"Black Forest",grassland:"Grassland",campfire:"Campfire"};
+const terrain={...siteNames,town:"Hut",forest:"Forest",dark:"Dark Forest",black:"Black Forest",grassland:"Grassland"};
 export const metrics={energy:"Energy",power:"Power",health:"Health",speed:"Speed",treasure:"Treasure",standing:"Standing"};
 export function totals(state) {
   const {energy,power,health,speed,treasure}=turnSummary(state);
@@ -35,7 +35,6 @@ function publicEvent(before,action,after) {
     case "deposit": event.label="Converted "+cards[p[action.zone||"hand"][action.index]].name;break;
     case "buy": event.label="Bought "+cards[before.market.offers[action.index]].name;break;
     case "chooseHarvest": event.label="Chose "+cards[before.harvestChoice.cards[action.index]].name;break;
-    case "campfireDestroy": event.label="Destroyed a card at a Campfire";break;
     case "choosePlayedCard": event.label="Destroyed "+cards[p.discard[action.index]].name;break;
     case "chooseHandCard": event.label=before.handChoice.kind==="destroy"?"Destroyed a card":"Discarded a card";break;
     case "discardForEnergy": event.label="Discarded for Energy";break;
@@ -44,6 +43,8 @@ function publicEvent(before,action,after) {
     default: return;
   }
   if(after.harvestChoice)event.label+=" · choosing a reward";
+  else if(action.type==="enter" && next.discard.length>p.discard.length)
+    event.label+=" · gained "+cards[next.discard.at(-1)].name;
   else if(after.encounter&&action.type==="enter")event.label+=" · in combat";
   for(const award of commissionAwards(before,after))event.label+=" · ♛ "+award.name;
   const start=totals(before);

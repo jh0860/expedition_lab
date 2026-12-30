@@ -54,16 +54,16 @@ export function settleCommissions(before,s,action,say) {
   const p=s.players[s.active], prev=before.players[s.active];
   progress.victories+=s.cleared.length-before.cleared.length;
   progress.flowers+=s.revealedFlowers.length-before.revealedFlowers.length;
-  // Defer the award until the mandatory draft is complete, even at 49 Standing.
-  const draft=before.harvestChoice;
-  const tile=draft?.tile ?? (p.visited.length>prev.visited.length && !s.harvestChoice ? p.visited.at(-1) : null);
+  // Defer the award until the mandatory resource choice is complete, even at 49 Standing.
+  const choice=before.harvestChoice;
+  const tile=choice?.tile ?? (p.visited.length>prev.visited.length && !s.harvestChoice ? p.visited.at(-1) : null);
   const type=s.board.tiles[tile]?.type;
   if(type && !progress.types.includes(type))progress.types.push(type);
   const completed={
     frontier:progress.victories>=2,
     pathfinder:progress.flowers>=2,
     relations:type==="guild",
-    royal:type==="mine" && (draft ? draft.pioneer : !before.harvested.includes(tile)),
+    royal:type==="mine" && (choice ? choice.pioneer : !before.harvested.includes(tile)),
     master:progress.types.length>=2,
     military:p.camp && p.camp!==prev.camp,
     supply:action.type==="bank" && prev.treasure>=10 && prev.position==="t:"+prev.base,

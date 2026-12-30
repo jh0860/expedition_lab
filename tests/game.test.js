@@ -218,12 +218,12 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 20, state }));
+  assert.throws(() => loadGame({ version: 22, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {
   const { cards, startingDeck, resources } = await import("../src/content.js");
-  assert.equal(Object.keys(cards).length, 32);
+  assert.equal(Object.keys(cards).length, 31);
   assert.deepEqual(
     startingDeck.reduce(
       (counts, id) => ({ ...counts, [id]: (counts[id] || 0) + 1 }),
@@ -250,6 +250,8 @@ test("new roster and ten-card starter deck match the design", async () => {
   ]);
   assert.deepEqual(resources.mine, [
     "preciousCache",
+  ]);
+  assert.deepEqual(resources.ruins, [
     "relic",
     "ancientBlessing",
   ]);
@@ -266,7 +268,7 @@ test("site rewards are seeded, from the right pool, and once per player", async 
     let a = applyAction(s, { type: "enter", tile: tile.id });
     const b = applyAction(s, { type: "enter", tile: tile.id });
     assert.deepEqual(a, b);
-    a = applyAction(a, { type: "chooseHarvest", index: 0 });
+    if(type!=="mine") a = applyAction(a, { type: "chooseHarvest", index: 0 });
     assert.ok(resources[type].includes(a.players[0].discard.at(-1)));
     s = applyAction(a, { type: "exit", to: tile.vertices[0] });
     s = applyAction(s, { type: "enter", tile: tile.id });
@@ -369,7 +371,8 @@ test("old card IDs migrate without changing deck sizes", () => {
 test("the default victory target is 50 and crossing it ends the game", () => {
   let state = createGame();
   assert.equal(state.config.goal, 50);
-  state.players[0].treasure = 49;
+  state.players[0].bank = 48;
+  state.players[0].treasure = 1;
   state = applyAction(state, { type: "bank" });
   assert.equal(state.winner, null);
   state.players[0].treasure = 1;

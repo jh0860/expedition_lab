@@ -1,4 +1,4 @@
-import {draftRow} from "../src/draft.js";
+import {resourceRow} from "../src/resource-display.js";
 // The authoritative room protocol is runtime-independent so it can be tested in Node.
 import {applyTableAction} from "../src/table-history.js";
 import {createGame, chooseBot, legalActions, previewCombat} from "../src/game.js";
@@ -43,7 +43,7 @@ export function projectGame(game, seat) {
   visible.publicDraft={};
   delete visible.commissions.deck;
   for(const type of Object.keys(visible.resourceDecks)) {
-    visible.publicDraft[type]=draftRow(game,type);
+    visible.publicDraft[type]=resourceRow(game,type);
     const pending=game.harvestChoice && game.board.tiles[game.harvestChoice.tile].type===type && seat!==game.active ? game.harvestChoice.cards.length : 0;
     visible.resourceDecks[type]=Array(game.resourceDecks[type].length+pending).fill(null);
   }

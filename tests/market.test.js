@@ -34,10 +34,10 @@ function conserve(s) {
   assert.deepEqual(ids.sort(), [...marketDeck].sort());
 }
 
-test("market starts with two unique offers and six cards in reserve", () => {
+test("market starts with two unique offers and five cards in reserve", () => {
   const s = createGame();
   assert.equal(s.market.offers.filter(Boolean).length, 2);
-  assert.equal(s.market.deck.length, 6);
+  assert.equal(s.market.deck.length, 5);
   conserve(s);
 });
 
@@ -47,17 +47,17 @@ test("purchases spend carried treasure, never Standing, and wait for restock", (
   s.players[0].position = marketVertex(s);
   s.players[0].bank = 100;
   assert.ok(!legalActions(s).some((a) => a.type === "buy"));
-  s.players[0].treasure = 5;
+  s.players[0].treasure = 7;
   s = applyAction(s, { type: "buy", index: 0 });
   assert.ok(!("coin" in s.turn));
   assert.equal(s.players[0].treasure, 0);
   assert.equal(s.players[0].bank, 100);
   assert.ok(s.players[0].discard.includes("timeLord"));
   assert.equal(s.market.offers[0], null);
-  assert.equal(s.market.deck.length, 6);
+  assert.equal(s.market.deck.length, 5);
   s = applyAction(s, { type: "end" });
   assert.ok(s.market.offers[0]);
-  assert.equal(s.market.deck.length, 5);
+  assert.equal(s.market.deck.length, 4);
   conserve(s);
 });
 
@@ -136,17 +136,59 @@ test("Time Lord grants a fresh turn after cleanup and market restocking", () => 
   conserve(s);
 });
 
-test("Strike It Rich is carried treasure, observes capacity, and scores only on treasure conversion", () => {
-  let s = createGame();
-  s.players[0].hand = [];
-  s.players[0].treasure = 15;
-  give(s, "strikeItRich");
-  s = applyAction(s, { type: "play", index: 0 });
-  assert.equal(s.players[0].treasure, 20);
-  assert.equal(s.players[0].bank, 0);
-  s = applyAction(s, { type: "bank" });
-  assert.equal(s.players[0].bank, 20);
-  conserve(s);
+test("each consumable is affordable at its exact price and converts for the same Standing",()=>{
+  const prices={unburden:2,journey:3,homeSweetHome:3,omnipotence:4,seizeControl:4,banker:5,timeLord:7};
+  assert.deepEqual([...marketDeck].sort(),Object.keys(prices).sort());
+  assert.ok(!Object.hasOwn(cards,"strikeItRich"));
+  for(const [id,price] of Object.entries(prices)){
+    let s=createGame();
+    offer(s,[id,null]);
+    const p=s.players[0];
+    p.position=marketVertex(s);
+    p.treasure=price-1;
+    const buy={type:"buy",index:0};
+    assert.throws(()=>applyAction(s,buy),/Illegal action/);
+    p.treasure++;
+    s=applyAction(s,buy);
+    assert.equal(s.players[0].treasure,0);
+    assert.deepEqual(s.players[0].discard,[id]);
+    s.players[0].position="t:"+p.base;
+    s.turn.movement=1;
+    s=applyAction(s,{type:"deposit",zone:"discard",index:0});
+    assert.equal(s.players[0].bank,price);
+    assert.equal(s.turn.movement,0);
+    conserve(s);
+  }
+});
+
+test("retired stock disappears on load without refilling an unrelated empty slot",()=>{
+  const s=createGame();
+  s.market.deck.push(...s.market.offers);
+  s.market.offers=["strikeItRich",null];
+  const next=loadGame({version:19,state:s});
+  assert.deepEqual(next.market.offers,[s.market.deck.at(-1),null]);
+  conserve(next);
+  assert.deepEqual(loadGame({version:20,state:next}),next);
+  for(const zone of ["deck","deposited","destroyed"]){
+    const old=createGame();
+    (zone==="destroyed"?old.destroyed:old.market[zone]).push("strikeItRich");
+    assert.deepEqual(loadGame({version:19,state:old}),createGame());
+  }
+});
+
+test("legacy unused copies refund once, respect capacity and replace a missing hand card",()=>{
+  for(const zone of ["hand","deck","discard"]){
+    const s=createGame();
+    s.players[1][zone].push("strikeItRich");
+    s.players[1].treasure=zone==="deck"?19:0;
+    const next=loadGame({version:19,state:s});
+    assert.equal(next.players[1].treasure,zone==="deck"?20:5);
+    assert.equal(next.players[1].bank,0);
+    assert.equal(next.players[1].hand.length,s.players[1].hand.length);
+    assert.ok(!next.players[1][zone].includes("strikeItRich"));
+    assert.deepEqual(loadGame({version:20,state:next}),next);
+    conserve(next);
+  }
 });
 
 test("Banker allows free remote treasure conversion plus normal-cost card conversions only for this turn", () => {
@@ -213,7 +255,7 @@ test("an unused consumable can be converted but its effect is not activated", ()
   give(s, "timeLord");
   s.turn.movement = 1;
   s = applyAction(s, { type: "deposit", index: 0 });
-  assert.equal(s.players[0].bank, 5);
+  assert.equal(s.players[0].bank, 7);
   assert.equal(s.players[0].extraTurns, 0);
   assert.deepEqual(s.market.deposited, ["timeLord"]);
   conserve(s);
@@ -295,4 +337,17 @@ test("remote ownership changes and treasure conversion remain locked during comb
     ),
   );
   conserve(s);
+});
+
+test("old pending hand choice remains playable after retirement and existing score survives",()=>{
+  const s=createGame();
+  s.players[0].hand=["supplyCache","strike"];
+  s.players[0].bank=11;
+  const pending=applyAction(s,{type:"play",index:0});
+  pending.players[0].hand=["strikeItRich"];
+  const next=loadGame({version:19,state:pending});
+  assert.equal(next.players[0].bank,11);
+  assert.equal(next.players[0].treasure,5);
+  assert.equal(next.players[0].hand.length,1);
+  assert.equal(applyAction(next,{type:"chooseHandCard",index:0}).handChoice,null);
 });

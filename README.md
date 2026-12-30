@@ -18,37 +18,38 @@ npm start
 
 Open http://localhost:8080. Select a seed and player count, then choose New game. The default map has 19 flowers. Each flower is one central site plus its six surrounding hexes, enclosed by a black outline. Hover or keyboard-focus destinations to preview the cost. Click a gold vertex to travel or exit, or a tile's center marker to enter. Open Actions in the lower-right corner beside the sidebar to see grouped travel and conversion choices. Travel options name their direction and preview their destination on hover or keyboard focus. Click outside or press Escape to close the menu. End turn stays separate in that corner, including when the hand is expanded; resolve combat before ending a turn. Turn status sits in the upper-left board pocket. Game options (including save/load) and bot controls expand in the upper-right pocket. The market stays visible as small cards at the lower left; click Marketplace to inspect the offers, then click outside or press Escape to collapse. Its access message and disabled purchase buttons reflect the active troop’s location and treasure. Save/load uses versioned JSON.
 
-## Shared draft and Crown Commissions
+## Shared resource display and Crown Commissions
 
-Open **Crown & Draft** on desktop or **Crown** on a phone to inspect the three public rows and two current objectives. Every site of a type uses the same row. On your first harvest of a site, choose one of two face-up cards for your discard pile. The pioneer of each individual site reveals a third option if stock allows. Unchosen cards stay face up. Restore the row to two immediately while the reserve lasts. Escape temporarily hides a draft. Choose resource card reopens it.
+Open **Crown & Resources** on desktop or **Crown** on a phone to inspect the four public rows and two current objectives. Every site of a type uses the same row. On your first harvest of a site, choose one of two face-up cards for your discard pile. The pioneer of each individual site reveals a third option if stock allows. Unchosen cards stay face up. Restore the row to two immediately while the reserve lasts. Press Escape to hide the choice temporarily. Select **Choose resource card** to reopen it.
 
 Each of the seven [Crown Commissions](DESIGN.md#crown-commissions) awards 1–3 Standing directly to the first player to meet its requirement. Both can score in the same turn. Claimed and impossible commissions are replaced at turn end, including after defeat and before extra turns. The Commission discard pile reshuffles when needed. Setup reveals never score.
 
-Local save version 19 preserves pending drafts, the Commission deck and in-turn progress. Earlier local saves keep outstanding choices and gain new public objectives. Online rooms use ruleset 2. Finish older rooms before updating GitHub Pages and running `npm run rooms:deploy` from the same release.
+Local save version 20 applies current conversion values to all unplayed Marketplace cards. When loading an older save, remove Strike It Rich from circulation. Replace its offer from the reserve if possible. Refund an unused owned copy as 5 carried treasure up to the carry limit. If the card was in hand, draw a replacement if available. Keep previously awarded treasure and Standing. Local save version 21 preserves earlier board layouts and mixed Mine piles, replacing retired Campfire tiles with Grassland. Online rooms use ruleset 4. Finish older rooms before updating GitHub Pages and running `npm run rooms:deploy` from the same release.
 
-Resource piles are finite, shuffled once at game setup, and shared by all sites of the same type. Common cards (green dot) have 3 copies, uncommon cards (blue dot) 2, and rare cards (red dot) 1. There are 20 Foraging cards, 20 Guild cards, and 6 Mine cards. No pile refills, including after a card is destroyed or converted. Take the last card automatically. An empty pile gives no card. Board guide shows remaining stock.
+Resource piles are finite, shuffled once at game setup, and shared by all sites of the same type. Common cards (green dot) have 3 copies, uncommon cards (blue dot) 2, and rare cards (red dot) 1. There are 20 Foraging cards, 20 Guild cards, 6 Mine cards and 4 Ruins cards. The temporary Mine supply overrides rarity. Take a Precious Cache automatically while supplies last. No pile refills, including after a card is destroyed or converted. Take the last card automatically. An empty pile gives no card. Board guide shows remaining stock.
 
 | Pile | Common · 3 each | Uncommon · 2 each | Rare · 1 each |
 | --- | --- | --- | --- |
 | Foraging | Clear the Way, Toss | Hike, Supply Cache, Wild Might, Trinket, Gold Panning, Bolster, Momentum | — |
 | Guild | Transmute, Arcane Passage | Healer, Recycle, Magical Imbuement, Serene Focus, Alchemy, Empower, Refresh | — |
-| Mine | — | Precious Cache, Ancient Blessing, Relic | — |
+| Mine | — | Precious Cache (6 copies for now) | — |
+| Ruins | — | Ancient Blessing, Relic | — |
 
 Clear the Way chooses +1 Energy or +1 Power/+1 Health. Gold Panning gives +1 treasure and draws one; Bolster gives +1 Power/+1 Health and draws one; Momentum gives +1 Energy and draws one. Transmute gives +2 treasure, draws one, then requires choosing a hand card to discard (including the newly drawn card). Alchemy gives +2 treasure and draws one. Empower gives +2 Power/+2 Health and draws one; Refresh gives +2 Energy and draws one. Serene Focus draws two. Ordinary Foraging cards convert for 1 Standing, Guild cards for 2, and Mine cards for 10; Trinket remains 7 and Relic 25. Starter cards retain the fixed 6 Wander / 2 Strike / 2 Barter starting deck.
 
 Supply Cache opens a discard-choice pop-up after being played, then draws two after your selection; it no longer grants Health. Discarded cards are eligible for reshuffles immediately, while played reusable cards remain held out until turn end. Strike gives +1 Power/+1 Health; Wild Might gives +2 Power/+1 Health; Healer gives +5 Health; Magical Imbuement gives +2 Energy/+2 Power/+1 Health/+1 Speed; Ancient Blessing gives +6 Energy/+5 Power/+5 Health.
 
-**Explored** means a resource tile (Foraging Site, Guild, or Mine) has been harvested by at least one player. **Explored by you** means your own troop has harvested it. Revealing a tile or standing on an adjacent vertex does not explore it. Each player may harvest each resource tile once; a depleted pile still records that player’s exploration but awards no card.
+**Explored** means a resource tile (Foraging Site, Guild, Mine or Ruins) has been harvested by at least one player. **Explored by you** means your own troop has harvested it. Revealing a tile or standing on an adjacent vertex does not explore it. Each player may harvest each resource tile once; a depleted pile still records that player’s exploration but awards no card.
 
-Arcane Passage teleports to any explored Guild, including one explored only by another player. Unexplored Guilds must first be reached without Passage. If the destination has not been explored by you, arrival harvests it for you and offers the ordinary face-up draft if stock remains. It grants no additional pioneer bonus. Returning to a Guild explored by you grants no further card. Teleportation costs no Energy; exiting costs 1 Energy. Player-colored dots identify who has explored each resource tile.
+Arcane Passage teleports to any explored Guild, including one explored only by another player. Unexplored Guilds must first be reached without Passage. If the destination has not been explored by you, arrival harvests it for you and lets you choose from the Guild row if stock remains. It grants no additional pioneer bonus. Returning to a Guild explored by you grants no further card. Teleportation costs no Energy; exiting costs 1 Energy. Player-colored dots identify who has explored each resource tile.
 
 Toss (common Foraging, conversion 1) destroys exactly one card from your hand or cards you played this turn, including Toss itself. It draws no cards and can be played alone to destroy itself. Choose the target after playing Toss; the pop-up labels cards as In hand or Played this turn. Effects already generated by a destroyed card remain for the turn. Older discard cards, draw-deck cards, opponents’ cards and already-destroyed cards cannot be targeted. Recycle (uncommon Guild, conversion 2) destroys another hand card, then draws two, and cannot be played alone. Destruction is permanent, yields no Standing, and never returns a card to resource stock. Toss remains reusable unless destroyed.
 
 Health bonuses increase full effective Health for every encounter that turn with no base-Health cap: Healer gives a standard troop 7 effective Health, or 8 with Fighter. Damage does not persist between fights. Site/troop/guardian stats are unchanged. Destroy-on-use cards explicitly say so inside their rules box, including Trinket, Relic and market cards.
 
-Mountains have a thin grey border on their exact hex edges, drawn in a dedicated layer over all tile and black flower borders. Shared mountain edges are drawn only once for consistent thickness; the wider black flower outlines remain visible around the grey line. Foraging Sites, Guilds and Mines show a small player-colored dot for every player who has already harvested there. The Actions menu keeps unaffordable local options visible, greyed out with the missing Energy/treasure amount. Disabled choices are not legal engine actions.
+Mountains have a thin grey border on their exact hex edges, drawn in a dedicated layer over all tile and black flower borders. Shared mountain edges are drawn only once for consistent thickness; the wider black flower outlines remain visible around the grey line. Foraging Sites, Guilds, Mines and Ruins show a small player-colored dot for every player who has already harvested there. The Actions menu keeps unaffordable local options visible, greyed out with the missing Energy/treasure amount. Disabled choices are not legal engine actions.
 
-Played reusable cards enter discard and can still be converted, but are held out of reshuffles until turn end. Draw cards can reshuffle other discarded cards normally. This prevents reusable draw cards from recycling themselves indefinitely in one turn. A pending draft pauses all other game actions and costs no additional Energy.
+Played reusable cards enter discard and can still be converted, but are held out of reshuffles until turn end. Draw cards can reshuffle other discarded cards normally. This prevents reusable draw cards from recycling themselves indefinitely in one turn. A pending resource choice pauses all other game actions and costs no additional Energy.
 
 Version 9 and newer saves preserve finite stock, cards already awarded, pending choices, and played-card reshuffle protection. Legacy saves reconstruct finite stock from known owned/destroyed cards, keeping valid remaining pile order; older converted cards cannot be reconstructed. New games give the exact listed stock. Previously harvested resource tiles remain explored.
 
@@ -90,7 +91,7 @@ Feedback is brief, ignores pointer input, and never delays actions or changes ru
 | Carried treasure | Persistent currency that can be spent or lost on defeat.                |
 | Energy           | Temporary action resource supplied by cards and the Scout bonus.     |
 
-Card conversion values are based on source: starter cards 1 Standing, ordinary Foraging cards 1, Guild cards 2, ordinary Mine cards 10, marketplace cards 5. Trinket is 7 and Relic is 25. All card conversions still cost 1 Energy, including played cards; already-generated effects remain for the turn. Carried-treasure effects are unchanged. Existing saves use these current card values without changing Standing already earned.
+Card conversion values are based on source: starter cards 1 Standing, ordinary Foraging cards 1, Guild cards 2, ordinary Mine cards 10, unused Marketplace cards their purchase price. Trinket is 7 and Relic is 25. All card conversions still cost 1 Energy, including played cards; already-generated effects remain for the turn. Carried-treasure effects are unchanged. Existing saves use these current card values without changing Standing already earned.
 
 Convert all carried treasure to Standing for free inside your base. Convert any one owned card from hand, discard pile, or draw deck for its conversion value in Standing, paying 1 Energy. The selected card is permanently removed, the remaining draw deck is shuffled, and all other hand/discard cards stay where they are. The hand is not refilled. Draw-deck choices display alphabetically so the shuffled order is not revealed.
 
@@ -106,22 +107,21 @@ A player may own one Training Camp and one recruitment site. Both site types are
 
 ## Consumable Marketplace
 
-One shared eight-card market deck has one copy of each unique card. Two offers are visible. Buy from a vertex bordering a Marketplace using carried treasure; buying costs no Energy and puts the card in discard. Vacant slots refill only at turn end, including before a Time Lord extra turn. Exhausted stock does not recycle.
+One shared seven-card market deck has one copy of each unique card. Two offers are visible. Buy from a vertex bordering a Marketplace using carried treasure; buying costs no Energy and puts the card in discard. Vacant slots refill only at turn end, including before a Time Lord extra turn. Exhausted stock does not recycle.
 
-| Card           | Price | Effect                                                |
-| -------------- | ----: | ----------------------------------------------------- |
-| Time Lord | 5 | Take an extra turn after the current turn |
-| Journey | 5 | +5 Energy |
-| Omnipotence | 5 | Draw three cards |
-| Strike It Rich | 5 | +10 carried treasure |
-| Seize Control | 5 | Take ownership of any Camp or Recruitment Site |
-| Banker | 5 | Convert treasure/cards remotely this turn, paying normal costs |
-| Unburden | 5 | Discard any number of hand cards; +2 Energy per discarded card |
-| Home Sweet Home | 5 | Return to base, then draw one card |
+| Card | Treasure to buy | Standing if converted unused | Effect |
+| --- | ---: | ---: | --- |
+| Unburden | 2 | 2 | Discard any number of hand cards for 2 Energy each |
+| Journey | 3 | 3 | Gain 5 Energy |
+| Home Sweet Home | 3 | 3 | Return to your hut and draw one card |
+| Omnipotence | 4 | 4 | Draw three cards |
+| Seize Control | 4 | 4 | Take ownership of a revealed Training Camp or Recruitment Site |
+| Banker | 5 | 5 | Convert treasure and cards remotely this turn at normal costs |
+| Time Lord | 7 | 7 | Take an extra turn after this turn ends |
 
-Unburden opens a mandatory decision window: discard cards individually for +2 Energy each, then finish; zero cards is allowed. No other actions can occur until the choice is finished. It works during combat preparation. Home Sweet Home works on the world map, keeps carried treasure and bonuses, and does not automatically convert treasure; it cannot bypass combat. All eight marketplace cards cost 5 carried treasure to buy and convert for 5 Standing.
+Unburden opens a mandatory decision window: discard cards individually for +2 Energy each, then finish; zero cards is allowed. No other actions can occur until the choice is finished. It works during combat preparation. Home Sweet Home works on the world map, keeps carried treasure and bonuses, and does not automatically convert treasure; it cannot bypass combat.
 
-Every market card is destroyed on play, like exile, and cannot then be converted. An unused copy can instead be converted for 5 Standing, paying the normal 1 Energy conversion cost. Banker converts carried treasure for free; each remote card conversion still costs 1 Energy and shuffles the remaining draw deck. The card named Banker keeps its name.
+Every market card is destroyed on play, like exile, and cannot then be converted. Converting an unused card costs 1 Energy and awards Standing equal to its price. Banker converts carried treasure for free; each remote card conversion still costs 1 Energy and shuffles the remaining draw deck. The card named Banker keeps its name.
 
 ## Courier's investment and conversion plan
 
@@ -148,9 +148,23 @@ The four-player script rotates Courier, Builder, Delver and Opportunist through 
 
 Reports in `reports/` are historical snapshots. The merged-currency results are in `reports/treasure-economy-comparison.md`. Courier phase changes are evaluated in `reports/courier-phase-comparison.md`. The new treasure-card effects and corrected site bonuses are evaluated with both older Couriers in `reports/legacy-couriers-treasure-comparison.md`; that schedule excludes the current phased Courier. Existing reports retain their original terminology and policy descriptions.
 
+## Card catalog
+
+Open **Game options → Card catalog** or **Crown & Resources → Card catalog**. The link opens a separate tab. Locally, run `npm start` and visit [the catalog](http://localhost:8080/catalog.html). On GitHub Pages the catalog lives beside the game at `catalog.html`.
+
+Search names or effects, select Playable, Proposed or All, then narrow by source, rarity and use. The URL retains the filters and view for sharing. Reset clears filters within the selected tab. Copy counts represent initial stock. No game state or room credentials are read.
+
+### Editing cards
+
+1. Change a playable entry in `src/card-definitions.js`. Keep existing IDs and order for saves and seeded shuffles. Starter copies are per player. Common, uncommon and rare supplies default to 3, 2 and 1. Market value follows cost. The six Precious Caches override the usual rarity count.
+2. Put unimplemented ideas in `src/card-proposals.js`. Proposed effects are text only. When implementing one, remove the draft, add a playable definition, and test its behavior. New mechanics may require changes to resolution, AI and text formatting. For a balance change, review version compatibility and legacy stock before deploying.
+3. Run `npm run refresh-assets` to update both pages and regenerate the reference in DESIGN.md. Run `npm test` before publishing.
+
 ## Project structure and saves
 
-- `src/content.js`: card values, site bonus stats, resource pools and market stock.
+- `src/card-definitions.js` supplies active cards and derives stock, decks and sources.
+- `src/card-rules.js` generates card text and assigns artwork styles.
+- `src/content.js` exposes these definitions alongside site stats, guardians and legacy supplies.
 - `src/board.js`: map geometry and legal edges.
 - `src/game.js`: state, rules, seeded randomness and save loading.
 - `src/bots.js`: strategy priorities, routing and Courier phases.
@@ -211,15 +225,15 @@ Version 13 saves preserve temporary Speed. Legacy pending encounters adopt the n
 
 Version 14 saves record the encounter entry vertex, including after preparation cards are played. Older pending encounters without a recorded entry can still be fought, but cannot offer a reliable Flee destination; future encounters record it normally.
 
-Every acquired resource or purchased marketplace card appears in a confirmation pop-up with its full face, player and source, and an explicit Continue button. Draft options do not trigger a confirmation until a card is chosen. Drawing already-owned cards and exhausted piles do not announce acquisitions. Bot turn fast-forward groups its acquisitions into one confirmation. The Board Guide expands above other panels and scrolls internally. Carried treasure uses coin slots and its numeric count without a progress bar; player overviews show Standing and a /50-style target without extra lore subtitles or a progress track.
+Every acquired resource or purchased marketplace card appears in a confirmation pop-up with its full face, player and source, and an explicit Continue button. A resource choice triggers confirmation once you select a card. Drawing already-owned cards and exhausted piles do not announce acquisitions. Bot turn fast-forward groups its acquisitions into one confirmation. The Board Guide expands above other panels and scrolls internally. Carried treasure uses coin slots and its numeric count without a progress bar; player overviews show Standing and a /50-style target without extra lore subtitles or a progress track.
 
 The destination preview sits directly above Actions. Opening the action menu grows the control stack upward and carries the preview above the expanded menu; closing it brings the preview back above the compact controls.
 
-Version 15 introduces the 6 Wander / 2 Strike / 2 Barter starter and revised resource rarities (20 Foraging, 20 Guild, 6 Mine). New games use these copy counts; loaded games preserve their existing finite piles and owned decks. Revised card effects apply to existing cards, including pending Recycle choices. Transmute draws before its discard choice; Supply Cache discards before drawing and Recycle destroys before drawing. If Transmute has no available card to draw or discard, it still grants treasure and completes without an impossible choice.
+Version 15 introduces the 6 Wander / 2 Strike / 2 Barter starter and revised resource rarities (20 Foraging, 20 Guild, 6 Mine). Version 21 separates Mine and Ruins rewards in new games. Loaded games preserve their existing finite piles and owned decks. Revised card effects apply to existing cards, including pending Recycle choices. Transmute draws before its discard choice; Supply Cache discards before drawing and Recycle destroys before drawing. If Transmute has no available card to draw or discard, it still grants treasure and completes without an impossible choice.
 
 ### Resource-specialist bot experiment
 
-Three selectable specialists target Foraging/Forests (`forager`), Guilds/Dark Forests (`guildFarmer`), or Mines/Black Forests (`mineFarmer`). They aggressively convert or destroy treasure-producing cards without a draw effect, favor engine cards in pioneer choices, and avoid plain-income market purchases. Higher-tier specialists may gather lower-tier upgrades while preparing. Forests do not respawn and resource sites remain once per player.
+Three selectable specialists target Foraging/Forests (`forager`), Guilds/Dark Forests (`guildFarmer`), or Mines/Dark Forests (`mineFarmer`). They aggressively convert or destroy treasure-producing cards without a draw effect, favor engine cards in pioneer choices, and avoid plain-income market purchases. Higher-tier specialists may gather lower-tier upgrades while preparing. Forests do not respawn and resource sites remain once per player.
 
 Run `node scripts/farming-comparison.js 50` for 200 four-player games against the unchanged Opportunist: 50 seeded boards, each with four cyclic seat rotations. The script checkpoints raw results after each game and writes summary statistics on completion. See `reports/farming-comparison.md` for the recorded run, behavior details, and limitations. These are heuristic experiments rather than optimal-play solvers.
 
@@ -237,7 +251,11 @@ New games begin with only the central encampment flower revealed. When any troop
 
 Uncharted flowers conceal terrain colors, icons, mountain borders, site identities, tooltips, and movement-menu terrain names. New games shuffle wilderness flower placement while retaining site counts; the 37-flower map retains its existing outer Mine ring. Bots pursue visible opportunities or discovery boundaries and stop route planning at uncharted boundaries. Shared discovery survives saves and player changes. Version 16 records revealed flowers; earlier saves keep their fully charted boards. Existing focused mechanics tests explicitly use fully revealed fixtures; discovery tests use the real fog-enabled default. Historical simulation reports predate fog and the new map shuffle and are not current fog-enabled results.
 
-New games on the site use the 19-flower board. The 37-flower generator remains available to the engine and existing large-map saves still load. All 18 wilderness flowers are shuffled and placed face-down without placement guarantees. Eight Foraging flowers each have two opposite Forests, three Grasslands, and one Campfire (four of each mirrored layout). Once per Campfire, each player may destroy one card from their hand or discard pile for free, without earning Standing. Entering and exiting each cost 1 Energy. Colored dots show who has used it. Save version 17 records Campfire usage.
+New games on the site use the 19-flower board. The 37-flower generator remains available to the engine and existing large-map saves still load. All 18 wilderness flowers are shuffled and placed face-down without placement guarantees. Seven Foraging flowers each have two opposite Foraging Sites beside a Dark Forest center. Both Training Camps and both Recruitment Sites have one Foraging Site each, giving 18 in total. Guilds and Mines have the same ring of three Mountains, two Dark Forests and a Grassland approach. Six Black Forests surround the single Ruins tile. See [the flower inventory](DESIGN.md#standard-board-and-resource-access) for exact layouts.
+
+### Opening access playtest
+
+Run `node scripts/resource-access.js 50` to replay 50 four-player openings with fog and normal setup. The test bots chase fresh sites, play movement and simple draw cards, take Scouts along the way and skip combat and scoring. The report distinguishes cards gained from turns with at least one gain. This measures access under that policy, not win rate or optimal play.
 
 ## Online multiplayer (2–4 devices)
 

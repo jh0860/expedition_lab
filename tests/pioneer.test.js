@@ -8,7 +8,7 @@ function arrive(s,tile) {
   s.turn.movement=2;
   return applyAction(s,{type:"enter",tile:tile.id});
 }
-for(const type of Object.keys(resources)) test(`${type}: pioneer chooses from three, later visitors choose between the remaining two`,()=>{
+for(const type of ["forage","guild","ruins"]) test(`${type}: pioneer chooses from three, later visitors choose between the remaining two`,()=>{
   let s=createGame();
   const tile=Object.values(s.board.tiles).find(t=>t.type===type);
   const before=structuredClone(s);
@@ -71,7 +71,7 @@ test("pioneer choice and pile order survive saves; old visits do not grant retro
 
 test("all bot strategies resolve a pioneer choice through the legal action API",()=>{
   let s=createGame();
-  s=arrive(s,Object.values(s.board.tiles).find(t=>t.type==='mine'));
+  s=arrive(s,Object.values(s.board.tiles).find(t=>t.type==='ruins'));
   for(const strategy of [...Object.keys(botStrategies),'basic']) {
     const a=chooseBot(s,strategy);
     assert.ok(legalActions(s).some(x=>JSON.stringify(x)===JSON.stringify(a)));

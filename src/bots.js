@@ -1,4 +1,5 @@
-import {draftRow} from "./draft.js";
+import {cardEnergy} from "./card-definitions.js";
+import {resourceRow} from "./resource-display.js";
 import {isRevealed,isFrontier} from "./discovery.js";
 import { cards, playerStats, resources, hazards, guardians, isExplored, cardEffect, combatOdds } from "./content.js";
 
@@ -92,7 +93,7 @@ export const isPlainIncome = id => Boolean(cards[id].treasure && !cards[id].draw
 for(const [id,name,resource,forest] of [
   ["forager","Forager","forage","forest"],
   ["guildFarmer","Guild farmer","guild","dark"],
-  ["mineFarmer","Mine farmer","mine","black"],
+  ["mineFarmer","Mine farmer","mine","dark"],
 ]) botStrategies[id]={
   name, description:`Prioritize fresh ${resource} sites and ${forest} forests; cut income without draw`,
   farmResource:resource, farmForest:forest, trimIncome:true,
@@ -121,7 +122,7 @@ export function courierPlan(s, p) {
   const owned = [...p.hand, ...p.deck, ...p.discard].filter(
     (id) => !cards[id].singleUse,
   );
-  const energy = owned.reduce((n, id) => n + (cards[id].movement || (cards[id].choice ? 1 : 0)), 0);
+  const energy = owned.reduce((n, id) => n + cardEnergy(cards[id]), 0);
   const income = owned.filter(id => !cards[id].destroyOnPlay).reduce((n, id) => n + (cards[id].treasure || 0), 0);
   const ready =
     energy >= 8 && income >= 5 && Boolean(p.recruitSite || p.camp);
@@ -206,7 +207,7 @@ export function courierDeposits(p) {
       ),
     );
   let remaining = [...owned];
-  let movement = owned.reduce((n, id) => n + (cards[id].movement || (cards[id].choice ? 1 : 0)), 0);
+  let movement = owned.reduce((n, id) => n + cardEnergy(cards[id]), 0);
   const removed = [...history];
   for (const id of candidates) {
     if (cards[id].movement && movement - cards[id].movement < 5) continue;
@@ -228,8 +229,8 @@ export function chooseHandTarget(s,actions,strategy=s.players[s.active].bot) {
     const id=a.type==="choosePlayedCard"?p.discard[a.index]:p.hand[a.index],card=cards[id];
     if(s.handChoice.kind==="destroy" && botStrategies[strategy]?.trimIncome && isPlainIncome(id))return -100-card.value;
     if(cards[s.handChoice.card].destroyPlayed) {
-      const energy=[...p.hand,...p.deck,...p.discard].reduce((n,id)=>n+(cards[id].movement || (cards[id].choice?1:0)),0);
-      if(id==="wander" && energy-1<5)return 100;
+      const energy=[...p.hand,...p.deck,...p.discard].reduce((n,id)=>n+cardEnergy(cards[id]),0);
+      if(id==="wander" && energy-cardEnergy(card)<5)return 100;
       if(id==="toss")return 2;
       return (["wander","strike","barter"].includes(id)?0:10+card.value)+(a.type==="choosePlayedCard"?0:2);
     }
@@ -242,7 +243,7 @@ export function chooseDiscard(s,actions) {
   if(s.encounter) {
     if(combatOdds(playerStats(p).power+s.turn.power,playerStats(p).health+s.turn.health,playerStats(p).speed+s.turn.speed,s.encounter)<1)return actions.find(a=>a.type==="finishDiscard");
   }
-  return actions.find(a=>a.type==="discardForEnergy" && !(cards[p.hand[a.index]].draw || cards[p.hand[a.index]].treasure || (cards[p.hand[a.index]].movement||0)>=2)) || actions.find(a=>a.type==="finishDiscard");
+  return actions.find(a=>a.type==="discardForEnergy" && !(cards[p.hand[a.index]].draw || cards[p.hand[a.index]].treasure || (cards[p.hand[a.index]].movement||0)>=cards.unburden.energyPerDiscard)) || actions.find(a=>a.type==="finishDiscard");
 }
 export function choosePioneer(s, actions, strategy) {
   if (strategy !== "basic" && !Object.hasOwn(botStrategies,strategy)) throw Error("Unknown bot strategy");
@@ -276,7 +277,7 @@ export function chooseStrategy(s, actions, strategy) {
   const count = (id) => all.filter((card) => card === id).length;
   const totalMovement = all
     .filter((id) => !cards[id].singleUse)
-    .reduce((n, id) => n + (cards[id].movement || (cards[id].choice ? 1 : 0)), 0);
+    .reduce((n, id) => n + cardEnergy(cards[id]), 0);
   const spendable =
     p.treasure +
     p.hand.reduce((n, id) => n + (cards[id].treasure || 0), 0);
@@ -379,7 +380,7 @@ export function chooseStrategy(s, actions, strategy) {
   const banker = playWhere((card) => card.remoteBanking);
   const potentialMove =
     s.turn.movement +
-    p.hand.reduce((n, id) => n + (cards[id].movement || (cards[id].choice ? 1 : 0)), 0);
+    p.hand.reduce((n, id) => n + cardEnergy(cards[id]), 0);
   if (
     banker &&
     !atBase &&
@@ -451,7 +452,6 @@ export function chooseStrategy(s, actions, strategy) {
         journey: 22,
         timeLord: 24,
         omnipotence: 24,
-        strikeItRich: 24,
         seizeControl: 28,
       }
     : isCourier
@@ -460,7 +460,6 @@ export function chooseStrategy(s, actions, strategy) {
           journey: 20,
           timeLord: 24,
           omnipotence: 20,
-          strikeItRich: 28,
           seizeControl: 18,
         }
       : strategy === "opportunist"
@@ -469,7 +468,6 @@ export function chooseStrategy(s, actions, strategy) {
             journey: 20,
             timeLord: 26,
             omnipotence: 22,
-            strikeItRich: 24,
             seizeControl: 32,
           }
         : strategy === "delver"
@@ -478,7 +476,6 @@ export function chooseStrategy(s, actions, strategy) {
               journey: 24,
               timeLord: 24,
               omnipotence: 24,
-              strikeItRich: 24,
               seizeControl: 18,
             }
           : {
@@ -486,7 +483,6 @@ export function chooseStrategy(s, actions, strategy) {
               journey: 20,
               timeLord: 28,
               omnipotence: 26,
-              strikeItRich: 22,
               seizeControl: 26,
             };
   marketPriorities.unburden=20;marketPriorities.homeSweetHome=24;
@@ -569,11 +565,12 @@ export function chooseStrategy(s, actions, strategy) {
     if (urgentHome) return 0;
     if (resources[tile.type] && s.resourceDecks[tile.type].length && !isExplored(s,tile.id,s.active))
     {
-      const wanted=draftRow(s,tile.type).some(id=>(profile.keep?.[id]||0)>count(id));
+      const wanted=resourceRow(s,tile.type).some(id=>(profile.keep?.[id]||0)>count(id));
       const commission=(tile.type==="mine" && open("royal") && !isExplored(s,tile.id) ? 6 : 0)
         +(tile.type==="guild" && open("relations") ? 4 : 0)
         +(open("master") && progress.types.length && !progress.types.includes(tile.type) ? 6 : 0);
-      return profile[tile.type]+(wanted?3:0)+commission;
+      const priority=tile.type==="ruins" ? (profile.farmResource ? 6 : profile.mine+5) : profile[tile.type];
+      return priority+(wanted?3:0)+commission;
     }
     if (
       tile.type === "training" &&

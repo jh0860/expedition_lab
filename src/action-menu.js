@@ -1,7 +1,7 @@
 import {isRevealed} from "./discovery.js";
 import { cards } from "./content.js";
 
-const terrainNames = { campfire:"Campfire", town:"Encampment hut", forest:"Forest", grassland:"Grassland", dark:"Dark Forest", black:"Black Forest", mountain:"Mountain", forage:"Foraging Site", guild:"Guild", mine:"Mine", training:"Training Camp", recruit:"Recruitment Site", market:"Marketplace" };
+const terrainNames = { ruins:"Ruins", town:"Encampment hut", forest:"Forest", grassland:"Grassland", dark:"Dark Forest", black:"Black Forest", mountain:"Mountain", forage:"Foraging Site", guild:"Guild", mine:"Mine", training:"Training Camp", recruit:"Recruitment Site", market:"Marketplace" };
 export const travelKey = a => a.type === "enter" ? `tile:${a.tile}` : `vertex:${a.to}`;
 export function travelDescription(state, action) {
   const p=state.players[state.active];
@@ -69,24 +69,6 @@ export function renderActionMenu(root, state, actions, {onAction, label}) {
     note:a.type === "enter" ? "Tile center · 1 Energy" : `${[...new Set(state.board.vertices[a.to].tiles.map(id=>isRevealed(state,id)?terrainNames[state.board.tiles[id].type]:"Uncharted land"))].join(" / ")} · 1 Energy`,
   })));
   addGroup("At your location",actions.filter(a=>["claim","recruit","buy","bank"].includes(a.type)).map(a=>({action:a,text:label(a),note:a.type === "bank" ? `${p.treasure} treasure becomes Standing` : ""})));
-  if (p.position.startsWith("t:") && state.board.tiles[p.position.slice(2)].type === "campfire") {
-    const used = p.campfiresUsed.includes(p.position.slice(2));
-    const options = actions.filter(a => a.type === "campfireDestroy");
-    const seen = new Set();
-    addGroup("Campfire · destroy one card", options.flatMap(action => {
-      const id = p[action.zone][action.index], key = `${action.zone}:${id}`;
-      if (seen.has(key)) return [];
-      seen.add(key);
-      return [{action, text: `Destroy ${cards[id].name}`, note: `${action.zone === "hand" ? "Hand" : "Discard"} · Free`}];
-    }));
-    if (!options.length) {
-      const message = document.createElement("p");
-      message.className = "action-menu-empty";
-      message.textContent = used ? "You already used this Campfire." :
-        "You have no cards in your hand or discard pile to destroy.";
-      root.append(message);
-    }
-  }
   const conversions=new Map();
   for(const action of actions.filter(a=>a.type === "deposit")) {
     const zone=action.zone || "hand", id=p[zone][action.index], key=`${zone}:${id}`;

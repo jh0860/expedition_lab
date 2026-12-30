@@ -76,7 +76,9 @@ export function chooseSetupBot(state,actions){
       return score(a)-score(b);
     })[0];
   }
-  const visible=state.revealedFlowers.map(id=>state.board.tiles[id]).filter(t=>["forage","recruit","training"].includes(t.type));
+  const visible=flowerIndex(state.board).flowers.filter(f=>state.revealedFlowers.includes(f.id))
+    .flatMap(f=>f.tiles.map(id=>state.board.tiles[id]))
+    .filter(t=>["forage","recruit","training"].includes(t.type));
   return [...actions].sort((a,b)=>{
     const score=action=>{const t=state.board.tiles[action.tile];return visible.length?Math.min(...visible.map(f=>Math.hypot(f.x-t.x,f.y-t.y))):0;};
     return score(a)-score(b);

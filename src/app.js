@@ -1,7 +1,8 @@
+import {modeLabel} from "./card-rules.js";
 import {renderPublicTable} from "./public-table.js";
-import {draftRow} from "./draft.js";
+import {resourceRow,pileLabels} from "./resource-display.js";
 import {blockingTerrain} from "./board.js";
-import {isRevealed,flowerIndex} from "./discovery.js";
+import {isRevealed,flowerIndex,siteNames} from "./discovery.js";
 import {
   createGame,
   previewCombat,
@@ -16,7 +17,6 @@ import { renderActionMenu, travelDescription, travelKey } from "./action-menu.js
 import { botStrategies } from "./bots.js";
 import { cards, playerStats, guardians, resources, isExplored } from "./content.js";
 import { tileColors, tileIconUrl } from "./tile-art.js";
-import { flowerOutlines } from "./flower-outlines.js";
 import { renderExpedition } from "./expedition-panel.js";
 import { createCardHand, cardFace } from "./card-hand.js";
 import { renderCombatTable, updateCombatHealth, animateStrike } from "./combat-table.js";
@@ -83,7 +83,7 @@ const toasts=createEffectToasts(()=>{
   return root || $("effect-toasts");
 });
 function targetLabel(action) {
-  if(action.mode) return action.mode === "energy" ? "+1 Energy" : "+1 Power and +1 Health";
+  if(action.mode) return modeLabel(cards[state.players[state.active].hand[action.index]].choice[action.mode]);
   const tile = state.board.tiles[action.tile];
   return cards[state.players[state.active].hand[action.index]].seize
     ? `${tile.type === "training" ? "Training Camp" : "Recruitment Site"} ${tile.id} · ${state.owners[tile.id] === undefined ? "unowned" : `Player ${state.owners[tile.id] + 1}`}`
@@ -199,11 +199,13 @@ function render() {
   renderExpedition($("details"), state, colors[state.active]);
   renderTurnStatus($("turn-status"),state);
   renderPublicTable(state);
-  $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${{forage:"Foraging",guild:"Guild",mine:"Mine"}[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
+  $("resource-stock").textContent=Object.entries(state.resourceDecks).map(([type,deck])=>`${pileLabels[type]}: ${deck.length+(state.harvestChoice && state.board.tiles[state.harvestChoice.tile].type===type ? state.harvestChoice.cards.length : 0)} left`).join(" · ");
   renderMarket($("market"), state, actions, act);
   $("market-access").textContent = canAct()?marketAccess(state, actions):"Waiting for your turn";
   $("market-tray").classList.toggle("can-buy", actions.some(a=>a.type === "buy"));
-  $("market-stock").textContent = `${state.market.deck.length} in reserve · Restocks at turn end. Purchases go to your discard pile. Pay with carried treasure.`;
+  const reserve=state.market.deck.length;
+  $("market-stock").textContent = (reserve ? `${reserve} in reserve · Restocks at turn end.` : "No reserve left.")+
+    " Pay with carried treasure. Unused cards convert for their price in Standing.";
   if (state.encounter || state.winner !== null) closeMarket();
   $("hand").hidden = Boolean(state.setup) || canAct() && Boolean(state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
   worldHand.update(handContext(actions));
@@ -231,7 +233,8 @@ function render() {
     .reverse()
     .forEach((text) => {
       const li = document.createElement("li");
-      li.textContent = text;
+      // Older saves and ruleset 2 Workers may still use the original log wording.
+      li.textContent = text.replace(/( · P[1-4] )drafted /, "$1chose ");
       $("log").append(li);
     });
   renderCombat();
@@ -273,9 +276,9 @@ function render() {
     );
     title.textContent = !isRevealed(state,t.id)?"Uncharted land":t.id===viewer.base ? `Player ${(ownSeat()??state.active)+1} home hut · Convert treasure here for free; cards cost 1 Energy` : guardians[t.type]
       ? `${guardians[t.type].name} · ${guardians[t.type].power} Power / ${guardians[t.type].health} Health · ${guardians[t.type].speed} Speed · ${guardians[t.type].loot} treasure + ${guardians[t.type].energy} Energy${state.cleared.includes(t.id) ? " · Cleared" : ""}`
-      : t.type === "mountain" ? "Mountain · Impassable" : t.type === "grassland" ? "Grassland · Open terrain, no encounter or reward" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : t.type === "campfire" ? "Campfire · Destroy one card for free · Once per player" : t.type;
+      : t.type === "mountain" ? "Mountain · Impassable" : t.type === "grassland" ? "Grassland · Open terrain, no encounter or reward" : t.type === "town" ? "Encampment hut" : t.type === "market" ? "Encampment marketplace" : siteNames[t.type] ?? t.type;
     if(isRevealed(state,t.id) && resources[t.type] && !isExplored(state,t.id,ownSeat()??state.active))
-      title.textContent+=" · "+(draftRow(state,t.type).map(id=>cards[id].name).join(" / ")||"Pile exhausted");
+      title.textContent+=" · "+(resourceRow(state,t.type).map(id=>cards[id].name).join(" / ")||"Pile exhausted");
     if(isRevealed(state,t.id) && resources[t.type])title.textContent += isExplored(state,t.id,ownSeat()??state.active) ? " · Explored by you" : isExplored(state,t.id) ? " · Explored · Not explored by you" : " · Unexplored";
     poly.append(title);
     if(!isRevealed(state,t.id))continue;
@@ -284,7 +287,7 @@ function render() {
       fill: "url(#tile-light)",
       class: "tile-light",
     });
-    if (["forage", "training", "recruit", "guild"].includes(t.type)) {
+    if (resources[t.type] || ["training", "recruit"].includes(t.type)) {
       element("polygon", {
         points: t.vertices
           .map((id) => {
@@ -305,11 +308,11 @@ function render() {
       "aria-hidden": "true",
     });
 
-    if(resources[t.type] || t.type === "campfire") {
-      const visitors=state.players.map((player,index)=>(t.type === "campfire" ? player.campfiresUsed.includes(t.id) : isExplored(state,t.id,index))?index:null).filter(index=>index!==null);
+    if(resources[t.type]) {
+      const visitors=state.players.map((player,index)=>isExplored(state,t.id,index)?index:null).filter(index=>index!==null);
       for(const [order,index] of visitors.entries()) {
         const dot=element("circle",{cx:t.x+(order-(visitors.length-1)/2)*.25,cy:t.y+.52,r:.09,fill:colors[index],class:"visited-site-marker","data-player":index+1});
-        const description=document.createElementNS("http://www.w3.org/2000/svg","title");description.textContent=`Player ${index+1} ${t.type === "campfire" ? "used this Campfire" : "explored this site"}`;dot.append(description);
+        const description=document.createElementNS("http://www.w3.org/2000/svg","title");description.textContent=`Player ${index+1} explored this site`;dot.append(description);
       }
     }
     if (state.cleared.includes(t.id))
@@ -324,7 +327,7 @@ function render() {
       });
   }
   // Flower silhouettes sit above tile borders and below all movement targets.
-  for (const flower of flowerOutlines(state.board)) {
+  for (const flower of flowerIndex(state.board).flowers) {
     element("polygon", {
       points: flower.vertices.map(id => {
         const v = state.board.vertices[id];
@@ -486,14 +489,14 @@ function renderDiscardChoice() {
   closeActions();closeMarket();worldHand.reset();combatHand.reset();
   $("discard-choice-title").textContent=single?cards[single.card].name:"Unburden";
   $("discard-choice-note").textContent=single
-    ? `Choose a card from ${cards[single.card].destroyPlayed?"your hand or cards played this turn (including Toss)":"your hand"} to ${single.kind}.${single.draw?` Then draw ${single.draw} card${single.draw===1?"":"s"}.`:""}`
-    : `Discarded ${state.discardChoice.discarded} cards · gained ${state.discardChoice.discarded*2} Energy. Choose more cards, or finish.`;
+    ? `Choose a card from ${cards[single.card].destroyPlayed?`your hand or cards played this turn (including ${cards[single.card].name})`:"your hand"} to ${single.kind}.${single.draw?` Then draw ${single.draw} card${single.draw===1?"":"s"}.`:""}`
+    : `Discarded ${state.discardChoice.discarded} cards · gained ${state.discardChoice.discarded*cards.unburden.energyPerDiscard} Energy. Choose more cards, or finish.`;
   $("finish-discard").hidden=Boolean(single);
   $("discard-choice-cards").replaceChildren();
   const appendTarget=(id,index,played=false)=>{
     const button=document.createElement("button"),{fragment,type}=cardFace(id);
     button.className="game-card market-card";button.dataset.type=type;button.append(fragment);
-    const text=single?`${single.kind === "destroy"?"Destroy":"Discard"} ${cards[id].name} · ${played?"Played this turn":"In hand"}`:`Discard ${cards[id].name} for +2 Energy`;
+    const text=single?`${single.kind === "destroy"?"Destroy":"Discard"} ${cards[id].name} · ${played?"Played this turn":"In hand"}`:`Discard ${cards[id].name} for +${cards.unburden.energyPerDiscard} Energy`;
     button.setAttribute("aria-label",text);
     const caption=document.createElement("span");caption.className="harvest-select";caption.textContent=text;button.append(caption);
     button.onclick=()=>act({type:played?"choosePlayedCard":single?"chooseHandCard":"discardForEnergy",index});
@@ -549,8 +552,8 @@ function renderHarvest() {
   const key=JSON.stringify([state.active,choice.tile,choice.cards]);
   harvestDialog.update(key,()=>{
     closeActions();closeMarket();worldHand.reset();
-    const name={forage:"Foraging",guild:"Guild",mine:"Mine"}[state.board.tiles[choice.tile].type];
-    $("harvest-title").textContent=name+" draft"+(choice.pioneer?" · Pioneer":"");
+    const name=pileLabels[state.board.tiles[choice.tile].type];
+    $("harvest-title").textContent=name+" · Choose a card"+(choice.pioneer?" · Pioneer":"");
     $("harvest-help").textContent=(choice.cards.length===3?"You revealed a third card. ":"")+"Choose one for your discard pile. Remaining cards stay face up.";
     $("harvest").classList.toggle("three-choices",choice.cards.length===3);
     $("harvest-cards").replaceChildren();
@@ -741,7 +744,7 @@ $("turn").onclick = () => {
 $("save").onclick = () => {
   if(isOnline())return;
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 19, state })], {
+    new Blob([JSON.stringify({ version: 21, state })], {
       type: "application/json",
     }),
   );

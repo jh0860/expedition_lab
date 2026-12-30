@@ -29,11 +29,11 @@ test('Transmute can be the only hand card and cannot draw itself from discard',(
  assert.deepEqual(describeCard(cards.alchemy),['Gain 2 carried treasure.','Draw 1 card.','Discard a card from your hand.']);
 });
 test('new resource counts match every requested copy count',()=>{
- const expected={forage:{hike:2,wildMight:2,supplyCache:2,goldPanning:2,bolster:2,momentum:2,trinket:2,clearTheWay:3,toss:3},guild:{healer:2,alchemy:3,recycle:2,magicalImbuement:2,transmutate:2,empower:2,refresh:2,arcanePassage:3,sereneFocus:2},mine:{preciousCache:2,ancientBlessing:2,relic:2}};
+ const expected={forage:{hike:2,wildMight:2,supplyCache:2,goldPanning:2,bolster:2,momentum:2,trinket:2,clearTheWay:3,toss:3},guild:{healer:2,alchemy:3,recycle:2,magicalImbuement:2,transmutate:2,empower:2,refresh:2,arcanePassage:3,sereneFocus:2},mine:{preciousCache:6},ruins:{ancientBlessing:2,relic:2}};
  for(const [type,counts] of Object.entries(expected))assert.deepEqual(Object.fromEntries(Object.keys(counts).map(id=>[id,resourceStock[type].filter(x=>x===id).length])),counts);
 });
 test('version 14 finite piles and starter decks persist through new save format',()=>{
- const old=createGame();delete old.resourceStockVersion;
+ const old=createGame({radius:1});delete old.resourceStockVersion;delete old.resourceTaken.ruins;
  old.resourceDecks=structuredClone(legacyResourceStock);
  const before=structuredClone(old);
  const loaded=loadGame({version:14,state:old});

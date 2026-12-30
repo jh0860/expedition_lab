@@ -7,7 +7,6 @@ export function effectMessages(before,after,action) {
   const found=(after.revealedFlowers||[]).filter(id=>!(before.revealedFlowers||[]).includes(id));
   if(found.length)return {title:"Land charted",lines:found.map(id=>`${siteNames[after.board.tiles[id].type]} discovered`)};
   const amount=(value,label)=>{if(value>0)lines.push(`+${value} ${label}`);};
-  if(action.type === "campfireDestroy")return {title:"Campfire",lines:[`Destroyed ${cards[p[action.zone][action.index]].name}`]};
   if(action.type === "play") {
     const card=cardEffect(cards[p.hand[action.index]],action);
     amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health"); amount(card.speed || 0,"Speed");
@@ -15,7 +14,7 @@ export function effectMessages(before,after,action) {
     if(card.treasure && next.treasure===p.treasure) lines.push("Treasure capacity full");
     if(card.draw && !card.destroyHand && (!card.discardHand || card.drawBeforeDiscard)) amount(next.hand.length-p.hand.length+1,"cards drawn");
     if(card.discardHand && after.handChoice) lines.push("Choose a hand card to discard");
-    if(card.discardAny) lines.push("Choose cards to discard for +2 Energy each");
+    if(card.discardAny) lines.push(`Choose cards to discard for +${card.energyPerDiscard} Energy each`);
     if(card.returnBase) lines.push("Returned to your home hut");
     if(card.destroyHand) lines.push(card.destroyPlayed?"Choose a hand or played card to destroy":"Choose a hand card to destroy");
     if(card.extraTurn) lines.push("Extra turn queued");
@@ -25,14 +24,14 @@ export function effectMessages(before,after,action) {
     return {title:card.name,lines};
   }
   if(action.type === "flee")return {title:"Fled",lines:["Returned to entry vertex","No additional Energy cost; entry stays spent"]};
-  if(action.type === "choosePlayedCard")return {title:"Toss",lines:[`Destroyed ${cards[p.discard[action.index]].name}`,"Played effects remain this turn"]};
+  if(action.type === "choosePlayedCard")return {title:cards[before.handChoice.card].name,lines:[`Destroyed ${cards[p.discard[action.index]].name}`,"Played effects remain this turn"]};
   if(action.type === "chooseHandCard") {
     const pending=before.handChoice;
     const output=[`${pending.kind === "destroy"?"Destroyed":"Discarded"} ${cards[p.hand[action.index]].name}`];
     const drawn=next.hand.length-p.hand.length+1;if(pending.draw && drawn>0)output.push(`+${drawn} cards drawn`);
     return {title:cards[pending.card].name,lines:output};
   }
-  if(action.type === "discardForEnergy")return {title:"Unburden",lines:[`Discarded ${cards[p.hand[action.index]].name}`,"+2 Energy"]};
+  if(action.type === "discardForEnergy")return {title:cards.unburden.name,lines:[`Discarded ${cards[p.hand[action.index]].name}`,`+${cards.unburden.energyPerDiscard} Energy`]};
   if(action.type === "resolveCombat" && after.cleared.includes(before.encounter.tile)) {
     amount(next.treasure-p.treasure,"carried treasure");
     amount(before.encounter.energy || 0,"Energy");

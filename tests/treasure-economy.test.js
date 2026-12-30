@@ -19,7 +19,7 @@ for (const [id, amount] of [["barter",1],["transmutate",2],["preciousCache",5]])
   });
 }
 test("treasure income observes capacity and can score at base without Energy", () => {
-  let s = createGame({goal:50});
+  let s = createGame({goal:50,seed:1}); // No Supply commission
   s.players[0].hand = ["preciousCache"];
   s.players[0].treasure = 18;
   s = applyAction(s,{type:"play",index:0});

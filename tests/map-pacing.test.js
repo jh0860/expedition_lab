@@ -2,17 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createGame,applyAction,legalActions,loadGame} from "../src/game.js";
 import {flowerIndex} from "../src/discovery.js";
-import {blockingTerrain} from "../src/board.js";
+import {blockingTerrain,buildBoard} from "../src/board.js";
 import {projectGame,actionsFor} from "../backend/rooms.js";
 import {travelDescription} from "../src/action-menu.js";
 import {tileColors} from "../src/tile-art.js";
-const expected={market:1,town:6,forage:8,training:2,recruit:2,guild:3,mine:3,forest:24,grassland:40,campfire:8,dark:9,black:6,mountain:21};
+const expected={market:1,town:6,forage:18,training:2,recruit:2,guild:3,mine:3,ruins:1,forest:22,grassland:32,dark:19,black:6,mountain:18};
+// Clockwise reflection is not an allowed transformation of a printed flower.
+const camp=["forest","grassland","forage","forest","grassland","grassland"];
+const pass=["grassland","mountain","dark","mountain","dark","mountain"];
 const rings={
-  forage:["forest","forest","grassland","grassland","grassland","campfire"],
-  training:["forest","forest","grassland","grassland","grassland","grassland"],
-  recruit:["forest","forest","grassland","grassland","grassland","grassland"],
-  guild:["dark","dark","dark","mountain","mountain","mountain"],
-  mine:["black","black","mountain","mountain","mountain","mountain"]
+  dark:["forest","forage","grassland","forest","forage","grassland"],
+  training:camp,recruit:camp,guild:pass,mine:pass,ruins:Array(6).fill("black")
 };
 const directions=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 function flowerDistance(t){const q=(-3*t.q-2*t.r)/7,r=(t.q+3*t.r)/7;return Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));}
@@ -28,14 +28,22 @@ function reachable(s,allowFight){
   }
   return seen;
 }
+test("without rotation, every camp has its forage site at upper left and both passes open east",()=>{
+  const board=buildBoard(2,()=>0);
+  for(const {id} of flowerIndex(board).flowers){
+    const {q,r,type}=board.tiles[id];
+    if(type==="training" || type==="recruit")assert.equal(board.tiles[`${q},${r-1}`].type,"forage");
+    if(type==="guild" || type==="mine")assert.equal(board.tiles[`${q+1},${r}`].type,"grassland");
+  }
+});
 test("fully shuffled board inventory, flower rings, normal travel and gated resource centers across 100 seeds",()=>{
-  const innerForageCounts=new Set(),typesBySlot=new Map();
+  const innerForageCounts=new Set(),typesBySlot=new Map(),safeTypes=new Set();
   for(let seed=1;seed<=100;seed++){
     const s=createGame({seed:Math.imul(seed,2654435761)>>>0,fog:false}), counts={};
     for(const tile of Object.values(s.board.tiles))counts[tile.type]=(counts[tile.type]||0)+1;
     assert.deepEqual(counts,expected);
     const centers=flowerIndex(s.board).flowers.map(f=>s.board.tiles[f.id]);
-    innerForageCounts.add(centers.filter(t=>t.type==="forage"&&flowerDistance(t)===1).length);
+    innerForageCounts.add(centers.filter(t=>t.type==="dark"&&flowerDistance(t)===1).length);
     for(const c of centers.filter(t=>t.type!=="market")){
       if(!typesBySlot.has(c.id))typesBySlot.set(c.id,new Set());
       typesBySlot.get(c.id).add(c.type);
@@ -43,17 +51,17 @@ test("fully shuffled board inventory, flower rings, normal travel and gated reso
     const safe=reachable(s,false),all=reachable(s,true);
     for(const c of centers.filter(t=>rings[t.type])){
       const ring=directions.map(([q,r])=>s.board.tiles[`${c.q+q},${c.r+r}`].type);
-      assert.deepEqual([...ring].sort(),[...rings[c.type]].sort());
-      if(c.type==="guild")assert.ok(ring.every((type,i)=>type!==ring[(i+1)%6]));
-      if(c.type==="mine")assert.equal(ring[(ring.indexOf("black")+3)%6],"black");
-      assert.ok(all.has(`t:${c.id}`),`seed ${seed}: ${c.id} unreachable even with combat`);
-      if(c.type==="guild"||c.type==="mine")assert.ok(!safe.has(`t:${c.id}`),`seed ${seed}: combat gate bypassed`);
-      if(c.type==="forage"&&flowerDistance(c)===1)assert.ok(safe.has(`t:${c.id}`),`seed ${seed}: early forage inaccessible safely`);
+      assert.ok(ring.some((_,i)=>rings[c.type].every((type,j)=>type===ring[(i+j)%6])));
+      if(c.type==="ruins")assert.ok(!safe.has(`t:${c.id}`), "Black Forest gate bypassed");
+      if(safe.has(`t:${c.id}`))safeTypes.add(c.type);
     }
+    for(const tile of Object.values(s.board.tiles))if(!blockingTerrain.has(tile.type))
+      assert.ok(all.has(`t:${tile.id}`),`seed ${seed}: ${tile.id} unreachable even with combat`);
   }
+  assert.ok(safeTypes.has("mine") && safeTypes.has("guild"));
   assert.ok([...innerForageCounts].some(n=>n<3));
   assert.ok([...innerForageCounts].some(n=>n>3));
-  for(const types of typesBySlot.values())assert.equal(types.size,5,"every wilderness position can receive every flower type");
+  for(const types of typesBySlot.values())assert.equal(types.size,6,"every wilderness position can receive every flower type");
 });
 test("all newly generated shared edges between blocking terrain are closed; passable and boundary edges stay open",()=>{
   let ordinary=0;

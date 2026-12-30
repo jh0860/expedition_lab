@@ -7,23 +7,23 @@ const count=(list,id)=>list.filter(x=>x===id).length;
 function visit(s,tile){s.players[s.active].position=tile.vertices[0];s.turn.movement=1;return applyAction(s,{type:'enter',tile:tile.id});}
 test('finite setup has exact rarity multiplicities and fixed starter/market counts',()=>{
  const s=createGame();
- for(const [type,total] of [['forage',20],['guild',20],['mine',6]]) {
+ for(const [type,total] of [['forage',20],['guild',20],['mine',6],['ruins',4]]) {
   assert.equal(s.resourceDecks[type].length,total);
-  for(const id of resources[type])assert.equal(count(s.resourceDecks[type],id),rarityCopies[cards[id].rarity]);
+  for(const id of resources[type])assert.equal(count(s.resourceDecks[type],id),id==="preciousCache"?6:rarityCopies[cards[id].rarity]);
  }
  assert.equal(s.players[0].hand.length+s.players[0].deck.length,10);
- assert.equal(s.market.deck.length+s.market.offers.filter(Boolean).length,8);
+ assert.equal(s.market.deck.length+s.market.offers.filter(Boolean).length,7);
  assert.ok(Object.values(cards).every(card=>rarityCopies[card.rarity]));
 });
 test('pioneer takes the final card directly and empty piles never refill for another visitor',()=>{
- let s=createGame();const tile=Object.values(s.board.tiles).find(t=>t.type==='mine');
- s.resourceDecks.mine=['relic'];s.resourceTaken.mine=resourceStock.mine.filter(id=>id!=='relic');
+ let s=createGame();const tile=Object.values(s.board.tiles).find(t=>t.type==='ruins');
+ s.resourceDecks.ruins=['relic'];s.resourceTaken.ruins=resourceStock.ruins.filter(id=>id!=='relic');
  s=visit(s,tile);
  assert.equal(s.harvestChoice,null);assert.deepEqual(s.players[0].discard,['relic']);
- assert.equal(s.resourceDecks.mine.length,0);
+ assert.equal(s.resourceDecks.ruins.length,0);
  s=applyAction(s,{type:'end'});s=visit(s,tile);
  assert.equal(s.harvestChoice,null);assert.equal(s.players[1].discard.length,0);
- assert.equal(s.resourceDecks.mine.length,0);
+ assert.equal(s.resourceDecks.ruins.length,0);
  assert.deepEqual(loadGame({version:9,state:s}),s);
 });
 test('pioneer may see identical copies and only the chosen copy leaves the finite stock',()=>{

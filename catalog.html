@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Card catalog · Expedition Lab</title>
+  <link rel="stylesheet" href="catalog.css?v=36b8cad6b858">
+</head>
+<body>
+  <header>
+    <div class="mast">
+      <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="20" stroke-dasharray="1 4"/>
+        <path d="M32 2 39 25 62 32 39 39 32 62 25 39 2 32 25 25Z"/>
+        <path fill="currentColor" d="M32 2V32L25 25ZM62 32H32L39 25ZM32 62V32L39 39ZM2 32H32L25 39Z"/>
+      </svg>
+      <div><span>Expedition Lab</span><h1>Card catalog</h1></div>
+    </div>
+    <a href="./" target="_blank" rel="noopener">Open game ↗</a>
+  </header>
+  <main>
+    <form id="filters" role="search">
+      <div class="bar">
+        <div id="tabs" role="group" aria-label="Design status">
+          <button type="button" data-status="playable">Playable</button>
+          <button type="button" data-status="proposed">Proposed</button>
+          <button type="button" data-status="">All</button>
+        </div>
+        <input type="search" name="q" aria-label="Search names and effects" placeholder="Search names and effects…" autocomplete="off">
+      </div>
+      <div class="fields">
+        <label>Source<select name="source"><option value="">All sources</option></select></label>
+        <label>Rarity<select name="rarity"><option value="">All rarities</option><option value="common">Common</option><option value="uncommon">Uncommon</option><option value="rare">Rare</option><option value="unknown">Undecided</option></select></label>
+        <label>Use<select name="type"><option value="">Any use</option><option>Reusable</option><option>Single use</option><option value="equipment">Equipment</option></select></label>
+        <label>Sort by<select name="sort"><option value="">Deck order</option><option value="name">Name A–Z</option><option value="cost">Lowest price</option><option value="value">Highest Standing</option><option value="copies">Most copies</option></select></label>
+        <button type="reset">Reset</button>
+      </div>
+    </form>
+    <div class="summary">
+      <strong id="count" role="status"></strong>
+      <div id="views" role="group" aria-label="Display format">
+        <button type="button" data-view="cards">Cards</button>
+        <button type="button" data-view="list">List</button>
+      </div>
+    </div>
+    <p id="key">Price is paid in carried treasure. Value is Standing gained for 1 Energy. Starter counts are per player.</p>
+    <p id="draft-note" hidden>Proposals stay out of games. Starred numbers are tentative. A question mark means undecided. Equipment would stay face up outside the deck.</p>
+    <div id="results"></div>
+    <p id="empty" hidden>No cards match these filters. <button type="button">Clear filters</button></p>
+    <noscript>Enable JavaScript to search the catalog.</noscript>
+  </main>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=36b8cad6b858","./src/action-menu.js":"./src/action-menu.js?v=36b8cad6b858","./src/app.js":"./src/app.js?v=36b8cad6b858","./src/board.js":"./src/board.js?v=36b8cad6b858","./src/bots.js":"./src/bots.js?v=36b8cad6b858","./src/card-art.js":"./src/card-art.js?v=36b8cad6b858","./src/card-definitions.js":"./src/card-definitions.js?v=36b8cad6b858","./src/card-hand.js":"./src/card-hand.js?v=36b8cad6b858","./src/card-proposals.js":"./src/card-proposals.js?v=36b8cad6b858","./src/card-rules.js":"./src/card-rules.js?v=36b8cad6b858","./src/catalog-model.js":"./src/catalog-model.js?v=36b8cad6b858","./src/catalog.js":"./src/catalog.js?v=36b8cad6b858","./src/combat-table.js":"./src/combat-table.js?v=36b8cad6b858","./src/combat.js":"./src/combat.js?v=36b8cad6b858","./src/commissions.js":"./src/commissions.js?v=36b8cad6b858","./src/content.js":"./src/content.js?v=36b8cad6b858","./src/discovery.js":"./src/discovery.js?v=36b8cad6b858","./src/expedition-panel.js":"./src/expedition-panel.js?v=36b8cad6b858","./src/flower-outlines.js":"./src/flower-outlines.js?v=36b8cad6b858","./src/game.js":"./src/game.js?v=36b8cad6b858","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=36b8cad6b858","./src/market-panel.js":"./src/market-panel.js?v=36b8cad6b858","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=36b8cad6b858","./src/online-client.js":"./src/online-client.js?v=36b8cad6b858","./src/planning.js":"./src/planning.js?v=36b8cad6b858","./src/public-table.js":"./src/public-table.js?v=36b8cad6b858","./src/resource-display.js":"./src/resource-display.js?v=36b8cad6b858","./src/responsive-table.js":"./src/responsive-table.js?v=36b8cad6b858","./src/room-seats.js":"./src/room-seats.js?v=36b8cad6b858","./src/room-version.js":"./src/room-version.js?v=36b8cad6b858","./src/setup-panel.js":"./src/setup-panel.js?v=36b8cad6b858","./src/setup.js":"./src/setup.js?v=36b8cad6b858","./src/table-history.js":"./src/table-history.js?v=36b8cad6b858","./src/tile-art.js":"./src/tile-art.js?v=36b8cad6b858","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=36b8cad6b858","./src/turn-feedback.js":"./src/turn-feedback.js?v=36b8cad6b858","./src/turn-strip.js":"./src/turn-strip.js?v=36b8cad6b858"}}</script>
+    <script type="module" src="src/catalog.js?v=36b8cad6b858"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ export function marketAccess(state, actions) {
   if (state.handChoice) return "Choose a hand card first";
   if (state.discardChoice) return "Finish discarding first";
   if (state.encounter) return "Resolve combat first";
+  if(!state.market.deck.length && !state.market.offers.some(Boolean))return "Sold out";
   const p=state.players[state.active];
   const vertex=state.board.vertices[p.position];
   const nearby=vertex?.tiles.some(id=>state.board.tiles[id].type === "market");
@@ -16,6 +17,7 @@ export function marketAccess(state, actions) {
 }
 export function renderMarket(root, state, actions, onAction) {
   root.replaceChildren();
+  let reserve=state.market.deck.length;
   state.market.offers.forEach((id,index)=>{
     const offer=document.createElement("div");
     offer.className="market-offer";
@@ -29,12 +31,14 @@ export function renderMarket(root, state, actions, onAction) {
       const button=document.createElement("button");
       button.textContent=`Buy · ${cards[id].cost} treasure`;
       button.disabled=!buy;
-      button.title=buy ? "Purchase into your discard pile" : marketAccess(state,actions);
+      const shortfall=cards[id].cost-state.players[state.active].treasure;
+      button.title=buy ? "Purchase into your discard pile" :
+        shortfall>0 && actions.some(a=>a.type==="buy") ? `Need ${shortfall} more carried treasure` : marketAccess(state,actions);
       button.onclick=()=>{if(buy) onAction(buy);};
       offer.append(button);
     } else {
       offer.classList.add("empty-offer");
-      offer.textContent="Restocking at turn end";
+      offer.textContent=reserve-- > 0 ? "Restocking at turn end" : "Sold out";
     }
     root.append(offer);
   });

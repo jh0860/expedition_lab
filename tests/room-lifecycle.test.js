@@ -70,7 +70,7 @@ test("rules and protocol mismatches reject reads and mutations before the game c
   const start=await call(0,"start",{});
   const actor=start.state.active;
   const action=(await call(actor)).actions[0];
-  assert.equal((await call(actor,"action",{revision:start.revision,action,ruleset:3})).status,426);
+  assert.equal((await call(actor,"action",{revision:start.revision,action,ruleset:ruleset-1})).status,426);
   assert.equal((await call(actor)).revision,start.revision);
 });
 test("a guest cannot assign another guest, and recent contact blocks substitution",async()=>{

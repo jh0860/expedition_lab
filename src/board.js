@@ -6,6 +6,19 @@ const directions = [
   [-1, 1],
   [0, 1],
 ];
+// Read rings counterclockwise from east, before rotating the entire flower.
+// Position 2 is the upper-left hex. Each layout is a physical, fixed piece.
+const campRing = ["forest", "grassland", "forage", "forest", "grassland", "grassland"];
+const passRing = ["grassland", "mountain", "dark", "mountain", "dark", "mountain"];
+const layouts = {
+  market:   ["market", ...Array(6).fill("town")],
+  forage:   ["dark", "forest", "forage", "grassland", "forest", "forage", "grassland"],
+  training: ["training", ...campRing],
+  recruit:  ["recruit", ...campRing],
+  guild:    ["guild", ...passRing],
+  mine:     ["mine", ...passRing],
+  ruins:    ["ruins", ...Array(6).fill("black")],
+};
 export const blockingTerrain = new Set(["mountain", "forest", "dark", "black"]);
 export function buildBoard(radius, random) {
   const tiles = {},
@@ -30,39 +43,25 @@ export function buildBoard(radius, random) {
   const locations=new Map();
   const flexible=slots.filter(slot=>!(radius===3 && slot.ring===3));
   const types=radius===2
-    ? [...Array(8).fill("forage"),"training","training","recruit","recruit","guild","guild","guild","mine","mine","mine"]
+    ? [...Array(7).fill("forage"),"ruins","training","training","recruit","recruit","guild","guild","guild","mine","mine","mine"]
     : flexible.map((_,i)=>["forage","training","recruit","guild","forage","mine"][i%6]);
-  // Mirror variants are physical flowers too: assign the variants before
-  // shuffling, instead of choosing them based on the placed map position.
-  let forageCount=0;
-  const flowers=shuffle(types.map(type=>({type,mirror:type==="forage"&&forageCount++%2===1})));
+  const flowers=shuffle(types);
   flexible.forEach((slot,i)=>locations.set(`${slot.q},${slot.r}`,flowers[i]));
   // Preserve the parked expansion's outer Mine ring.
-  slots.filter(slot=>radius===3&&slot.ring===3).forEach(slot=>locations.set(`${slot.q},${slot.r}`,{type:"mine",mirror:false}));
+  slots.filter(slot=>radius===3&&slot.ring===3).forEach(slot=>locations.set(`${slot.q},${slot.r}`,"mine"));
   for (let q = -radius; q <= radius; q++)
     for (let r = -radius; r <= radius; r++) {
       const ring = distance(q, r);
       if (ring > radius) continue;
       const centerQ = -3 * q - 2 * r,
         centerR = q + 3 * r;
-      const {type,mirror}=ring===0?{type:"market",mirror:false}:locations.get(`${q},${r}`);
+      const layout=layouts[ring===0 ? "market" : locations.get(`${q},${r}`)];
       const rotation = Math.floor(random() * 6);
-      // Symmetric forest pair; mirrored Campfire positions preserve variety.
-      const campfire = (rotation + (mirror ? 1 : 5)) % 6;
       [[0, 0], ...directions].forEach(([dq, dr], i) => {
         const tq = centerQ + dq,
           tr = centerR + dr,
           id = `${tq},${tr}`;
-        let terrain = type;
-        if(i>0) {
-          const offset=(i-1-rotation+6)%6;
-          if(ring===0) terrain="town";
-          else if(type==="mine") terrain=offset===0||offset===3?"black":"mountain";
-          else if(type==="guild") terrain=offset%2===0?"dark":"mountain";
-          else if(offset===0||offset===3) terrain="forest";
-          else if(type==="forage"&&i-1===campfire) terrain="campfire";
-          else terrain="grassland";
-        }
+        const terrain = i === 0 ? layout[0] : layout[1 + (i-1-rotation+6)%6];
         const x = Math.sqrt(3) * (tq + tr / 2),
           y = 1.5 * tr;
         const corners = Array.from({ length: 6 }, (_, j) => {

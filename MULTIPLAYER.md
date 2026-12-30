@@ -189,8 +189,8 @@ Official references:
 - https://developers.cloudflare.com/workers/platform/pricing/
 - https://developers.cloudflare.com/workers/wrangler/commands/general/
 
-## Shared draft release · Ruleset 2
+## Flower layouts and shared resource display · Ruleset 4
 
-Finish ruleset 1 rooms before updating. Deploy the Worker with `npm run rooms:deploy` and publish the matching GitHub Pages files. Refresh each device and create a new room. Existing ruleset 1 rooms require the earlier release. Local JSON saves migrate separately.
+Finish older rooms before updating to ruleset 4. The new layout, fourth resource pile and automatic Mine gains change how turns resolve. Deploy the Worker with `npm run rooms:deploy` and publish the matching GitHub Pages files. Refresh each device and create a new room. Existing ruleset 1, 2 and 3 rooms require the earlier release. Local JSON saves migrate separately.
 
-Each seat receives the public resource rows, including a pioneer's temporary third option, plus the two public Crown Commissions and current progress. Only the active player can submit a draft choice. The Worker hides all future resource draws and the Commission deck. It awards Standing, checks victory and handles replacements during normal actions without additional polling.
+Each seat receives the public resource rows, including a pioneer's temporary third option, plus the two public Crown Commissions and current progress. Only the active player can submit a resource choice. The Worker hides all future resource draws and the Commission deck. It awards Standing, checks victory and handles replacements during normal actions without additional polling.
