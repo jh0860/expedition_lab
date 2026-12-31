@@ -11,10 +11,12 @@ export function cardArtType(card) {
   return "coin";
 }
 const stats={movement:"Energy",power:"Power",health:"Health",speed:"Speed"};
-const bonuses = effect => Object.keys(stats).filter(k=>effect[k]).map(k=>`+${effect[k]} ${stats[k]}`);
+const bonuses = effect => Object.keys(stats).filter(k=>effect[k]).map(k=>`${effect[k]>0?"+":""}${effect[k]} ${stats[k]}`);
 export const modeLabel = effect => bonuses(effect).join(" and ");
 
 export function describeCard(card) {
+  if(card.text)return [card.text,...(card.singleUse||card.destroyOnPlay?["Destroy this card after use."]:[])];
+  if(card.slot)return [card.slot+" · "+bonuses(card).join(", ")];
   const lines = bonuses(card);
   if (card.choice) lines.push("Choose one: "+Object.values(card.choice).map(modeLabel).join(" or ")+".");
   if (card.discardHand && !card.drawBeforeDiscard) lines.push("Discard a card from your hand.");

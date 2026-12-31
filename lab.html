@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Simulation lab · Expedition Lab</title>
+  <link rel="stylesheet" href="lab.css?v=efa2b29086ed">
+</head>
+<body>
+  <header class="flex">
+    <div class="brand">
+      <svg width="50" height="50" viewBox="-25 -25 50 50" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M0-24 21-12V12L0 24 -21 12V-12Z"/><circle r="16"/>
+        <path d="M-20 0H20M0-20V20"/><path d="M10-14 4 3-10 14-4-3Z" fill="#20251e" stroke-width="1.6"/><path d="M10-14 4 3-4-3Z" fill="currentColor"/>
+      </svg>
+      <div><small>Expedition Lab</small><h1>Simulation lab</h1></div>
+    </div>
+    <nav><a href="index.html">Game</a><a href="reports/ruleset-4/index.html">v1.6 archive</a><a href="catalog.html?v=efa2b29086ed">Card catalog</a><button id="import">Open replay</button><button id="openBatch" title="Select statistics.json.gz and replays.json.gz together">Open batch</button><input id="batch" type="file" multiple accept=".gz" hidden><input id="file" type="file" accept=".json,.gz" hidden></nav>
+  </header>
+  <details id="batchHelp" hidden><summary>Open a simulation batch</summary><p>Choose <b>statistics.json.gz</b> and <b>replays.json.gz</b> together from a results folder. Files stay on your device.</p><button id="browse">Choose files</button></details>
+  <div id="message" role="status">Opening the archive…</div>
+  <main id="dash" hidden>
+    <div class="flex filters">
+      <div id="sets" class="switch"><button data-set="classic-02">Classic</button><button data-set="tactical-02">Tactical</button><button data-set="specialists">Specialists</button><button data-set="adaptive">Adaptive</button><button data-set="local" hidden>Local</button></div>
+      <div id="formats" class="switch"><button data-size="2">Duels</button><button data-size="3" hidden>Three players</button><button data-size="4">Four players</button></div>
+    </div>
+    <div id="metrics"></div>
+    <div class="two">
+      <section>
+        <div class="flex"><h2>Strategy standings</h2><small id="tag"></small></div>
+        <div id="rank"></div>
+        <div class="legend"><span>Treasure</span><span>Cards</span><span>Commissions</span> · Mean Standing per game</div>
+      </section>
+      <section><div class="flex"><h2>Replay highlights</h2><small>Jump to action</small></div><div id="picks"></div></section>
+    </div>
+    <section class="archive">
+      <div class="flex">
+        <div id="tabs" class="switch"><button data-tab="games">Games</button><button data-tab="cards">Cards</button><button data-tab="compare">Compare bots</button></div>
+        <div class="flex">
+          <select id="strategy" aria-label="Filter by strategy"></select>
+          <input id="query" type="search" placeholder="Search games" aria-label="Filter results">
+        </div>
+      </div>
+      <p id="caption"></p>
+      <div id="results" class="scroller"></div>
+      <div class="flex" id="paging"><button id="prevPage">Previous</button><span id="page"></span><button id="nextPage">Next</button></div>
+    </section>
+    <footer>Seeded bot matches · Select a column heading to sort. Each map appears more than once.</footer>
+  </main>
+  <main id="viewer" hidden>
+    <div class="flex filters"><button id="back">← Results</button><strong id="match"></strong><select id="perspective" aria-label="Viewing perspective"></select></div>
+    <div class="stage">
+      <section class="map">
+        <div class="flex"><small id="turn"></small><span id="position"></span></div>
+        <div id="field"></div>
+        <div id="now"></div><div id="transport">
+          <input type="range" id="seek" min="0" value="0" aria-label="Seek to action">
+          <div class="flex">
+            <div class="switch"><button id="previous" aria-label="Previous action"></button><button id="play">Play</button><button id="next" aria-label="Next action"></button></div>
+            <select id="rate" aria-label="Playback speed"><option value="2000">½×</option><option value="1000" selected>1×</option><option value="500">2×</option><option value="250">4×</option><option value="125">8×</option></select>
+            <select id="jump" aria-label="Jump to turn"></select>
+            <label>Action <input type="number" id="step" min="0" value="0"></label>
+          </div>
+        </div>
+      </section>
+      <div class="rail">
+        <section><div id="scores"></div><div id="track"></div></section>
+        <section id="decision">
+          <small id="actor"></small><h2 id="action"></h2><div id="change"></div><p id="why"></p>
+          <details id="legal"><summary></summary><ul></ul></details>
+        </section>
+        <section class="journal"><h2>Recent actions</h2><div id="log"></div></section>
+      </div>
+    </div>
+    <section class="archive"><h2 id="handTitle"></h2><div id="hand"></div><div id="zones"></div></section>
+    <section class="archive"><h2>On the table</h2><div id="offers"></div></section>
+    <footer>Read-only replay · Left and right arrows step through actions. Space pauses playback.</footer>
+  </main>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=efa2b29086ed","./src/action-menu.js":"./src/action-menu.js?v=efa2b29086ed","./src/app.js":"./src/app.js?v=efa2b29086ed","./src/board.js":"./src/board.js?v=efa2b29086ed","./src/bot-combat.js":"./src/bot-combat.js?v=efa2b29086ed","./src/bot-finish.js":"./src/bot-finish.js?v=efa2b29086ed","./src/bot-routes.js":"./src/bot-routes.js?v=efa2b29086ed","./src/bot-view.js":"./src/bot-view.js?v=efa2b29086ed","./src/bots.js":"./src/bots.js?v=efa2b29086ed","./src/card-art.js":"./src/card-art.js?v=efa2b29086ed","./src/card-choices.js":"./src/card-choices.js?v=efa2b29086ed","./src/card-definitions.js":"./src/card-definitions.js?v=efa2b29086ed","./src/card-hand.js":"./src/card-hand.js?v=efa2b29086ed","./src/card-proposals.js":"./src/card-proposals.js?v=efa2b29086ed","./src/card-rules.js":"./src/card-rules.js?v=efa2b29086ed","./src/catalog-model.js":"./src/catalog-model.js?v=efa2b29086ed","./src/catalog.js":"./src/catalog.js?v=efa2b29086ed","./src/combat-table.js":"./src/combat-table.js?v=efa2b29086ed","./src/combat.js":"./src/combat.js?v=efa2b29086ed","./src/commissions.js":"./src/commissions.js?v=efa2b29086ed","./src/content.js":"./src/content.js?v=efa2b29086ed","./src/discovery.js":"./src/discovery.js?v=efa2b29086ed","./src/effect-panel.js":"./src/effect-panel.js?v=efa2b29086ed","./src/expedition-panel.js":"./src/expedition-panel.js?v=efa2b29086ed","./src/flower-outlines.js":"./src/flower-outlines.js?v=efa2b29086ed","./src/game.js":"./src/game.js?v=efa2b29086ed","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=efa2b29086ed","./src/lab-model.js":"./src/lab-model.js?v=efa2b29086ed","./src/lab-version.js":"./src/lab-version.js?v=efa2b29086ed","./src/lab.js":"./src/lab.js?v=efa2b29086ed","./src/market-panel.js":"./src/market-panel.js?v=efa2b29086ed","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=efa2b29086ed","./src/online-client.js":"./src/online-client.js?v=efa2b29086ed","./src/planner.js":"./src/planner.js?v=efa2b29086ed","./src/planning.js":"./src/planning.js?v=efa2b29086ed","./src/public-table.js":"./src/public-table.js?v=efa2b29086ed","./src/replay-label.js":"./src/replay-label.js?v=efa2b29086ed","./src/replay-map.js":"./src/replay-map.js?v=efa2b29086ed","./src/resource-display.js":"./src/resource-display.js?v=efa2b29086ed","./src/responsive-table.js":"./src/responsive-table.js?v=efa2b29086ed","./src/room-seats.js":"./src/room-seats.js?v=efa2b29086ed","./src/room-version.js":"./src/room-version.js?v=efa2b29086ed","./src/setup-panel.js":"./src/setup-panel.js?v=efa2b29086ed","./src/setup.js":"./src/setup.js?v=efa2b29086ed","./src/specialists.js":"./src/specialists.js?v=efa2b29086ed","./src/table-history.js":"./src/table-history.js?v=efa2b29086ed","./src/tactics.js":"./src/tactics.js?v=efa2b29086ed","./src/tile-art.js":"./src/tile-art.js?v=efa2b29086ed","./src/traversal.js":"./src/traversal.js?v=efa2b29086ed","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=efa2b29086ed","./src/turn-feedback.js":"./src/turn-feedback.js?v=efa2b29086ed","./src/turn-strip.js":"./src/turn-strip.js?v=efa2b29086ed"}}</script>
+    <script type="module" src="src/lab.js?v=efa2b29086ed"></script>
+</body></html>

@@ -51,14 +51,14 @@ test("search by displayed names, effect, use, status, rarity and possible source
   assert.deepEqual(ids({status:"playable",q:"Alchemy"}),["transmutate"]);
   assert.deepEqual(ids({status:"playable",q:"transmute"}),["alchemy"]);
   assert.deepEqual(ids({q:"  HEALTH  dRaW",source:"forage",rarity:"uncommon",status:"playable"}),["bolster"]);
-  assert.deepEqual(ids({q:"philosopher's",type:"Single use"}),["philosophersStone"]);
-  assert.equal(ids({type:"equipment",source:"mine",status:"proposed"}).length,8);
-  for(const source of ["guild","mine"])assert.deepEqual(ids({q:"royal shipment",source}),["royalShipment"]);
-  assert.equal(ids({status:"playable",q:"tectonic"}).length,0);
-  const [shift]=findCards({status:"proposed",source:"market",q:"tectonic"});
-  assert.match(shift.text,/vertices stay in place/);
+  assert.deepEqual(ids({q:"philosopher's",type:"Reusable"}),["philosophersStone"]);
+  assert.equal(ids({type:"equipment",source:"mine",status:"playable"}).length,4);
+  assert.deepEqual(ids({q:"royal shipment",source:"guild"}),["royalShipment"]);
+  assert.equal(ids({status:"playable",q:"tectonic"}).length,1);
+  const [shift]=findCards({status:"playable",source:"market",q:"tectonic"});
+  assert.match(shift.text,/Vertex troops stay/);
   assert.equal(shift.cost,shift.value);
-  assert.equal(ids({status:"proposed",rarity:"unknown"}).length,34);
+  assert.equal(ids({status:"proposed",rarity:"unknown"}).length,0);
   assert.equal(ids({status:"playable",sort:"value"})[0],"relic");
   assert.equal(ids({status:"playable",sort:"cost"})[0],"unburden");
   assert.equal(ids({status:"playable",source:"starter",sort:"copies"})[0],"wander");
@@ -97,7 +97,7 @@ test("catalog page renders the selected view, search, reset, and shared filters 
     document:{querySelector:k=>nodes[k]??=new Element(),querySelectorAll:k=>k==="[data-view]"?views:tabs,createElement:()=>new Element()},
     Option:class {},
     FormData:class extends Array {constructor(f){super(...Object.values(f.elements).map(e=>[e.name,e.value]));}},
-    location:new URL("http://localhost/expedition_lab/catalog.html?status=proposed&q=tectonic&view=list"),
+    location:new URL("http://localhost/expedition_lab/catalog.html?status=playable&q=tectonic&view=list"),
     history:{replaceState(_a,_b,url){globals.location.href=url.href;}},
   };
   for(const [key,value] of Object.entries(globals)){
@@ -110,19 +110,20 @@ test("catalog page renders the selected view, search, reset, and shared filters 
   assert.equal(results.className,"list");
   assert.equal(results.children.length,1);
   assert.equal(results.children[0].children[1].textContent,"Tectonic Shift");
-  tabs[0].onclick();
+  tabs[1].onclick();
   assert.equal(nodes["#empty"].hidden,false);
+  tabs[0].onclick();
   nodes["#empty button"].onclick();
   await new Promise(resolve=>setTimeout(resolve,0));
-  assert.equal(results.children.length,31);
+  assert.equal(results.children.length,53);
   tabs[2].onclick();
   views[0].onclick();
-  assert.equal(results.children.length,65);
+  assert.equal(results.children.length,53);
   assert.ok(results.children.every(c=>c.children[2].innerHTML.includes("<svg")));
   elements.source.value="mine";
   elements.type.value="equipment";
   form.oninput();
-  assert.equal(results.children.length,8);
+  assert.equal(results.children.length,4);
   assert.equal(location.searchParams.get("source"),"mine");
   assert.equal(location.searchParams.get("status"),"");
   assert.equal(location.pathname,"/expedition_lab/catalog.html");

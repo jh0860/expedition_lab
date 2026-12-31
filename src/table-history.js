@@ -24,6 +24,11 @@ function publicEvent(before,action,after) {
       event.label=cards[event.card].name;
       if(action.tile)event.label+=" → "+terrain[before.board.tiles[action.tile].type];
       break;
+    case "effect":
+      event.label=cards[before.effectChoice.card].name;
+      if(action.tile)event.label+=" → "+terrain[before.board.tiles[action.tile].type];
+      if(action.equip!==undefined)event.label+=action.equip?" equipped":" declined";
+      break;
     case "move": event.label="Moved one vertex";break;
     case "exit": event.label="Left "+terrain[before.board.tiles[p.position.slice(2)].type];break;
     case "enter": event.label="Entered "+terrain[before.board.tiles[action.tile].type];break;

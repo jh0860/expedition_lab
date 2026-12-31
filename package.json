@@ -10,7 +10,11 @@
     "dev": "node scripts/serve.js",
     "refresh-assets": "node scripts/refresh-assets.js",
     "rooms:local": "node scripts/rooms-local.js",
-    "rooms:deploy": "npx wrangler deploy"
+    "rooms:deploy": "npx wrangler deploy",
+    "compare:adaptive": "node scripts/lab/mirror.js",
+    "benchmark": "node scripts/lab/batch.js",
+    "replay": "node scripts/lab/replay.js",
+    "verify:baseline": "node scripts/lab/verify.js"
   },
   "engines": {
     "node": ">=20.11"

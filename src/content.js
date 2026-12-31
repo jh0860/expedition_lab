@@ -11,7 +11,7 @@ export const defaults = {
 };
 export {cards, startingDeck, marketDeck, resources, resourceStock, stockCopies,
   cardEffect, rarityCopies} from "./card-definitions.js";
-import {resources, resourceStock} from "./card-definitions.js";
+import {cards, resources, resourceStock} from "./card-definitions.js";
 
 export const troops = {
   standard: { power: 1, health: 2, movement: 0, speed: 2 },
@@ -33,18 +33,19 @@ export function isExplored(state,tileId,player=null) {
 
 // Site bonuses are independent; troop labels are retained only for compatibility.
 export function playerStats(p) {
+  const weapon=cards[p.Weapon],armor=cards[p.Armor];
   return {
-    power: 1 + (p.camp ? 1 : 0),
-    health: 2 + (p.camp ? 1 : 0),
+    power: 1 + (weapon?.power||0) + (p.camp ? 1 : 0),
+    health: 2 + (armor?.health||0) + (p.camp ? 1 : 0),
     movement: p.recruitSite ? 1 : 0,
-    speed: 2 + (p.recruitSite ? 1 : 0),
+    speed: 2 + (armor?.speed||0) + (p.recruitSite ? 1 : 0),
   };
 }
-// Chance of winning a fight with full effective Health. Speed sets initiative;
+// Chance of winning a fight with current Health. Speed sets initiative;
 // equal Speed is the only case in which the first attack is random.
-export function combatOdds(power,health,speed,monster) {
+export function combatOdds(power,health,speed,monster,firstPower=0) {
   const strikes=Math.ceil(monster.health/power),hits=Math.ceil(health/monster.power);
-  const first=strikes<=hits,second=strikes<hits;
+  const first=Math.ceil(monster.health/(power+firstPower))<=hits,second=strikes<hits;
   return speed>monster.speed ? Number(first) : speed<monster.speed ? Number(second) : (Number(first)+Number(second))/2;
 }
 export function bonusKey(p) {
@@ -53,8 +54,10 @@ export function bonusKey(p) {
     : p.camp ? "fighter" : "standard";
 }
 
-// Preserve finite pile composition in games begun before the current rebalance.
-const legacyCopies={hike:3,supplyCache:3,wildMight:3,trinket:2,clearTheWay:3,goldPanning:1,bolster:1,momentum:1,toss:3,arcanePassage:3,healer:3,magicalImbuement:2,alchemy:3,sereneFocus:2,transmutate:1,empower:1,refresh:1,recycle:3,preciousCache:3,relic:1,ancientBlessing:2};
-const oldResources={forage:resources.forage,guild:resources.guild,mine:["preciousCache","relic","ancientBlessing"]};
-export const previousResourceStock={forage:resourceStock.forage,guild:resourceStock.guild,mine:oldResources.mine.flatMap(id=>[id,id])};
-export const legacyResourceStock=Object.fromEntries(Object.entries(oldResources).map(([type,ids])=>[type,ids.flatMap(id=>Array(legacyCopies[id]).fill(id))]));
+// A retired card in an old save becomes an existing Guild card during migration.
+const oldCopies={hike:3,supplyCache:3,wildMight:3,trinket:2,clearTheWay:3,goldPanning:1,bolster:1,momentum:1,toss:3,arcanePassage:3,empower:4,magicalImbuement:2,alchemy:3,sereneFocus:2,transmutate:1,refresh:1,recycle:3,preciousCache:3,relic:1,ancientBlessing:2};
+const oldPiles={forage:"hike supplyCache wildMight trinket clearTheWay goldPanning bolster momentum toss",guild:"arcanePassage empower magicalImbuement alchemy sereneFocus transmutate refresh recycle",mine:"preciousCache relic ancientBlessing"};
+const historical=(legacy)=>Object.fromEntries(Object.entries(oldPiles).map(([key,list])=>[key,list.split(" ").flatMap(id=>Array(legacy?oldCopies[id]:id==="empower"?4:cards[id].copies).fill(id))]));
+export const legacyResourceStock=historical(true);
+export const previousResourceStock=historical(false);
+export const cacheStock={...previousResourceStock,mine:Array(6).fill("preciousCache"),ruins:["relic","relic","ancientBlessing","ancientBlessing"]};

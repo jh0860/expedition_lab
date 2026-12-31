@@ -1,0 +1,1 @@
+Frozen browser viewer for the two pre-redesign archives. Engine, catalog data and playback code from 364567f. Relative asset paths and navigation updated. Leave these files unchanged when updating the live rules.

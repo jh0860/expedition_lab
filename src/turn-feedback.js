@@ -9,7 +9,14 @@ export function effectMessages(before,after,action) {
   const amount=(value,label)=>{if(value>0)lines.push(`+${value} ${label}`);};
   if(action.type === "play") {
     const card=cardEffect(cards[p.hand[action.index]],action);
-    amount(card.movement || 0,"Energy"); amount(card.power || 0,"Power"); amount(card.health || 0,"Health"); amount(card.speed || 0,"Speed");
+    for(const [key,name] of Object.entries({movement:"Energy",power:"Power",health:"Health",speed:"Speed"})){
+      const delta=after.turn[key]-before.turn[key];
+      if(delta<0)lines.push(delta+" "+name);else amount(delta,name);
+    }
+    if(card.climb)lines.push("Mountain crossing ready");
+    if(card.treasureCost)lines.push((next.treasure-p.treasure)+" treasure");
+    if(after.turn.echo)lines.push("Echo ready");
+    if(before.turn.echo)lines.push("Echo · repeat effect");
     amount(next.treasure-p.treasure,"carried treasure");
     if(card.treasure && next.treasure===p.treasure) lines.push("Treasure capacity full");
     if(card.draw && !card.destroyHand && (!card.discardHand || card.drawBeforeDiscard)) amount(next.hand.length-p.hand.length+1,"cards drawn");
@@ -23,11 +30,22 @@ export function effectMessages(before,after,action) {
     if(card.seize) lines.push("Site ownership secured");
     return {title:card.name,lines};
   }
+  if(action.type==="effect"){
+    const {card,order}=before.effectChoice;
+    const message={
+      prophecy:order?"Draw order set":"Card taken",preservation:"Added to next hand",ropeBridge:"Bridge built",
+      camouflage:"Crossed without fighting",ancientMap:"Arrived at "+after.board.tiles[action.tile]?.type,
+      royalShipment:"+"+action.amount+" Standing",philosophersStone:"+"+(next.bank-p.bank)+" Standing",
+      tectonicShift:after.effectChoice?.first?"Choose the other flower":"Flowers exchanged"
+    }[card];
+    return {title:cards[card].name,lines:[message||(action.equip===undefined?"Resolved":action.equip?"Equipped":"Kept previous item")]};
+  }
   if(action.type === "flee")return {title:"Fled",lines:["Returned to entry vertex","No additional Energy cost; entry stays spent"]};
   if(action.type === "choosePlayedCard")return {title:cards[before.handChoice.card].name,lines:[`Destroyed ${cards[p.discard[action.index]].name}`,"Played effects remain this turn"]};
   if(action.type === "chooseHandCard") {
     const pending=before.handChoice;
     const output=[`${pending.kind === "destroy"?"Destroyed":"Discarded"} ${cards[p.hand[action.index]].name}`];
+    if(pending.card==="smelter")output.push("+"+(next.treasure-p.treasure)+" treasure");
     const drawn=next.hand.length-p.hand.length+1;if(pending.draw && drawn>0)output.push(`+${drawn} cards drawn`);
     return {title:cards[pending.card].name,lines:output};
   }
@@ -35,6 +53,8 @@ export function effectMessages(before,after,action) {
   if(action.type === "resolveCombat" && after.cleared.includes(before.encounter.tile)) {
     amount(next.treasure-p.treasure,"carried treasure");
     amount(before.encounter.energy || 0,"Energy");
+    const lost=before.turn.health-after.turn.health;
+    if(lost>0)lines.push("−"+lost+" Health until turn end");
     return {title:"Guardian defeated",lines};
   }
   if(["claim","recruit"].includes(action.type)) {
@@ -52,7 +72,11 @@ export function turnSummary(state) {
     effects:[
       state.turn.power ? `+${state.turn.power} Power this turn` : null,
       state.turn.speed ? `+${state.turn.speed} Speed this turn` : null,
-      state.turn.health ? `+${state.turn.health} Health this turn` : null,
+      state.turn.health ? `${state.turn.health>0?"+":""}${state.turn.health} Health this turn` : null,
+      state.turn.echo?"Echo ready":null,
+      state.turn.climbs?state.turn.climbs+" Mountain crossing(s)":null,
+      state.turn.preserved?.length?state.turn.preserved.length+" preserved":null,
+      p.Weapon?cards[p.Weapon].name:null,p.Armor?cards[p.Armor].name:null,
       state.turn.cardEnergy ? `Cards: +${state.turn.cardEnergy} Energy gained` : null,
       state.turn.rewardEnergy ? `Guardians: +${state.turn.rewardEnergy} Energy gained` : null,
       p.recruitSite ? "Scout: +1 Energy / +1 Speed" : null,

@@ -1,0 +1,565 @@
+{
+  "2": {
+    "games": 48,
+    "completed": 48,
+    "stopCounts": {
+      "victory": 48
+    },
+    "distinctSeeds": 4,
+    "totalActions": 22310,
+    "medianRounds": 21,
+    "range": [
+      12,
+      27
+    ],
+    "winByPlayOrder": [
+      29,
+      19
+    ],
+    "winsByFirstTo25": 36,
+    "reached25": 48,
+    "meanLeadChanges": 1.625,
+    "tiers": {
+      "forest": {
+        "encounters": 347,
+        "clears": 347,
+        "defeats": 0,
+        "fled": 0
+      },
+      "dark": {
+        "encounters": 62,
+        "clears": 62,
+        "defeats": 0,
+        "fled": 0
+      },
+      "black": {
+        "encounters": 3,
+        "clears": 3,
+        "defeats": 0,
+        "fled": 0
+      }
+    },
+    "perBot": {
+      "pathfinder": {
+        "appearances": 24,
+        "wins": 4,
+        "winRate": 0.167,
+        "seeds": 4,
+        "seedWinRateRange": [
+          0,
+          0.3333333333333333
+        ],
+        "medianWinRound": 21,
+        "medianWinTurn": 21,
+        "meanLossStanding": 24.3,
+        "meanStanding": 28.583,
+        "firstGainTurn": 1.5,
+        "noResource": 0,
+        "openingGainsPerTurn": 0.717,
+        "openingHitRate": 0.667,
+        "meanGains": {
+          "forage": 12.333,
+          "guild": 1.167,
+          "mine": 1.083,
+          "ruins": 0.167
+        },
+        "meanCardStanding": 5.667,
+        "meanTreasureStanding": 19.333,
+        "meanCommissionStanding": 3.583,
+        "meanRemoteStanding": 0,
+        "meanTravelOnly": 0.792,
+        "meanDecisions": 220.667,
+        "meanTurns": 20.25,
+        "meanTakeovers": 0.375,
+        "meanMoves": 31.958,
+        "meanCycles": 8.792,
+        "meanDeckSize": 20.75
+      },
+      "guildCombo": {
+        "appearances": 24,
+        "wins": 10,
+        "winRate": 0.417,
+        "seeds": 4,
+        "seedWinRateRange": [
+          0.3333333333333333,
+          0.5
+        ],
+        "medianWinRound": 21,
+        "medianWinTurn": 21,
+        "meanLossStanding": 22.929,
+        "meanStanding": 34.25,
+        "firstGainTurn": 2,
+        "noResource": 0,
+        "openingGainsPerTurn": 0.508,
+        "openingHitRate": 0.5,
+        "meanGains": {
+          "forage": 7.708,
+          "guild": 1.917,
+          "mine": 1.458,
+          "ruins": 0
+        },
+        "meanCardStanding": 8.833,
+        "meanTreasureStanding": 21.708,
+        "meanCommissionStanding": 3.708,
+        "meanRemoteStanding": 1.083,
+        "meanTravelOnly": 1.167,
+        "meanDecisions": 233.083,
+        "meanTurns": 20.833,
+        "meanTakeovers": 0.958,
+        "meanMoves": 37.167,
+        "meanCycles": 12.417,
+        "meanDeckSize": 15.208
+      },
+      "armorer": {
+        "appearances": 24,
+        "wins": 18,
+        "winRate": 0.75,
+        "seeds": 4,
+        "seedWinRateRange": [
+          0.6666666666666666,
+          0.8333333333333334
+        ],
+        "medianWinRound": 20,
+        "medianWinTurn": 20,
+        "meanLossStanding": 32.833,
+        "meanStanding": 46.125,
+        "firstGainTurn": 2,
+        "noResource": 0,
+        "openingGainsPerTurn": 0.533,
+        "openingHitRate": 0.525,
+        "meanGains": {
+          "forage": 5.458,
+          "guild": 0.958,
+          "mine": 1.625,
+          "ruins": 0.042
+        },
+        "meanCardStanding": 12.333,
+        "meanTreasureStanding": 30.5,
+        "meanCommissionStanding": 3.292,
+        "meanRemoteStanding": 0.167,
+        "meanTravelOnly": 1.542,
+        "meanDecisions": 214.667,
+        "meanTurns": 20,
+        "meanTakeovers": 0.958,
+        "meanMoves": 33.208,
+        "meanCycles": 12.833,
+        "meanDeckSize": 9.958
+      },
+      "ruinsHunter": {
+        "appearances": 24,
+        "wins": 16,
+        "winRate": 0.667,
+        "seeds": 4,
+        "seedWinRateRange": [
+          0.3333333333333333,
+          0.8333333333333334
+        ],
+        "medianWinRound": 19.5,
+        "medianWinTurn": 19.5,
+        "meanLossStanding": 29.875,
+        "meanStanding": 44.083,
+        "firstGainTurn": 2,
+        "noResource": 0,
+        "openingGainsPerTurn": 0.658,
+        "openingHitRate": 0.608,
+        "meanGains": {
+          "forage": 7.625,
+          "guild": 1.458,
+          "mine": 1.917,
+          "ruins": 0.333
+        },
+        "meanCardStanding": 14.25,
+        "meanTreasureStanding": 24.667,
+        "meanCommissionStanding": 5.167,
+        "meanRemoteStanding": 0,
+        "meanTravelOnly": 0.625,
+        "meanDecisions": 226.125,
+        "meanTurns": 20.5,
+        "meanTakeovers": 1,
+        "meanMoves": 31.708,
+        "meanCycles": 12.625,
+        "meanDeckSize": 13.375
+      }
+    },
+    "examples": [
+      {
+        "label": "Fastest win",
+        "id": "duel-4-9",
+        "rounds": 12,
+        "bot": "armorer",
+        "scores": [
+          50,
+          26
+        ],
+        "at": 278
+      },
+      {
+        "label": "Slowest win",
+        "id": "duel-2-12",
+        "rounds": 27,
+        "bot": "armorer",
+        "scores": [
+          24,
+          55
+        ],
+        "at": 620
+      },
+      {
+        "label": "Largest deficit overcome",
+        "id": "duel-4-8",
+        "bot": "armorer",
+        "value": 29,
+        "scores": [
+          50,
+          34
+        ],
+        "at": 272,
+        "round": 13
+      },
+      {
+        "label": "Most Standing in a turn",
+        "value": 34,
+        "id": "duel-4-8",
+        "rounds": 18,
+        "bot": "armorer",
+        "scores": [
+          50,
+          34
+        ],
+        "at": 276,
+        "round": 13,
+        "seat": 0
+      },
+      {
+        "label": "Most cards played in a turn",
+        "value": 12,
+        "id": "duel-1-4",
+        "rounds": 21,
+        "bot": "guildCombo",
+        "scores": [
+          51,
+          43
+        ],
+        "at": 310,
+        "round": 15,
+        "seat": 0
+      },
+      {
+        "label": "Most treasure converted in a turn",
+        "value": 25,
+        "id": "duel-4-8",
+        "rounds": 18,
+        "bot": "armorer",
+        "scores": [
+          50,
+          34
+        ],
+        "at": 276,
+        "round": 13,
+        "seat": 0
+      }
+    ],
+    "duels": [
+      [
+        0,
+        2,
+        0,
+        2
+      ],
+      [
+        6,
+        0,
+        3,
+        1
+      ],
+      [
+        8,
+        5,
+        0,
+        5
+      ],
+      [
+        6,
+        7,
+        3,
+        0
+      ]
+    ]
+  },
+  "4": {
+    "games": 16,
+    "completed": 16,
+    "stopCounts": {
+      "victory": 16
+    },
+    "distinctSeeds": 4,
+    "totalActions": 14727,
+    "medianRounds": 20,
+    "range": [
+      18,
+      28
+    ],
+    "winByPlayOrder": [
+      3,
+      6,
+      5,
+      2
+    ],
+    "winsByFirstTo25": 9,
+    "reached25": 16,
+    "meanLeadChanges": 3.375,
+    "tiers": {
+      "forest": {
+        "encounters": 175,
+        "clears": 175,
+        "defeats": 0,
+        "fled": 0
+      },
+      "dark": {
+        "encounters": 67,
+        "clears": 67,
+        "defeats": 0,
+        "fled": 0
+      },
+      "black": {
+        "encounters": 5,
+        "clears": 5,
+        "defeats": 0,
+        "fled": 0
+      }
+    },
+    "perBot": {
+      "pathfinder": {
+        "appearances": 16,
+        "wins": 5,
+        "winRate": 0.313,
+        "seeds": 4,
+        "seedWinRateRange": [
+          0,
+          0.5
+        ],
+        "medianWinRound": 20,
+        "medianWinTurn": 20,
+        "meanLossStanding": 20.091,
+        "meanStanding": 30.313,
+        "firstGainTurn": 1,
+        "noResource": 0,
+        "openingGainsPerTurn": 0.7,
+        "openingHitRate": 0.625,
+        "meanGains": {
+          "forage": 9.563,
+          "guild": 0.938,
+          "mine": 1.25,
+          "ruins": 0.438
+        },
+        "meanCardStanding": 9,
+        "meanTreasureStanding": 17.625,
+        "meanCommissionStanding": 3.688,
+        "meanRemoteStanding": 0.625,
+        "meanTravelOnly": 1.125,
+        "meanDecisions": 216.813,
+        "meanTurns": 20.75,
+        "meanTakeovers": 1.25,
+        "meanMoves": 30.625,
+        "meanCycles": 10.25,
+        "meanDeckSize": 16.125
+      },
+      "guildCombo": {
+        "appearances": 16,
+        "wins": 2,
+        "winRate": 0.125,
+        "seeds": 4,
+        "seedWinRateRange": [
+          0,
+          0.25
+        ],
+        "medianWinRound": 23.5,
+        "medianWinTurn": 23.5,
+        "meanLossStanding": 16.857,
+        "meanStanding": 21.188,
+        "firstGainTurn": 2,
+        "noResource": 0,
+        "openingGainsPerTurn": 0.487,
+        "openingHitRate": 0.487,
+        "meanGains": {
+          "forage": 5.563,
+          "guild": 2.25,
+          "mine": 1.875,
+          "ruins": 0.125
+        },
+        "meanCardStanding": 2.5,
+        "meanTreasureStanding": 16.5,
+        "meanCommissionStanding": 2.188,
+        "meanRemoteStanding": 1.25,
+        "meanTravelOnly": 1.313,
+        "meanDecisions": 230.063,
+        "meanTurns": 20.75,
+        "meanTakeovers": 2,
+        "meanMoves": 38.563,
+        "meanCycles": 12.5,
+        "meanDeckSize": 14.5
+      },
+      "armorer": {
+        "appearances": 16,
+        "wins": 4,
+        "winRate": 0.25,
+        "seeds": 4,
+        "seedWinRateRange": [
+          0.25,
+          0.25
+        ],
+        "medianWinRound": 20,
+        "medianWinTurn": 20,
+        "meanLossStanding": 28.917,
+        "meanStanding": 34.375,
+        "firstGainTurn": 2,
+        "noResource": 0,
+        "openingGainsPerTurn": 0.4,
+        "openingHitRate": 0.375,
+        "meanGains": {
+          "forage": 3.813,
+          "guild": 0.875,
+          "mine": 2.188,
+          "ruins": 0.063
+        },
+        "meanCardStanding": 7.625,
+        "meanTreasureStanding": 22.188,
+        "meanCommissionStanding": 4.563,
+        "meanRemoteStanding": 0,
+        "meanTravelOnly": 1.938,
+        "meanDecisions": 218.938,
+        "meanTurns": 20.813,
+        "meanTakeovers": 2.5,
+        "meanMoves": 36.438,
+        "meanCycles": 12.313,
+        "meanDeckSize": 11.375
+      },
+      "ruinsHunter": {
+        "appearances": 16,
+        "wins": 5,
+        "winRate": 0.313,
+        "seeds": 4,
+        "seedWinRateRange": [
+          0,
+          0.75
+        ],
+        "medianWinRound": 19,
+        "medianWinTurn": 19,
+        "meanLossStanding": 17.727,
+        "meanStanding": 27.938,
+        "firstGainTurn": 2,
+        "noResource": 0,
+        "openingGainsPerTurn": 0.537,
+        "openingHitRate": 0.475,
+        "meanGains": {
+          "forage": 4.688,
+          "guild": 1.625,
+          "mine": 2.25,
+          "ruins": 0.375
+        },
+        "meanCardStanding": 7.813,
+        "meanTreasureStanding": 16.563,
+        "meanCommissionStanding": 3.563,
+        "meanRemoteStanding": 1.188,
+        "meanTravelOnly": 1.438,
+        "meanDecisions": 217.313,
+        "meanTurns": 20.813,
+        "meanTakeovers": 1.813,
+        "meanMoves": 33.188,
+        "meanCycles": 13.063,
+        "meanDeckSize": 13.625
+      }
+    },
+    "examples": [
+      {
+        "label": "Fastest win",
+        "id": "four-1-4",
+        "rounds": 18,
+        "bot": "ruinsHunter",
+        "scores": [
+          50,
+          27,
+          16,
+          38
+        ],
+        "at": 799
+      },
+      {
+        "label": "Slowest win",
+        "id": "four-2-4",
+        "rounds": 28,
+        "bot": "pathfinder",
+        "scores": [
+          24,
+          52,
+          36,
+          24
+        ],
+        "at": 1209
+      },
+      {
+        "label": "Largest deficit overcome",
+        "id": "four-2-4",
+        "bot": "pathfinder",
+        "value": 34,
+        "scores": [
+          24,
+          52,
+          36,
+          24
+        ],
+        "at": 963,
+        "round": 23
+      },
+      {
+        "label": "Most Standing in a turn",
+        "value": 36,
+        "id": "four-2-3",
+        "rounds": 20,
+        "bot": "armorer",
+        "scores": [
+          53,
+          41,
+          36,
+          14
+        ],
+        "at": 821,
+        "round": 20,
+        "seat": 0
+      },
+      {
+        "label": "Most cards played in a turn",
+        "value": 11,
+        "id": "four-4-4",
+        "rounds": 23,
+        "bot": "guildCombo",
+        "scores": [
+          52,
+          26,
+          21,
+          27
+        ],
+        "at": 784,
+        "round": 19,
+        "seat": 2
+      },
+      {
+        "label": "Most treasure converted in a turn",
+        "value": 26,
+        "id": "four-2-4",
+        "rounds": 28,
+        "bot": "guildCombo",
+        "scores": [
+          24,
+          52,
+          36,
+          24
+        ],
+        "at": 907,
+        "round": 22,
+        "seat": 2
+      }
+    ],
+    "duels": null
+  }
+}

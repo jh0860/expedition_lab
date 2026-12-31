@@ -38,16 +38,18 @@ test("a resource choice can fulfill two commissions and win, only after the rewa
   assert.match(next.tableHistory.at(-1).events.at(-1).label,/Establish Relations/);
   assert.equal(legalActions(next).length,0);
 });
-test("automatic Mine rewards grant Royal Expedition to the pioneer only",()=>{
+test("Mine choices grant Royal Expedition to the pioneer only",()=>{
   let s=game("royal","frontier");
   const original=resourceRow(s,"mine");
   s=arrive(s,"mine");
-  assert.equal(s.harvestChoice,null);
-  assert.equal(s.resourceDecks.mine.length,5);
-  assert.deepEqual(resourceRow(s,"mine"),original);
+  assert.deepEqual(s.harvestChoice.cards.slice(0,2),original);
+  assert.equal(s.players[0].bank,0);
+  s=applyAction(s,{type:"chooseHarvest",index:0});
+  assert.equal(s.resourceDecks.mine.length,20);
   assert.equal(s.players[0].bank,3);
   assert.deepEqual(s.commissions.offers,["royal","frontier"]);
   s=arrive(s,"mine",1);
+  s=applyAction(s,{type:"chooseHarvest",index:0});
   assert.equal(s.players[0].bank,3);
   s=loadGame({version:19,state:s});
   assert.deepEqual(s.turn.commission.claimed,["royal"]);
@@ -59,6 +61,7 @@ test("automatic Mine rewards grant Royal Expedition to the pioneer only",()=>{
   const id=tiles(s,"mine")[0].id;
   s.players[1].visited.push(id);s.harvested.push(id);
   s=arrive(s,"mine");
+  s=applyAction(s,{type:"chooseHarvest",index:0});
   assert.equal(s.players[0].bank,0);
 });
 test("Supply counts a single hut treasure conversion only, including the exact threshold",()=>{
@@ -170,7 +173,7 @@ test("the public board renders all eight cards, live progress and the correct re
   for(const seat of [0,1]){
     renderPublicTable(projectGame(next,seat));
     const guild=elements["resource-piles"].children[1];
-    assert.equal(guild.children[0].children[0].textContent,"20 left");
+    assert.equal(guild.children[0].children[0].textContent,"30 left");
     assert.equal(guild.children[1].children.length,3);
   }
   renderPublicTable(applyAction(next,choose));

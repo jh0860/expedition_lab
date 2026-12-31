@@ -24,9 +24,10 @@ export function cardFace(id) {
   const footer = textElement("span", "card-value", "");
   const rarity=textElement("span",`card-rarity rarity-${card.rarity}`,"");
   rarity.setAttribute("role","img"); rarity.setAttribute("aria-label",`${card.rarity} rarity`); rarity.title=`${card.rarity[0].toUpperCase()+card.rarity.slice(1)} · ${stockCopies(id)} ${card.copies===1?"copy":"copies"}${card.source==="starter"?" per player":""}`;
-  footer.append(rarity,textElement("strong", "", `${card.value}`));
+  footer.append(rarity,textElement("strong", "", card.slot?"—":`${card.value}`));
   footer.setAttribute("aria-label", `Conversion value: ${card.value} Standing`);
-  footer.title = `Convert for ${card.value} Standing`;
+  footer.title = card.slot?"Equipped immediately · Cannot convert":`Convert for ${card.value} Standing`;
+  if(card.slot)footer.setAttribute("aria-label",footer.title);
   fragment.append(footer);
   return { fragment, type };
 }

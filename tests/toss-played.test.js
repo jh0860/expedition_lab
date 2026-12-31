@@ -24,13 +24,13 @@ test('Toss destroys a played buff without undoing its bonuses or awarding Standi
  assert.throws(()=>applyAction(s,{type:'choosePlayedCard',index:0}));
 });
 test('only current-turn played copies are eligible; older discard, deck and destroyed cards are excluded',()=>{
- let s=createGame();s.players[0].hand=['wander','trinket','toss'];s.players[0].deck=['healer'];s.players[0].discard=['wander','barter'];
+ let s=createGame();s.players[0].hand=['wander','trinket','toss'];s.players[0].deck=['empower'];s.players[0].discard=['wander','barter'];
  s=applyAction(s,{type:'play',index:0});s=applyAction(s,{type:'play',index:0});s=applyAction(s,{type:'play',index:0});
  assert.deepEqual(playedCardIndices(s),[2,3]);
  assert.throws(()=>applyAction(s,{type:'choosePlayedCard',index:0}));assert.throws(()=>applyAction(s,{type:'choosePlayedCard',index:1}));
  s=applyAction(s,{type:'choosePlayedCard',index:2});
  assert.deepEqual(s.players[0].discard,['wander','barter','toss']);assert.deepEqual(s.turn.playedCards,['toss']);
- assert.deepEqual(s.destroyed,['trinket','wander']);assert.deepEqual(s.players[0].deck,['healer']);
+ assert.deepEqual(s.destroyed,['trinket','wander']);assert.deepEqual(s.players[0].deck,['empower']);
 });
 test('Toss text exposes optional self-targeting without adding a draw effect',()=>{
  assert.equal(cards.toss.draw,undefined);assert.match(describeCard(cards.toss).join(' '),/including Toss/);

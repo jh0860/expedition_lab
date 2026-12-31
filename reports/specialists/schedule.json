@@ -1,0 +1,752 @@
+{
+  "benchmark": true,
+  "revisions": {
+    "ruleset": 5,
+    "engine": "5e40f359fd947089fd037e26ae91d67d04ebf17ba10f24a4727e7f93b8036c46",
+    "cards": "e5d6c3e3d853058df0cbc1813f6b901f01e91da851f4e9afb8c61ae41aa70adf",
+    "bots": "ea8a1fc0ea79be2a96d1a8fe80eea81027bc820d06a6f1655c9645ed380003bd"
+  },
+  "limits": {
+    "rounds": 150,
+    "actions": 30000,
+    "perTurn": 500
+  },
+  "games": [
+    {
+      "id": "duel-1-1",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-2",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-3",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-4",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-5",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-6",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-7",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-8",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-9",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-10",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-11",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-12",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "four-1-1",
+      "config": {
+        "seed": 1,
+        "players": 4,
+        "bots": [
+          "pathfinder",
+          "guildCombo",
+          "armorer",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "four-1-2",
+      "config": {
+        "seed": 1,
+        "players": 4,
+        "bots": [
+          "guildCombo",
+          "armorer",
+          "ruinsHunter",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "four-1-3",
+      "config": {
+        "seed": 1,
+        "players": 4,
+        "bots": [
+          "armorer",
+          "ruinsHunter",
+          "pathfinder",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "four-1-4",
+      "config": {
+        "seed": 1,
+        "players": 4,
+        "bots": [
+          "ruinsHunter",
+          "pathfinder",
+          "guildCombo",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-1",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-2",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-3",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-4",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-5",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-6",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-7",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-8",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-9",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-10",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-11",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-12",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "four-2-1",
+      "config": {
+        "seed": 2,
+        "players": 4,
+        "bots": [
+          "pathfinder",
+          "guildCombo",
+          "armorer",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "four-2-2",
+      "config": {
+        "seed": 2,
+        "players": 4,
+        "bots": [
+          "guildCombo",
+          "armorer",
+          "ruinsHunter",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "four-2-3",
+      "config": {
+        "seed": 2,
+        "players": 4,
+        "bots": [
+          "armorer",
+          "ruinsHunter",
+          "pathfinder",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "four-2-4",
+      "config": {
+        "seed": 2,
+        "players": 4,
+        "bots": [
+          "ruinsHunter",
+          "pathfinder",
+          "guildCombo",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-1",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-2",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-3",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-4",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-5",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-6",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-7",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-8",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-9",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-10",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-11",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-3-12",
+      "config": {
+        "seed": 3,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "four-3-1",
+      "config": {
+        "seed": 3,
+        "players": 4,
+        "bots": [
+          "pathfinder",
+          "guildCombo",
+          "armorer",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "four-3-2",
+      "config": {
+        "seed": 3,
+        "players": 4,
+        "bots": [
+          "guildCombo",
+          "armorer",
+          "ruinsHunter",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "four-3-3",
+      "config": {
+        "seed": 3,
+        "players": 4,
+        "bots": [
+          "armorer",
+          "ruinsHunter",
+          "pathfinder",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "four-3-4",
+      "config": {
+        "seed": 3,
+        "players": 4,
+        "bots": [
+          "ruinsHunter",
+          "pathfinder",
+          "guildCombo",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-1",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-2",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-3",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "pathfinder",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-4",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-5",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-6",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "guildCombo",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-7",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-8",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-9",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "armorer",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-10",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-11",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "duel-4-12",
+      "config": {
+        "seed": 4,
+        "players": 2,
+        "bots": [
+          "ruinsHunter",
+          "armorer"
+        ]
+      }
+    },
+    {
+      "id": "four-4-1",
+      "config": {
+        "seed": 4,
+        "players": 4,
+        "bots": [
+          "pathfinder",
+          "guildCombo",
+          "armorer",
+          "ruinsHunter"
+        ]
+      }
+    },
+    {
+      "id": "four-4-2",
+      "config": {
+        "seed": 4,
+        "players": 4,
+        "bots": [
+          "guildCombo",
+          "armorer",
+          "ruinsHunter",
+          "pathfinder"
+        ]
+      }
+    },
+    {
+      "id": "four-4-3",
+      "config": {
+        "seed": 4,
+        "players": 4,
+        "bots": [
+          "armorer",
+          "ruinsHunter",
+          "pathfinder",
+          "guildCombo"
+        ]
+      }
+    },
+    {
+      "id": "four-4-4",
+      "config": {
+        "seed": 4,
+        "players": 4,
+        "bots": [
+          "ruinsHunter",
+          "pathfinder",
+          "guildCombo",
+          "armorer"
+        ]
+      }
+    }
+  ]
+}

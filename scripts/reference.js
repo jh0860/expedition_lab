@@ -8,8 +8,8 @@ export function reference(doc) {
     if(from<0 || to<=from)throw Error("Missing reference markers for "+status);
     const header="| Source | Name | Copies | Cost | Value | Effect |\n| --- | --- | ---: | ---: | ---: | --- |";
     const rows=catalog.filter(c=>c.status===status).map(c=>{
-      const effect=[c.slot,c.rules.join(" · ").replaceAll(". · ", ". "),c.note].filter(Boolean).join(" · ").replaceAll(". · ", ". ");
-      return "| "+[sourceName(c),c.name,c.copies??"?",c.source==="market"?c.cost??"?":"—",c.value??"?",effect]
+      const effect=[c.status==="proposed"&&c.slot,c.rules.join(" · ").replaceAll(". · ", ". "),c.note].filter(Boolean).join(" · ").replaceAll(". · ", ". ");
+      return "| "+[sourceName(c),c.name,c.copies??"?",c.source==="market"?c.cost??"?":"—",c.slot?"—":c.value??"?",effect]
         .map(value=>String(value).replaceAll("|","\\|")).join(" | ")+" |";
     });
     doc=doc.slice(0,from+start.length)+"\n\n"+[header,...rows].join("\n")+"\n\n"+doc.slice(to);

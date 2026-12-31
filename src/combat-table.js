@@ -3,7 +3,7 @@ function el(tag,cls,text) {
   if(text!==undefined)node.textContent=text;
   return node;
 }
-export function renderCombatTable(root,{troop,monster,tier,player,bonuses}) {
+export function renderCombatTable(root,{troop,monster,tier,player,bonuses,weapon}) {
   root.replaceChildren();
   for(const [side,name,stats,art] of [
     ['troop',`Player ${player+1} · Troop`,troop,'troop'],
@@ -19,13 +19,14 @@ export function renderCombatTable(root,{troop,monster,tier,player,bonuses}) {
       const stat=el('div',`combat-value ${key}`);stat.append(el('strong','',stats[key]),el('span','',label));values.append(stat);
     }
     card.append(values);
+    const max=stats.health+(side==="troop"?bonuses.damage||0:0);
     const current=el('div','current-health');current.append(el('span','health-label','Current health'));
-    const number=el('strong','health-number',`${stats.health} / ${stats.health}`);current.append(number);
+    const number=el('strong','health-number',`${stats.health} / ${max}`);current.append(number);
     const meter=el('div','health-track');meter.setAttribute('role','meter');meter.setAttribute('aria-label',`${name} current health`);
-    meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',stats.health);meter.setAttribute('aria-valuenow',stats.health);
-    meter.append(el('span','health-fill'));current.append(meter);card.append(current);
+    meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',max);meter.setAttribute('aria-valuenow',stats.health);
+    const fill=el('span','health-fill');fill.style.width=100*stats.health/max+'%';meter.append(fill);current.append(meter);card.append(current);
     card.append(el('div','combat-card-note',side==='troop'
-      ? `Turn buffs: +${bonuses.power} Power · +${bonuses.health} Health · +${bonuses.speed} Speed`
+      ? [weapon?.firstPower?"Longbow · +2 Power if first":"",bonuses.damage?bonuses.damage+" Health lost this turn":"",!weapon?.firstPower&&!bonuses.damage?`Turn buffs: +${bonuses.power} Power · +${bonuses.health} Health · +${bonuses.speed} Speed`:""].filter(Boolean).join(" · ")
       : `Victory: ${monster.loot} treasure · +${monster.energy||0} Energy`));
     root.append(card);
   }

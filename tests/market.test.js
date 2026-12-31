@@ -34,10 +34,10 @@ function conserve(s) {
   assert.deepEqual(ids.sort(), [...marketDeck].sort());
 }
 
-test("market starts with two unique offers and five cards in reserve", () => {
+test("market starts with two unique offers and six cards in reserve", () => {
   const s = createGame();
   assert.equal(s.market.offers.filter(Boolean).length, 2);
-  assert.equal(s.market.deck.length, 5);
+  assert.equal(s.market.deck.length, 6);
   conserve(s);
 });
 
@@ -54,10 +54,10 @@ test("purchases spend carried treasure, never Standing, and wait for restock", (
   assert.equal(s.players[0].bank, 100);
   assert.ok(s.players[0].discard.includes("timeLord"));
   assert.equal(s.market.offers[0], null);
-  assert.equal(s.market.deck.length, 5);
+  assert.equal(s.market.deck.length, 6);
   s = applyAction(s, { type: "end" });
   assert.ok(s.market.offers[0]);
-  assert.equal(s.market.deck.length, 4);
+  assert.equal(s.market.deck.length, 5);
   conserve(s);
 });
 
@@ -137,7 +137,7 @@ test("Time Lord grants a fresh turn after cleanup and market restocking", () => 
 });
 
 test("each consumable is affordable at its exact price and converts for the same Standing",()=>{
-  const prices={unburden:2,journey:3,homeSweetHome:3,omnipotence:4,seizeControl:4,banker:5,timeLord:7};
+  const prices={unburden:2,journey:3,homeSweetHome:3,omnipotence:4,seizeControl:4,banker:5,tectonicShift:5,timeLord:7};
   assert.deepEqual([...marketDeck].sort(),Object.keys(prices).sort());
   assert.ok(!Object.hasOwn(cards,"strikeItRich"));
   for(const [id,price] of Object.entries(prices)){

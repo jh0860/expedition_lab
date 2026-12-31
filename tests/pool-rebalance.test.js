@@ -29,7 +29,9 @@ test('Transmute can be the only hand card and cannot draw itself from discard',(
  assert.deepEqual(describeCard(cards.alchemy),['Gain 2 carried treasure.','Draw 1 card.','Discard a card from your hand.']);
 });
 test('new resource counts match every requested copy count',()=>{
- const expected={forage:{hike:2,wildMight:2,supplyCache:2,goldPanning:2,bolster:2,momentum:2,trinket:2,clearTheWay:3,toss:3},guild:{healer:2,alchemy:3,recycle:2,magicalImbuement:2,transmutate:2,empower:2,refresh:2,arcanePassage:3,sereneFocus:2},mine:{preciousCache:6},ruins:{ancientBlessing:2,relic:2}};
+ const expected={forage:{hike:2,recycle:2,goldPanning:2,bolster:2,momentum:2,trinket:2,clearTheWay:3,toss:3,mountaineer:3,ropeBridge:1,camouflage:2},
+ guild:{supplyCache:2,alchemy:3,transmutate:2,empower:2,refresh:2,arcanePassage:3,sereneFocus:2,echo:1,arcaneMomentum:2,preservation:2,prophecy:2,transfiguration:2,bloodMagic:2,forbiddenKnowledge:2,royalShipment:1},
+ mine:{preciousCache:2,magicalImbuement:2,wildMight:2,sword:2,longbow:1,plateArmor:1,leatherArmor:2,prospector:2,gemstone:3,smelter:2,gatheringStrength:2},ruins:{ancientBlessing:2,relic:2,philosophersStone:1,ancientMap:1,crumblingTome:2}};
  for(const [type,counts] of Object.entries(expected))assert.deepEqual(Object.fromEntries(Object.keys(counts).map(id=>[id,resourceStock[type].filter(x=>x===id).length])),counts);
 });
 test('version 14 finite piles and starter decks persist through new save format',()=>{

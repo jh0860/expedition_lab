@@ -17,9 +17,13 @@ test('zoom preserves the selected anchor',()=>{
  for(const key of Object.keys(view))assert.ok(Math.abs(restored[key]-view[key])<1e-9);
 });
 import {createBoardView} from '../src/responsive-table.js';
+import {readFileSync} from 'node:fs';
+const zoomMax=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+ .match(/id="zoom-slider"[^>]*max="(\d+)"/)[1];
 function browserHarness(t,{mobile=false,troop={x:0,y:0}}={}){
  const listeners=new Map(),attrs=new Map(),captured=new Set(),controls=new Map(),classes=new Set();
  const svg={getBoundingClientRect:()=>({left:0,top:0,width:390,height:600}),setAttribute:(k,v)=>attrs.set(k,v),addEventListener:(type,fn)=>listeners.set(type,fn),hasPointerCapture:id=>captured.has(id),setPointerCapture:id=>captured.add(id),classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}};
+ controls.set("zoom-slider",{max:zoomMax,setAttribute(){}});
  const oldDoc=globalThis.document,oldResize=globalThis.ResizeObserver;
  globalThis.document={getElementById:id=>{if(!controls.has(id))controls.set(id,{addEventListener:(type,fn)=>listeners.set(type,fn),setAttribute(){}});return controls.get(id);}};
  globalThis.ResizeObserver=class{observe(){}};
@@ -69,10 +73,24 @@ test("zoom bar keeps a panned center and stays in sync with buttons and Find tro
  h.controls.get("board-scroll").scrollTop+=240;h.fire("scroll");const original=center();
  slider.value=250;slider.oninput();assert.equal(h.controls.get("board-zoom").textContent,"250%");
  assert.ok(Math.abs(center()[1]-original[1])<1e-8);
- h.controls.get("zoom-in").onclick();assert.equal(slider.value,275);
+ assert.equal(h.controls.get("zoom-in").disabled,true);
  h.view.fit();assert.equal(slider.value,100);
  h.view.focusTroop();assert.equal(slider.value,180);
  assert.deepEqual(center(),[0,0]);
+});
+
+for(const mobile of [false,true])test(`${mobile?'mobile':'desktop'} zoom caps at 250% and can zoom back out`,t=>{
+ const h=browserHarness(t,{mobile}),slider=h.controls.get("zoom-slider"),plus=h.controls.get("zoom-in");
+ assert.equal(slider.max,"250");
+ slider.value=240;slider.oninput();assert.equal(plus.disabled,false);
+ plus.onclick();
+ assert.equal(plus.disabled,true);assert.equal(slider.value,250);
+ const width=()=>Number(h.attrs.get("viewBox").split(" ")[2]);
+ assert.ok(Math.abs(width()-fitBounds(map,390,600).width/2.5)<1e-9);
+ slider.value=400;slider.oninput();
+ assert.equal(h.controls.get("board-zoom").textContent,"250%");
+ h.controls.get("zoom-out").onclick();
+ assert.equal(slider.value,225);assert.equal(plus.disabled,false);
 });
 
 test('mobile begins at 133% centered on the troop, preserves manual navigation, and resets for a new game',t=>{

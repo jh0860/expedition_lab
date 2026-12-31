@@ -25,10 +25,25 @@ export function renderPublicTable(state) {
   const $=id=>document.getElementById(id);
   const rows=Object.entries(pileLabels).filter(([type])=>state.resourceDecks[type]).map(([type,label])=>({type,label,ids:resourceRow(state,type)}));
   const offers=state.commissions.offers;
-  const signature=JSON.stringify([rows,offers,state.active,state.turn.commission,state.resourceTaken]);
+  const equipment=state.players.map(p=>[p.Weapon,p.Armor].filter(Boolean));
+  const signature=JSON.stringify([rows,offers,state.active,state.turn.commission,state.resourceTaken,equipment]);
   if($("public-table").dataset.signature===signature)return;
   $("public-table").dataset.signature=signature;
   for(const root of [$("orders"),$("full-orders")])root.replaceChildren(...offers.map(id=>objective(id,state)));
+  const worn=$("equipped-items");
+  worn.hidden=!equipment.some(row=>row.length);
+  worn.replaceChildren(el("h2","Equipped items"));
+  const items=el("div",null,"worn-items");
+  equipment.forEach((ids,i)=>{
+    if(!ids.length)return;
+    const seat=el("section"),faces=el("div",null,"resource-faces");
+    for(const id of ids){
+      const {fragment,type}=cardFace(id),face=el("article",null,"game-card market-card");
+      face.dataset.type=type;face.append(fragment);faces.append(face);
+    }
+    seat.append(el("h3","Player "+(i+1)),faces);items.append(seat);
+  });
+  worn.append(items);
   $("resource-summary").replaceChildren();
   $("resource-piles").replaceChildren();
   for(const {type,label,ids} of rows) {

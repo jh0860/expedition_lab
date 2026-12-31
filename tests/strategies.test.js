@@ -68,7 +68,7 @@ test("Courier conversion phase converts Wild Might while Builder retains it", ()
 
 test("strategies spend combat buffs only until victory is guaranteed", () => {
   const s = createGame();
-  s.players[0].hand = ["wildMight", "healer"];
+  s.players[0].hand = ["wildMight", "strike"];
   s.encounter = { power: 1, health: 3, speed: 2 };
   assert.deepEqual(chooseBot(s, "delver"), { type: "play", index: 0 });
   s.turn.power = 2;
@@ -108,7 +108,7 @@ test("each strategy returns a legal deterministic decision without changing stat
 test("Courier converts the highest-value available card", () => {
   const s = createGame();
   s.players[0].hand = [
-    "healer",
+    "strike",
     "wildMight",
     "arcanePassage",
     "trinket",

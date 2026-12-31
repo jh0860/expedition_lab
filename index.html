@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Expedition Lab</title>
-    <link rel="stylesheet" href="style.css?v=36b8cad6b858" />
-    <link rel="stylesheet" href="retro.css?v=36b8cad6b858" />
-    <link rel="stylesheet" href="responsive.css?v=36b8cad6b858" />
+    <link rel="stylesheet" href="style.css?v=efa2b29086ed" />
+    <link rel="stylesheet" href="retro.css?v=efa2b29086ed" />
+    <link rel="stylesheet" href="responsive.css?v=efa2b29086ed" />
   </head>
   <body>
     <div id="effect-toasts" class="effect-toast-stack" aria-label="Recent effects"></div>
@@ -30,14 +30,14 @@
             <p class="setting-intro">In a land new to your kingdom, ancient guardians watch the forests and established settlements, Guilds, and camps hold knowledge you have yet to discover. You are one of several explorers competing for the Crown’s favor. Set out from your encampment, uncover its secrets, and return with discoveries and treasure.</p>
             <p id="standing-help"></p>
             <p id="resource-stock"></p>
-            <p>Each pile shows two cards. On your first visit to a resource, choose one for your discard pile. The first explorer of the site reveals a third option if available. The other cards stay face up.</p>
+            <p>Each pile shows two cards. On your first visit to a resource, choose one to keep. The first explorer of the site reveals a third option if available. The other cards stay face up.</p>
             <p>Each Crown Commission awards Standing to the first player to fulfill it. Both are open to all players. Claimed or impossible commissions are replaced at turn end.</p>
             <p>The first hut selector reveals any two wilderness flowers before choosing their hut. Reach a vertex touching uncharted land to reveal its entire flower for everyone. Revealing is free and permanent. Revealed means visible; explored means harvested.</p>
             <p>Explored means harvested by any player. Explored by you means harvested by your troop. Colored dots show who explored a resource tile. Arcane Passage reaches any explored Guild.</p>
             <p>Play cards for Energy. Moving, entering, and exiting each cost 1 Energy. Hover or focus a gold destination to preview it.</p>
             <p>Look for paired Foraging Sites around a Dark Forest, or one beside a Training Camp or Recruitment Site. Use Toss to destroy a card from your hand or in play, including Toss itself.</p>
-            <p>Guilds and Mines each have a Grassland entrance. While supplies last, Mines give you a Precious Cache automatically. Six Black Forests guard the Ruins, where you can find Relic and Ancient Blessing.</p>
-            <p>Forests have guardians: Forest 1 Power / 3 Health; Dark 3 / 6; Black 6 / 10. Grassland is open terrain. Mountains cannot be entered. Forests require combat unless cleared. Edges shared by two blocking tiles (mountains or forests) are closed; the gray lines mark them. Black outlines group each seven-hex flower.</p>
+            <p>Guilds and Mines each have a Grassland entrance. Mines offer equipment, treasure and combat cards. Keep one weapon and one armor face up. Six Black Forests guard the Ruins, where you can find Relic and Ancient Blessing.</p>
+            <p>Forests have guardians: Forest 1 Power / 3 Health; Dark 3 / 6; Black 6 / 10. Grassland is open terrain. Mountaineer crosses one blocked Mountain edge. Gold edges are permanent Rope Bridges. Only Ancient Map can enter a Mountain. Forests require combat unless cleared. Edges shared by two blocking tiles (mountains or forests) are closed; the gray lines mark them. Black outlines group each seven-hex flower.</p>
           </details>
         </section>
         <div class="board-options" data-hand-action>
@@ -48,7 +48,8 @@
               <label>Players <select id="players"><option>2</option><option>3</option><option>4</option></select></label>
               <!-- Expansion option parked: <option value="3">37 flowers</option> -->
               <button id="new">New game</button>
-              <a class="catalog-link" href="catalog.html?v=36b8cad6b858" target="_blank" rel="noopener">Card catalog ↗</a>
+              <a class="catalog-link" href="catalog.html?v=efa2b29086ed" target="_blank" rel="noopener">Card catalog ↗</a>
+              <a class="catalog-link" href="lab.html?v=efa2b29086ed" target="_blank" rel="noopener">Simulation lab ↗</a>
               <div class="paired-options"><button id="save">Save</button><label class="file">Load<input id="load" type="file" accept="application/json" /></label></div>
             </div>
           </details>
@@ -56,7 +57,11 @@
             <summary>Bot controls</summary>
             <div class="panel-options">
               <label>Active player strategy<select id="bot-strategy" aria-label="Active player bot strategy"></select></label>
+              <label>Decision style<select id="bot-mode"></select></label>
+              <small id="bot-plan" aria-live="polite"></small>
+              <label id="priority-setting">Dice winner prefers<select id="bot-priority"></select></label>
               <button id="step">Bot action</button><button id="turn">Bot turn</button>
+              <a class="catalog-link" href="lab.html?v=efa2b29086ed" target="_blank" rel="noopener">Statistics &amp; replays ↗</a>
             </div>
           </details>
         </div>
@@ -66,7 +71,7 @@
           <button id="close-market" aria-label="Collapse marketplace" hidden>Close marketplace</button>
         </section>
         <nav id="board-navigation" class="board-panel" data-hand-action aria-label="Board view controls">
-          <button id="zoom-out" aria-label="Zoom out">−</button><input type="range" id="zoom-slider" min="100" max="400" value="100" aria-label="Map zoom" /><output id="board-zoom" aria-live="polite">100%</output><button id="zoom-in" aria-label="Zoom in">+</button>
+          <button id="zoom-out" aria-label="Zoom out">−</button><input type="range" id="zoom-slider" min="100" max="250" value="100" aria-label="Map zoom" /><output id="board-zoom" aria-live="polite">100%</output><button id="zoom-in" aria-label="Zoom in">+</button>
           <button id="fit-board">Fit map</button><button id="find-troop">Find troop</button>
           <button id="toggle-players" aria-expanded="false" aria-controls="player-panel">Players &amp; stats</button>
         </nav>
@@ -121,10 +126,11 @@
       <header><h2 id="royal-title">♛ Crown Commissions</h2><form method="dialog"><button>Back to board</button></form></header>
       <div id="full-orders"></div>
       <p>First to fulfill a commission earns its Standing. Both can be claimed in one turn. Replacements arrive at turn end.</p>
-      <a class="catalog-link" href="catalog.html?v=36b8cad6b858" target="_blank" rel="noopener">Card catalog ↗</a>
+      <a class="catalog-link" href="catalog.html?v=efa2b29086ed" target="_blank" rel="noopener">Card catalog ↗</a>
       <h2>Shared resource display</h2>
-      <p>Choose one card when you explore a site. Pioneers reveal a third option if available. Mines give a Precious Cache automatically while supplies last.</p>
+      <p>Choose one card when you explore a site. Pioneers reveal a third option if available. Equipment is worn immediately. Choose which item to keep if a slot is full.</p>
       <div id="resource-piles"></div>
+      <section id="equipped-items" hidden></section>
     </dialog>
     <dialog id="turn-journal" aria-labelledby="history-title">
       <header><h2 id="history-title">Turn history</h2><button id="close-history">Back to board</button></header>
@@ -198,7 +204,7 @@
     </dialog>
     <dialog id="harvest" aria-labelledby="harvest-title" aria-describedby="harvest-help">
       <h2 id="harvest-title">Choose a resource card</h2>
-      <p id="harvest-help">Choose one card for your discard pile.</p>
+      <p id="harvest-help">Choose one card.</p>
       <div id="harvest-cards"></div>
       <button id="hide-harvest" type="button">Hide temporarily · View board</button>
       <p class="harvest-required-note">You must choose a card before moving or ending your turn.</p>
@@ -210,9 +216,7 @@
     >
       <h2 id="combat-title">Encounter</h2>
       <p id="combat-help">
-        Play cards to prepare, then fight or flee to your entry vertex at no additional Energy cost. Power, Health, and Speed bonuses
-        last for the rest of this turn. Energy bonuses remain available if you
-        win.
+        Fight or flee to your previous position for free. Damage and card bonuses last through the turn. Equipment and site bonuses persist.
       </p>
       <div id="combat-playzone" class="table-playzone combat-playzone">
         <div id="combat-arena" class="combat-arena"></div>
@@ -228,7 +232,7 @@
       <button id="skip-combat" hidden>Skip animation</button>
       <div class="combat-decisions"><button id="flee-combat">Flee · return to entry vertex</button><button id="resolve-combat" autofocus>Fight</button></div>
     </dialog>
-    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=36b8cad6b858","./src/action-menu.js":"./src/action-menu.js?v=36b8cad6b858","./src/app.js":"./src/app.js?v=36b8cad6b858","./src/board.js":"./src/board.js?v=36b8cad6b858","./src/bots.js":"./src/bots.js?v=36b8cad6b858","./src/card-art.js":"./src/card-art.js?v=36b8cad6b858","./src/card-definitions.js":"./src/card-definitions.js?v=36b8cad6b858","./src/card-hand.js":"./src/card-hand.js?v=36b8cad6b858","./src/card-proposals.js":"./src/card-proposals.js?v=36b8cad6b858","./src/card-rules.js":"./src/card-rules.js?v=36b8cad6b858","./src/catalog-model.js":"./src/catalog-model.js?v=36b8cad6b858","./src/catalog.js":"./src/catalog.js?v=36b8cad6b858","./src/combat-table.js":"./src/combat-table.js?v=36b8cad6b858","./src/combat.js":"./src/combat.js?v=36b8cad6b858","./src/commissions.js":"./src/commissions.js?v=36b8cad6b858","./src/content.js":"./src/content.js?v=36b8cad6b858","./src/discovery.js":"./src/discovery.js?v=36b8cad6b858","./src/expedition-panel.js":"./src/expedition-panel.js?v=36b8cad6b858","./src/flower-outlines.js":"./src/flower-outlines.js?v=36b8cad6b858","./src/game.js":"./src/game.js?v=36b8cad6b858","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=36b8cad6b858","./src/market-panel.js":"./src/market-panel.js?v=36b8cad6b858","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=36b8cad6b858","./src/online-client.js":"./src/online-client.js?v=36b8cad6b858","./src/planning.js":"./src/planning.js?v=36b8cad6b858","./src/public-table.js":"./src/public-table.js?v=36b8cad6b858","./src/resource-display.js":"./src/resource-display.js?v=36b8cad6b858","./src/responsive-table.js":"./src/responsive-table.js?v=36b8cad6b858","./src/room-seats.js":"./src/room-seats.js?v=36b8cad6b858","./src/room-version.js":"./src/room-version.js?v=36b8cad6b858","./src/setup-panel.js":"./src/setup-panel.js?v=36b8cad6b858","./src/setup.js":"./src/setup.js?v=36b8cad6b858","./src/table-history.js":"./src/table-history.js?v=36b8cad6b858","./src/tile-art.js":"./src/tile-art.js?v=36b8cad6b858","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=36b8cad6b858","./src/turn-feedback.js":"./src/turn-feedback.js?v=36b8cad6b858","./src/turn-strip.js":"./src/turn-strip.js?v=36b8cad6b858"}}</script>
-    <script type="module" src="src/app.js?v=36b8cad6b858"></script>
+    <script type="importmap" id="asset-versions">{"imports":{"./src/acquisition-feedback.js":"./src/acquisition-feedback.js?v=efa2b29086ed","./src/action-menu.js":"./src/action-menu.js?v=efa2b29086ed","./src/app.js":"./src/app.js?v=efa2b29086ed","./src/board.js":"./src/board.js?v=efa2b29086ed","./src/bot-combat.js":"./src/bot-combat.js?v=efa2b29086ed","./src/bot-finish.js":"./src/bot-finish.js?v=efa2b29086ed","./src/bot-routes.js":"./src/bot-routes.js?v=efa2b29086ed","./src/bot-view.js":"./src/bot-view.js?v=efa2b29086ed","./src/bots.js":"./src/bots.js?v=efa2b29086ed","./src/card-art.js":"./src/card-art.js?v=efa2b29086ed","./src/card-choices.js":"./src/card-choices.js?v=efa2b29086ed","./src/card-definitions.js":"./src/card-definitions.js?v=efa2b29086ed","./src/card-hand.js":"./src/card-hand.js?v=efa2b29086ed","./src/card-proposals.js":"./src/card-proposals.js?v=efa2b29086ed","./src/card-rules.js":"./src/card-rules.js?v=efa2b29086ed","./src/catalog-model.js":"./src/catalog-model.js?v=efa2b29086ed","./src/catalog.js":"./src/catalog.js?v=efa2b29086ed","./src/combat-table.js":"./src/combat-table.js?v=efa2b29086ed","./src/combat.js":"./src/combat.js?v=efa2b29086ed","./src/commissions.js":"./src/commissions.js?v=efa2b29086ed","./src/content.js":"./src/content.js?v=efa2b29086ed","./src/discovery.js":"./src/discovery.js?v=efa2b29086ed","./src/effect-panel.js":"./src/effect-panel.js?v=efa2b29086ed","./src/expedition-panel.js":"./src/expedition-panel.js?v=efa2b29086ed","./src/flower-outlines.js":"./src/flower-outlines.js?v=efa2b29086ed","./src/game.js":"./src/game.js?v=efa2b29086ed","./src/harvest-dialog.js":"./src/harvest-dialog.js?v=efa2b29086ed","./src/lab-model.js":"./src/lab-model.js?v=efa2b29086ed","./src/lab-version.js":"./src/lab-version.js?v=efa2b29086ed","./src/lab.js":"./src/lab.js?v=efa2b29086ed","./src/market-panel.js":"./src/market-panel.js?v=efa2b29086ed","./src/multiplayer-config.js":"./src/multiplayer-config.js?v=efa2b29086ed","./src/online-client.js":"./src/online-client.js?v=efa2b29086ed","./src/planner.js":"./src/planner.js?v=efa2b29086ed","./src/planning.js":"./src/planning.js?v=efa2b29086ed","./src/public-table.js":"./src/public-table.js?v=efa2b29086ed","./src/replay-label.js":"./src/replay-label.js?v=efa2b29086ed","./src/replay-map.js":"./src/replay-map.js?v=efa2b29086ed","./src/resource-display.js":"./src/resource-display.js?v=efa2b29086ed","./src/responsive-table.js":"./src/responsive-table.js?v=efa2b29086ed","./src/room-seats.js":"./src/room-seats.js?v=efa2b29086ed","./src/room-version.js":"./src/room-version.js?v=efa2b29086ed","./src/setup-panel.js":"./src/setup-panel.js?v=efa2b29086ed","./src/setup.js":"./src/setup.js?v=efa2b29086ed","./src/specialists.js":"./src/specialists.js?v=efa2b29086ed","./src/table-history.js":"./src/table-history.js?v=efa2b29086ed","./src/tactics.js":"./src/tactics.js?v=efa2b29086ed","./src/tile-art.js":"./src/tile-art.js?v=efa2b29086ed","./src/traversal.js":"./src/traversal.js?v=efa2b29086ed","./src/treasure-feedback.js":"./src/treasure-feedback.js?v=efa2b29086ed","./src/turn-feedback.js":"./src/turn-feedback.js?v=efa2b29086ed","./src/turn-strip.js":"./src/turn-strip.js?v=efa2b29086ed"}}</script>
+    <script type="module" src="src/app.js?v=efa2b29086ed"></script>
   </body>
 </html>

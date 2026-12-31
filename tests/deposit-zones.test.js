@@ -38,7 +38,7 @@ test("a played card can be converted from discard without removing its turn bonu
   s = applyAction(s, { type: "deposit", zone: "discard", index: 0 });
   assert.equal(s.turn.movement, 1);
   assert.equal(s.turn.power, 2);
-  assert.equal(s.players[0].bank, 2);
+  assert.equal(s.players[0].bank, 4);
   assert.equal(s.players[0].discard.length, 0);
   assert.deepEqual(loadGame({ version: 3, state: s }), s);
 });
@@ -84,7 +84,7 @@ test("replacement Courier credits are not reused after discard conversions or sa
 
 test("draw-deck conversions preserve hand/discard and shuffle only the remaining draw deck", () => {
   const s = createGame();
-  s.players[0].hand = ["barter", "healer"];
+  s.players[0].hand = ["barter", "empower"];
   s.players[0].discard = ["strike", "trinket"];
   s.players[0].deck = [
     "relic",
@@ -92,7 +92,7 @@ test("draw-deck conversions preserve hand/discard and shuffle only the remaining
     "wildMight",
     "alchemy",
     "wander",
-    "healer",
+    "empower",
   ];
   s.turn.movement = 1;
   const before = JSON.stringify(s);
@@ -116,7 +116,7 @@ test("hand and discard conversions also shuffle the draw deck without moving oth
     const s = createGame();
     s.players[0].hand = ["trinket", "strike"];
     s.players[0].discard = ["relic", "barter"];
-    s.players[0].deck = ["wander", "hike", "healer", "alchemy", "wildMight"];
+    s.players[0].deck = ["wander", "hike", "empower", "alchemy", "wildMight"];
     s.turn.movement = 1;
     const result = applyAction(s, {
       type: "deposit",

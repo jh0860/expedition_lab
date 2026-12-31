@@ -1,3 +1,5 @@
+import {showEffect} from "./effect-panel.js";
+import {edge} from "./traversal.js";
 import {modeLabel} from "./card-rules.js";
 import {renderPublicTable} from "./public-table.js";
 import {resourceRow,pileLabels} from "./resource-display.js";
@@ -8,12 +10,13 @@ import {
   previewCombat,
   playedCardIndices,
   legalActions,
-  chooseBot,
+
   loadGame,
 } from "./game.js";
 import { effectMessages, renderTurnStatus, createEffectToasts } from "./turn-feedback.js";
 import { marketAccess, renderMarket } from "./market-panel.js";
 import { renderActionMenu, travelDescription, travelKey } from "./action-menu.js";
+import {selectAction as chooseBot, decision, modes, priorities} from "./tactics.js";
 import { botStrategies } from "./bots.js";
 import { cards, playerStats, guardians, resources, isExplored } from "./content.js";
 import { tileColors, tileIconUrl } from "./tile-art.js";
@@ -133,7 +136,7 @@ function act(action) {
     toasts.show(effectMessages(before,state,action));
     treasureFeedback.show(before,state,action,treasureSource);
     showAcquisitions($("acquired"),acquiredCards(before,state,action));
-    if (action.type === "enter") showSiteClaim(action.tile);
+    if (action.type === "enter"||before.effectChoice?.card==="ancientMap"&&!state.effectChoice) showSiteClaim(action.tile);
   } catch (error) {
     alert(error.message);
   }
@@ -161,6 +164,11 @@ function button(text, action, parent) {
   b.onclick = () => act(action);
   parent.append(b);
 }
+function showBotPlan(){
+  if(!$("bot-options").open||isOnline())return;
+  $("bot-plan").textContent=state.winner===null?decision(state).reason:"Game over";
+}
+$("bot-options").addEventListener("toggle",showBotPlan);
 function render() {
   const p = state.players[state.active], viewer=state.players[ownSeat()??state.active],
     actions = getActions();
@@ -171,7 +179,11 @@ function render() {
   renderSetupPanel($("setup-panel"),state,actions,act);
   $("toggle-actions").hidden=Boolean(state.setup)||!canAct();
   $("end-turn").hidden=Boolean(state.setup)||!canAct();
+  $("bot-mode").value=state.config.botModes?.[state.active]||"classic";
+  $("bot-priority").value=state.config.botPriority?.[state.active]||"last";
+  $("priority-setting").hidden=state.setup?.phase!=="priority";
   $("bot-strategy").value = p.bot || "courier";
+  showBotPlan();
   $("table-readout").textContent=`${canAct()?state.turn.movement+" Energy":"Waiting"} · ${viewer.treasure} Treasure · ${viewer.bank}/${state.config.goal} Standing`;
   $("status").textContent = state.setup? `Setup · Player ${state.active+1}${isOnline()&&canAct()?" · Your choice":""}` :
     state.winner === null
@@ -207,7 +219,7 @@ function render() {
   $("market-stock").textContent = (reserve ? `${reserve} in reserve · Restocks at turn end.` : "No reserve left.")+
     " Pay with carried treasure. Unused cards convert for their price in Standing.";
   if (state.encounter || state.winner !== null) closeMarket();
-  $("hand").hidden = Boolean(state.setup) || canAct() && Boolean(state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
+  $("hand").hidden = Boolean(state.setup) || canAct() && Boolean(state.effectChoice || state.encounter || state.harvestChoice || state.discardChoice || state.handChoice);
   worldHand.update(handContext(actions));
   if(state.setup){closeActions();$("actions").replaceChildren();}
   else if(needsHarvest())$("actions").textContent="Choose your resource reward before taking any other action.";
@@ -215,7 +227,7 @@ function render() {
   else {$("actions").textContent=`Player ${state.active+1} is taking their turn. You can inspect your hand and plan your next turn.`;}
   const playable=new Set(actions.filter(a=>a.type === "play").map(a=>a.index)).size;
   const mapOptions=$("actions").querySelectorAll(".action-menu-option:not(:disabled)").length;
-  const availableCount=needsHarvest()?1:state.encounter || state.harvestChoice || state.handChoice || state.discardChoice ? 0 : mapOptions+playable;
+  const availableCount=needsHarvest()?1:state.effectChoice || state.encounter || state.harvestChoice || state.handChoice || state.discardChoice ? 0 : mapOptions+playable;
   $("action-count").textContent=availableCount || "";
   $("action-count").hidden=!availableCount;
   $("toggle-actions").classList.toggle("has-actions",availableCount>0);
@@ -367,6 +379,11 @@ function render() {
   });
   borderOverlay.append(greyEdges);
   // Only explicit destination targets receive clicks. Tile faces are passive.
+  for(const marker of state.bridges||[]){
+    const [a,b]=edge(state,marker).map(id=>state.board.vertices[id]);
+    for(const [stroke,width] of [["#201406",.21],["#f6c762",.13]])
+      element("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke,"stroke-width":width,"stroke-linecap":"round","pointer-events":"none"});
+  }
   const preview = element("g", {
     class: "move-preview",
     "pointer-events": "none",
@@ -485,11 +502,17 @@ function render() {
 }
 function renderDiscardChoice() {
   const dialog=$("discard-choice"),single=state.handChoice;
+  if(canAct()&&state.effectChoice&&state.winner===null){
+    closeActions();closeMarket();worldHand.reset();combatHand.reset();
+    showEffect(state,getActions(),act);
+    if(!dialog.open)dialog.showModal();
+    return;
+  }
   if(!canAct() || (!state.discardChoice && !single)) {if(dialog.open)dialog.close();return;}
   closeActions();closeMarket();worldHand.reset();combatHand.reset();
   $("discard-choice-title").textContent=single?cards[single.card].name:"Unburden";
   $("discard-choice-note").textContent=single
-    ? `Choose a card from ${cards[single.card].destroyPlayed?`your hand or cards played this turn (including ${cards[single.card].name})`:"your hand"} to ${single.kind}.${single.draw?` Then draw ${single.draw} card${single.draw===1?"":"s"}.`:""}`
+    ? single.card==="camouflage"?"Discard a card, then choose an empty vertex around the adjacent Forest.":single.card==="smelter"?"Discard a card to gain its value in treasure (up to 4), then draw one.":`Choose a card from ${cards[single.card].destroyPlayed?`your hand or cards played this turn (including ${cards[single.card].name})`:"your hand"} to ${single.kind}.${single.draw?` Then draw ${single.draw} card${single.draw===1?"":"s"}.`:""}`
     : `Discarded ${state.discardChoice.discarded} cards · gained ${state.discardChoice.discarded*cards.unburden.energyPerDiscard} Energy. Choose more cards, or finish.`;
   $("finish-discard").hidden=Boolean(single);
   $("discard-choice-cards").replaceChildren();
@@ -554,7 +577,7 @@ function renderHarvest() {
     closeActions();closeMarket();worldHand.reset();
     const name=pileLabels[state.board.tiles[choice.tile].type];
     $("harvest-title").textContent=name+" · Choose a card"+(choice.pioneer?" · Pioneer":"");
-    $("harvest-help").textContent=(choice.cards.length===3?"You revealed a third card. ":"")+"Choose one for your discard pile. Remaining cards stay face up.";
+    $("harvest-help").textContent=(choice.cards.length===3?"You revealed a third card. ":"")+"Choose one. Equipment goes on your troop. Other cards go to discard.";
     $("harvest").classList.toggle("three-choices",choice.cards.length===3);
     $("harvest-cards").replaceChildren();
     for(const [index,id] of choice.cards.entries()){
@@ -582,17 +605,17 @@ function renderCombat() {
   $("combat-title").textContent = monster.name;
   renderCombatTable($("combat-arena"), {
     troop:{power:troop.power+state.turn.power,health:troop.health+state.turn.health,speed:troop.speed+state.turn.speed},
-    monster,tier:state.board.tiles[monster.tile].type,player:state.active,bonuses:state.turn,
+    monster,tier:state.board.tiles[monster.tile].type,player:state.active,bonuses:state.turn,weapon:cards[player.Weapon],
   });
   $("combat-wallet").replaceChildren();
   const walletLabel=document.createElement('span');walletLabel.className='expedition-treasure-value';
   walletLabel.innerHTML='<strong></strong>';walletLabel.querySelector('strong').textContent=player.treasure;
   walletLabel.append(document.createTextNode(` / ${state.config.carry} carried treasure`));
   $("combat-wallet").append(walletLabel);renderCoinSupply($("combat-wallet"),player.treasure,state.config.carry,state.active);
-  $("combat-status").textContent="Prepare your troop, then fight. Health includes all current bonuses.";
+  $("combat-status").textContent="Prepare your troop. Damage lasts until turn end.";
   $("flee-combat").hidden=false;
   $("flee-combat").disabled=!getActions().some(a=>a.type==="flee");
-  $("flee-combat").title=state.encounterEntry?"Return to your entry vertex. No additional Energy cost; entry is not refunded.":"This older saved encounter has no recorded entry vertex. Resolve this fight; future encounters support fleeing.";
+  $("flee-combat").title=state.encounterEntry?"Return to your previous position. Entry cost stays spent.":"This older saved encounter has no recorded entry vertex. Resolve this fight; future encounters support fleeing.";
   $("resolve-combat").textContent="Fight";$("resolve-combat").disabled=false;
   $("skip-combat").hidden=true;
   combatHand.update(handContext(getActions()));
@@ -608,7 +631,8 @@ async function resolveAnimatedCombat() {
   $("skip-combat").hidden=false;$("skip-combat").disabled=false;
   $("combat-status").textContent=fight.first?"Your troop attacks first.":"The guardian attacks first.";
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const max={troop:fight.troop.health,guardian:before.encounter.health};
+  $("combat-arena").querySelector(".troop .combat-value.power strong").textContent=fight.troop.power;
+  const max={troop:fight.troop.health+(before.turn.damage||0),guardian:before.encounter.health};
   try {
     for(const strike of fight.strikes) {
       if(!combatSkip) {
@@ -705,6 +729,16 @@ $("new").onclick = () => {
   resetGameView();resetTable();
   render();
 };
+for(const [id,field,list] of [['bot-mode','botModes',modes],['bot-priority','botPriority',priorities]]){
+  const select=$(id);
+  for(const [key,label] of Object.entries(list))select.append(new Option(label,key));
+  select.onchange=()=>{
+    if(isOnline())return;
+    state=structuredClone(state);
+    (state.config[field]??=[])[state.active]=select.value;
+    render();
+  };
+}
 $("bot-strategy").onchange = (event) => {
   if(isOnline())return;
   state = structuredClone(state);
@@ -744,7 +778,7 @@ $("turn").onclick = () => {
 $("save").onclick = () => {
   if(isOnline())return;
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify({ version: 21, state })], {
+    new Blob([JSON.stringify({ version: 22, state })], {
       type: "application/json",
     }),
   );
@@ -786,7 +820,7 @@ online=setupOnline({
         toasts.show(effectMessages(before,state,action));
         treasureFeedback.show(before,state,action,treasureSource);
         showAcquisitions($("acquired"),acquiredCards(before,state,action));
-        if(action.type==="enter")showSiteClaim(action.tile);
+        if(action.type==="enter"||before.effectChoice?.card==="ancientMap"&&!state.effectChoice)showSiteClaim(action.tile);
       }
     }
     // The server has already resolved combat. Replay its exact strikes, without
@@ -796,7 +830,8 @@ online=setupOnline({
       combatPlaying=true;combatSkip=false;
       $("flee-combat").hidden=true;$("combat-hand").hidden=true;$("resolve-combat").disabled=true;
       $("skip-combat").hidden=false;$("skip-combat").disabled=false;
-      const max={troop:fight.troop.health,guardian:before.encounter.health};
+      $("combat-arena").querySelector(".troop .combat-value.power strong").textContent=fight.troop.power;
+      const max={troop:fight.troop.health+(before.turn.damage||0),guardian:before.encounter.health};
       const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       try {
         for(const strike of fight.strikes) {

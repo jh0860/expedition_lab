@@ -11,6 +11,7 @@ export function createBoardView(svg,{getTroop,onNavigate=()=>{},isMobile=()=>typ
   let bounds,base,box,zoom=1,key,dragged=false,suppressUntil=0;
   const scroller=document.getElementById("board-scroll");
   const slider=document.getElementById("zoom-slider");
+  const maxZoom=Number(slider.max)/100;
   const rect=()=>svg.getBoundingClientRect();
   const apply=()=>{
     if(!box)return;
@@ -21,12 +22,12 @@ export function createBoardView(svg,{getTroop,onNavigate=()=>{},isMobile=()=>typ
     slider.value=percent;
     slider.setAttribute("aria-valuetext",percent+"%");
     document.getElementById('board-zoom').textContent=percent+"%";
-    document.getElementById('zoom-in').disabled=zoom>=4;
+    document.getElementById('zoom-in').disabled=zoom>=maxZoom;
     document.getElementById('zoom-out').disabled=zoom<=1;
   }
   function changeZoom(value) {
     if(!box)return;
-    const next=Math.max(1,Math.min(4,value));
+    const next=Math.max(1,Math.min(maxZoom,value));
     box=zoomCamera(box,next/zoom);zoom=next;apply();syncZoom();onNavigate();
   }
   function fit(){if(!base)return;zoom=1;box={...base};syncZoom();apply();onNavigate();}

@@ -1,0 +1,384 @@
+{
+  "benchmark": true,
+  "revisions": {
+    "ruleset": 5,
+    "engine": "5e40f359fd947089fd037e26ae91d67d04ebf17ba10f24a4727e7f93b8036c46",
+    "cards": "e5d6c3e3d853058df0cbc1813f6b901f01e91da851f4e9afb8c61ae41aa70adf",
+    "bots": "78d2a9b68ba3fd803ac3430181c0df8f66ad761442f5c32bb6ab518a27ffb697"
+  },
+  "limits": {
+    "rounds": 150,
+    "actions": 30000,
+    "perTurn": 500
+  },
+  "games": [
+    {
+      "id": "duel-1-1",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "forager",
+          "guildFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-2",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "forager",
+          "mineFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-3",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "forager",
+          "opportunist"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-4",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "guildFarmer",
+          "forager"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-5",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "guildFarmer",
+          "mineFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-6",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "guildFarmer",
+          "opportunist"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-7",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "mineFarmer",
+          "forager"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-8",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "mineFarmer",
+          "guildFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-9",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "mineFarmer",
+          "opportunist"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-10",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "opportunist",
+          "forager"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-11",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "opportunist",
+          "guildFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-1-12",
+      "config": {
+        "seed": 1,
+        "players": 2,
+        "bots": [
+          "opportunist",
+          "mineFarmer"
+        ]
+      }
+    },
+    {
+      "id": "four-1-1",
+      "config": {
+        "seed": 1,
+        "players": 4,
+        "bots": [
+          "forager",
+          "guildFarmer",
+          "mineFarmer",
+          "opportunist"
+        ]
+      }
+    },
+    {
+      "id": "four-1-2",
+      "config": {
+        "seed": 1,
+        "players": 4,
+        "bots": [
+          "guildFarmer",
+          "mineFarmer",
+          "opportunist",
+          "forager"
+        ]
+      }
+    },
+    {
+      "id": "four-1-3",
+      "config": {
+        "seed": 1,
+        "players": 4,
+        "bots": [
+          "mineFarmer",
+          "opportunist",
+          "forager",
+          "guildFarmer"
+        ]
+      }
+    },
+    {
+      "id": "four-1-4",
+      "config": {
+        "seed": 1,
+        "players": 4,
+        "bots": [
+          "opportunist",
+          "forager",
+          "guildFarmer",
+          "mineFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-1",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "forager",
+          "guildFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-2",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "forager",
+          "mineFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-3",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "forager",
+          "opportunist"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-4",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "guildFarmer",
+          "forager"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-5",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "guildFarmer",
+          "mineFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-6",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "guildFarmer",
+          "opportunist"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-7",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "mineFarmer",
+          "forager"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-8",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "mineFarmer",
+          "guildFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-9",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "mineFarmer",
+          "opportunist"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-10",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "opportunist",
+          "forager"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-11",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "opportunist",
+          "guildFarmer"
+        ]
+      }
+    },
+    {
+      "id": "duel-2-12",
+      "config": {
+        "seed": 2,
+        "players": 2,
+        "bots": [
+          "opportunist",
+          "mineFarmer"
+        ]
+      }
+    },
+    {
+      "id": "four-2-1",
+      "config": {
+        "seed": 2,
+        "players": 4,
+        "bots": [
+          "forager",
+          "guildFarmer",
+          "mineFarmer",
+          "opportunist"
+        ]
+      }
+    },
+    {
+      "id": "four-2-2",
+      "config": {
+        "seed": 2,
+        "players": 4,
+        "bots": [
+          "guildFarmer",
+          "mineFarmer",
+          "opportunist",
+          "forager"
+        ]
+      }
+    },
+    {
+      "id": "four-2-3",
+      "config": {
+        "seed": 2,
+        "players": 4,
+        "bots": [
+          "mineFarmer",
+          "opportunist",
+          "forager",
+          "guildFarmer"
+        ]
+      }
+    },
+    {
+      "id": "four-2-4",
+      "config": {
+        "seed": 2,
+        "players": 4,
+        "bots": [
+          "opportunist",
+          "forager",
+          "guildFarmer",
+          "mineFarmer"
+        ]
+      }
+    }
+  ]
+}

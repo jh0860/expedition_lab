@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createGame,applyAction,loadGame,legalActions} from "../src/game.js";
-import {previousResourceStock} from "../src/content.js";
+import {cacheStock,resourceStock,previousResourceStock} from "../src/content.js";
 import {flowerIndex,revealAtVertex} from "../src/discovery.js";
 import {projectGame,actionsFor} from "../backend/rooms.js";
 import {acquiredCards} from "../src/acquisition-feedback.js";
@@ -16,8 +16,9 @@ function position(s,tile) {
   return {type:"enter",tile:tile.id};
 }
 
-test("a fixed Mine gain is public, confirmed once and depletes a six-Cache supply",()=>{
+test("a legacy fixed Mine gain is public, confirmed once and depletes a six-Cache supply",()=>{
   let s=createGame({fog:false,players:3});
+  s.resourceStockVersion=3;s.resourceDecks=structuredClone(cacheStock);
   const mines=Object.values(s.board.tiles).filter(t=>t.type==="mine");
   for(let visit=0;visit<7;visit++){
     if(visit && visit%3===0)s=applyAction(s,{type:"end"});
@@ -59,20 +60,20 @@ test("off-center Foraging Sites reveal together but each has its own pioneer and
 
 test("Ruins have a separate display, with private reserves and a resumable mandatory pioneer choice",()=>{
   let s=createGame({fog:false});
-  assert.deepEqual([...s.resourceDecks.ruins].sort(),["ancientBlessing","ancientBlessing","relic","relic"]);
+  assert.deepEqual([...s.resourceDecks.ruins].sort(),[...resourceStock.ruins].sort());
   const action=position(s,site(s,"ruins"));
   s=applyAction(s,action);
   const viewer=projectGame(s,1);
   assert.equal(viewer.harvestChoice,null);
   assert.deepEqual(resourceRow(viewer,"ruins"),s.harvestChoice.cards);
-  assert.deepEqual(viewer.resourceDecks.ruins,[null,null,null,null]);
+  assert.deepEqual(viewer.resourceDecks.ruins,Array(8).fill(null));
   assert.equal(actionsFor(s,1).length,0);
   assert.equal(actionsFor(s,0).length,3);
   const resumed=loadGame({version:21,state:s});
   assert.ok(legalActions(resumed).every(a=>a.type==="chooseHarvest"));
   const done=applyAction(resumed,{type:"chooseHarvest",index:2});
   assert.equal(done.resourceTaken.ruins.length,1);
-  assert.deepEqual(done.resourceDecks.mine,Array(6).fill("preciousCache"));
+  assert.deepEqual(done.resourceDecks.mine,s.resourceDecks.mine);
   assert.deepEqual(done.turn.commission.types,["ruins"]);
   done.resourceDecks.mine[0]="relic";
   assert.throws(()=>loadGame({version:21,state:done}),/resource piles/);

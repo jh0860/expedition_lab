@@ -7,8 +7,8 @@
   --stone: #4c4b41;
   --bronze: #8b8671;
   --paper: #c6bc9e;
-  --grain: url("assets/rough-stone.svg?v=36b8cad6b858");
-  --paper-grain: url("assets/mottled-parchment.svg?v=36b8cad6b858");
+  --grain: url("assets/rough-stone.svg?v=efa2b29086ed");
+  --paper-grain: url("assets/mottled-parchment.svg?v=efa2b29086ed");
 }
 body { background: var(--grain), #292b25; background-blend-mode: soft-light; }
 header {
@@ -543,3 +543,6 @@ main { align-items:start; }
 #planning textarea { width: 100%; resize: vertical; font: inherit; }
 #planning button { min-height: 44px; }
 #planning-hand { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); gap: 8px; }
+
+#bot-plan { display:block; padding:6px 0; border-block:1px solid #806a4a; color:#ebd39e; font:13px/1.35 Georgia,serif; overflow-wrap:anywhere; }
+#bot-options .panel-options { max-height:min(54dvh,460px); overflow:auto; }

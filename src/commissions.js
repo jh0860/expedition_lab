@@ -65,7 +65,7 @@ export function settleCommissions(before,s,action,say) {
     relations:type==="guild",
     royal:type==="mine" && (choice ? choice.pioneer : !before.harvested.includes(tile)),
     master:progress.types.length>=2,
-    military:p.camp && p.camp!==prev.camp,
+    military:p.camp && p.camp!==prev.camp && before.effectChoice?.card!=="tectonicShift",
     supply:action.type==="bank" && prev.treasure>=10 && prev.position==="t:"+prev.base,
   };
   for(const id of s.commissions.offers) {

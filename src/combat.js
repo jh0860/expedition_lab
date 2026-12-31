@@ -1,5 +1,5 @@
 // One strike-by-strike account shared by the rules and their visual playback.
-// Health is local to this encounter; no persistent damage is introduced.
+// The caller carries surviving Health through the rest of the turn.
 export function combatSequence(troop, monster, first) {
   const health = {troop:troop.health, guardian:monster.health};
   const strikes=[];

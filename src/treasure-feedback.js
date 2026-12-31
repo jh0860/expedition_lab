@@ -9,10 +9,10 @@ export function treasureTransactions(before,after,action) {
   const awards=commissionAwards(before,after);
   if(awards.length)events.push({kind:'commission',player,amount:standing,from:p.bank,to:next.bank,
     label:awards.map(a=>a.name+" +"+a.points).join(" · "),converted:action.type==="bank"?p.treasure:0});
-  else if(standing>0)events.push({kind:action.type==='deposit'?'card':'convert',player,amount:standing,from:p.bank,to:next.bank,treasure:next.treasure});
+  else if(standing>0)events.push({kind:action.type==='deposit'||before.effectChoice?.card==='philosophersStone'?'card':'convert',player,amount:standing,from:p.bank,to:next.bank,treasure:next.treasure});
   if(treasure>0)events.push({kind:'gain',player,amount:treasure,from:p.treasure,to:next.treasure});
-  else if(treasure<0 && action.type!=='bank')events.push({kind:action.type==='resolveCombat'?'lost':'spend',player,amount:-treasure,from:p.treasure,to:next.treasure});
-  const offered=action.type==='play'?(cards[p.hand[action.index]]?.treasure||0):action.type==='resolveCombat'&&after.cleared.includes(before.encounter?.tile)?before.encounter.loot:0;
+  else if(treasure<0 && action.type!=='bank'&&before.effectChoice?.card!=='royalShipment')events.push({kind:action.type==='resolveCombat'?'lost':'spend',player,amount:-treasure,from:p.treasure,to:next.treasure});
+  const offered=(after.turn.generated-before.turn.generated)||(action.type==='resolveCombat'&&after.cleared.includes(before.encounter?.tile)?before.encounter.loot:0);
   if(offered>Math.max(0,treasure))events.push({kind:'capacity',player,amount:offered-Math.max(0,treasure),to:next.treasure});
   return events;
 }
@@ -28,7 +28,7 @@ export function renderCoinSupply(root,amount,capacity,player) {
 }
 export function renderStandingScore(root,player,index,goal) {
   root.dataset.standingPlayer=index;
-  const label=node('div','standing-owner',`Player ${index+1} · ${[player.recruitSite?'Scout':null,player.camp?'Fighter':null].filter(Boolean).join(' + ')||'No bonuses'}`);
+  const label=node('div','standing-owner',`Player ${index+1} · ${[player.recruitSite?'Scout':null,player.camp?'Fighter':null,cards[player.Weapon]?.name,cards[player.Armor]?.name].filter(Boolean).join(' + ')||'No bonuses'}`);
   const row=node('div','standing-row');
   const dial=node('span','standing-dial');dial.append(node('strong','standing-number',player.bank));
   dial.setAttribute('aria-label',`${player.bank} Standing`);

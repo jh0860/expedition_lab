@@ -1,3 +1,5 @@
+import {canResolve,effectActions,acquire,resolveChoice,chooseEffect} from "./card-choices.js";
+import {mountainEdges} from "./traversal.js";
 import {newProgress,refreshCommissions,settleCommissions,loadCommissions} from "./commissions.js";
 import {isRevealed,initializeDiscovery,revealAtVertex,flowerIndex,isFrontier,siteNames} from "./discovery.js";
 import {
@@ -11,7 +13,7 @@ import {
   isExplored,
   resourceStock,
   legacyResourceStock,
-  previousResourceStock,
+  previousResourceStock, cacheStock,
   cardEffect,
   combatOdds,
   startingDeck,
@@ -31,6 +33,7 @@ export function previewCombat(state) {
   const troop={power:base.power+state.turn.power, health:base.health+state.turn.health, speed:base.speed+state.turn.speed};
   const rng={rng:state.rng};
   const first=troop.speed===monster.speed ? random(rng)<.5 : troop.speed>monster.speed;
+  if(first)troop.power+=cards[p.Weapon]?.firstPower||0;
   return {...combatSequence(troop,monster,first),troop,rng:rng.rng};
 }
 function shuffle(state, array) {
@@ -65,6 +68,7 @@ function begin(state) {
   const p = state.players[state.active];
   state.turn = {
     commission: newProgress(),
+    plays:[], preserved:[], echo:0, climbs:0, damage:0, generated:0,
     movement: state.config.movement + playerStats(p).movement,
     power: 0,
     health: 0,
@@ -106,7 +110,8 @@ export function createGame(options = {}) {
     harvested: [],
     resourceDecks: {},
     resourceTaken: {},
-    resourceStockVersion: 3,
+    resourceStockVersion: 4,
+    bridges:[], effectChoice:null, repeat:null,
     harvestChoice: null,
     discardChoice: null,
     handChoice: null,
@@ -166,6 +171,7 @@ export function legalActions(s) {
   if(s.setup)return setupActions(s);
   const p = s.players[s.active],
     actions = [];
+  if(s.effectChoice)return effectActions(s);
   if(s.handChoice)return [
     ...p.hand.map((_,index)=>({type:"chooseHandCard",index})),
     ...(cards[s.handChoice.card].destroyPlayed?playedCardIndices(s).map(index=>({type:"choosePlayedCard",index})):[]),
@@ -174,8 +180,8 @@ export function legalActions(s) {
   if (s.harvestChoice) return s.harvestChoice.cards.map((_,index)=>({type:"chooseHarvest",index}));
   if (s.encounter) {
     p.hand.forEach((id, index) => {
-      if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || cards[id].drawBeforeDiscard || p.hand.length>1)actions.push({type:"play",index});}
-      else if (cards[id].choice) for (const mode of Object.keys(cards[id].choice)) actions.push({type:"play",index,mode});
+      if(!canResolve(s,id))return;
+      if (cards[id].choice) for (const mode of Object.keys(cards[id].choice)) actions.push({type:"play",index,mode});
       else if (!cards[id].teleport && !cards[id].seize && !cards[id].returnBase) actions.push({ type: "play", index });
     });
     if(s.encounterEntry)actions.push({type:"flee"});
@@ -206,6 +212,8 @@ export function legalActions(s) {
     const v = s.board.vertices[p.position];
     if (s.turn.movement > 0)
       for (const to of v.neighbors) if (!occupied(s, to)) add("move", { to });
+    if(s.turn.movement>0&&s.turn.climbs>0)
+      for(const {to} of mountainEdges(s,p.position))if(!occupied(s,to))add("move",{to,climb:true});
     if (s.turn.movement > 0)
       for (const id of v.tiles)
         if (isRevealed(s,id) && s.board.tiles[id].type !== "mountain") add("enter", { tile: id });
@@ -225,8 +233,8 @@ export function legalActions(s) {
         });
   }
   p.hand.forEach((id, index) => {
-    if(cards[id].discardHand || cards[id].destroyHand) {if(cards[id].destroyPlayed || cards[id].drawBeforeDiscard || p.hand.length>1)add("play",{index});}
-    else if (cards[id].teleport) {
+      if(!canResolve(s,id))return;
+    if (cards[id].teleport) {
       Object.values(s.board.tiles)
         .filter((tile) => isRevealed(s,tile.id) && tile.type === "guild" && isExplored(s,tile.id))
         .forEach((tile) => add("play", { index, tile: tile.id }));
@@ -299,15 +307,15 @@ function rewardSite(s, p, tile, say) {
     if(pioneer)s.harvested.push(tile.id);
     const deck=s.resourceDecks[tile.type];
     if(!deck.length){say(`${tile.type} reward pile is exhausted.`);return;}
-    // A supply of identical Caches is a mandatory gain with no choice.
-    const fixedMine=tile.type==="mine" && s.resourceStockVersion===3 && resources.mine.length===1;
+    // Preserve automatic Mine gains in old saves.
+    const fixedMine=tile.type==="mine" && s.resourceStockVersion===3;
     if(deck.length>=2 && !fixedMine) {
       const options=deck.splice(pioneer ? -3 : -2).reverse();
       s.harvestChoice={tile:tile.id,cards:options,pioneer};
       say(`${pioneer ? "pioneered" : "explored"} a ${tile.type} site. Choose one of ${options.length} cards.`);
     } else {
       const id=deck.pop();
-      p.discard.push(id);s.resourceTaken[tile.type].push(id);
+      acquire(s,p,id,say);s.resourceTaken[tile.type].push(id);
       say(`acquired ${cards[id].name}${!deck.length ? " (last card in pile)" : ""}.`);
     }
   }
@@ -338,6 +346,8 @@ export function applyAction(state, action) {
     if(pending.kind === "destroy")s.destroyed.push(id);else p.discard.push(id);
     say(`${pending.kind === "destroy" ? "destroyed" : "discarded"} ${cards[id].name} for ${cards[pending.card].name}.`);
     s.handChoice=null;
+    if(pending.card==="smelter")gain(Math.min(4,cards[id].value));
+    if(pending.card==="camouflage")s.effectChoice={card:pending.card};
     if(pending.draw)draw(s,p,pending.draw);
   }
   if(action.type === "choosePlayedCard") {
@@ -356,13 +366,14 @@ export function applyAction(state, action) {
   if (action.type === "chooseHarvest") {
     const choice=s.harvestChoice, type=s.board.tiles[choice.tile].type;
     const [id]=choice.cards.splice(action.index,1);
-    p.discard.push(id);
+    acquire(s,p,id,say);
     s.resourceDecks[type].push(...choice.cards.reverse());
     s.resourceTaken[type].push(id);
     s.harvestChoice=null;
     say(`chose ${cards[id].name} from the ${type} pile.`);
   }
   if (action.type === "move") {
+    if(action.climb)s.turn.climbs--;
     p.position = action.to;
     const found=revealAtVertex(s,action.to);
     if(found.length)say(`charted ${found.length} new flower${found.length===1?"":"s"}: ${found.map(id=>siteNames[s.board.tiles[id].type]).join(", ")}.`);
@@ -374,31 +385,35 @@ export function applyAction(state, action) {
     if(found.length)say(`charted ${found.length} new flower${found.length===1?"":"s"}: ${found.map(id=>siteNames[s.board.tiles[id].type]).join(", ")}.`);
     s.turn.movement--;
   }
-  if (action.type === "enter") {
-    const tile = s.board.tiles[action.tile];
-    const entryVertex=p.position;
-    p.position = `t:${tile.id}`;
-    s.turn.movement--;
-    if (hazards.has(tile.type) && !s.cleared.includes(tile.id)) {
-      s.encounterEntry=entryVertex;
-      s.encounter = {tile:tile.id,...guardians[tile.type]};
-      say(`encountered ${s.encounter.name}.`);
+  function enter(id,walk=false){
+    const tile=s.board.tiles[id],origin=p.position;
+    p.position='t:'+id;
+    if(walk)s.turn.movement--;
+    if(hazards.has(tile.type)&&!s.cleared.includes(id)){
+      s.encounterEntry=origin;
+      if(!walk)s.mapEncounter=true;
+      s.encounter={tile:id,...guardians[tile.type]};
+      say('encountered '+s.encounter.name+'.');
     }
-    rewardSite(s, p, tile, say);
+    rewardSite(s,p,tile,say);
   }
+  if(action.type==="enter")enter(action.tile,true);
   if(action.type === "flee") {
     p.position=s.encounterEntry;
-    s.encounter=null;s.encounterEntry=null;
-    say("fled to the entry vertex. Entry Energy stays spent; no additional cost.");
+    s.encounter=null;s.encounterEntry=null;delete s.mapEncounter;
+    say("fled to the previous position. No Energy refunded.");
   }
   if (action.type === "resolveCombat") {
     const monster = s.encounter;
     const tile = s.board.tiles[monster.tile];
     const fight=previewCombat(s);
     s.rng=fight.rng;
-    s.encounter = null;s.encounterEntry=null;
+    s.encounter = null;s.encounterEntry=null;delete s.mapEncounter;
     say(fight.first ? "attacked first." : "the monster attacked first.");
     if (fight.won) {
+      const damage=fight.troop.health-fight.health.troop;
+      s.turn.damage+=damage;
+      s.turn.health-=damage;
       s.cleared.push(tile.id);
       p.treasure = Math.min(s.config.carry, p.treasure + monster.loot);
       s.turn.movement += monster.energy || 0;
@@ -434,51 +449,85 @@ export function applyAction(state, action) {
     s.market.offers[action.index] = null;
     say(`bought ${cards[id].name}; market slot restocks at turn end.`);
   }
-  if (action.type === "play") {
-    const id = p.hand.splice(action.index, 1)[0],
-      card = cardEffect(cards[id],action);
-    if(card.discardHand || card.destroyHand)s.handChoice={card:id,kind:card.destroyHand ? "destroy" : "discard",draw:card.drawBeforeDiscard ? 0 : card.draw || 0};
-    if(card.discardAny)s.discardChoice={discarded:0};
-    if(card.returnBase) {p.position=`t:${p.base}`;say("returned to their home hut with Home Sweet Home.");}
-    if (card.singleUse || card.destroyOnPlay) s.destroyed.push(id);
-    else { p.discard.push(id);s.turn.playedCards.push(id); }
-    s.turn.movement += card.movement || 0;
-    s.turn.cardEnergy += card.movement || 0;
-    s.turn.power += card.power || 0;
-    s.turn.health += card.health || 0;
-    s.turn.speed += card.speed || 0;
-    if (card.extraTurn) p.extraTurns++;
-    if (card.treasure)
-      p.treasure = Math.min(s.config.carry, p.treasure + card.treasure);
-    if (card.draw && (!s.handChoice || card.drawBeforeDiscard)) draw(s, p, card.draw);
-    if (card.drawBeforeDiscard && !p.hand.length) s.handChoice=null;
-    if (card.remoteBanking) s.turn.remoteBanking = true;
-    if (card.seize) {
-      const tile = s.board.tiles[action.tile];
-      if (tile.type === "training") ownCamp(s, p, tile.id);
-      else ownRecruit(s, p, tile.id);
+  function convert(index,zone,cost){
+    const held=zone==="discard"&&protectedDiscardIndices(s,p).has(index);
+    const id=p[zone].splice(index,1)[0];
+    if(held)s.turn.playedCards.splice(s.turn.playedCards.lastIndexOf(id),1);
+    if(p.bot==="courierReplacement"&&!cards[id].singleUse)p.courierReplacements.push(id);
+    if(cards[id].singleUse)s.market.deposited.push(id);
+    p.bank+=cards[id].value;
+    s.turn.movement-=cost;
+    shuffle(s,p.deck);
+    say("converted "+cards[id].name+" to Standing; shuffled the remaining draw deck.");
+  }
+  function seize(id){
+    if(s.board.tiles[id].type==="training")ownCamp(s,p,id);
+    else ownRecruit(s,p,id);
+  }
+  function gain(n){
+    s.turn.generated+=n;
+    p.treasure=Math.min(s.config.carry,p.treasure+n);
+  }
+  function resolve(id,mode,tile){
+    const card=cardEffect(cards[id],{mode}),t=s.turn;
+    if(card.discardHand||card.destroyHand){
+      s.handChoice={card:id,kind:card.destroyHand?"destroy":"discard",draw:card.drawBeforeDiscard?0:card.draw||0};
     }
-    if (card.singleUse || card.destroyOnPlay) say(`used and destroyed ${card.name}.`);
-    if (card.teleport) {
-      const tile = s.board.tiles[action.tile];
-      p.position = `t:${tile.id}`;
-      say(`used Arcane Passage to reach Guild ${tile.id}.`);
-      rewardSite(s, p, tile, say);
+    if(card.discardAny)s.discardChoice={discarded:0};
+    if(card.returnBase){p.position="t:"+p.base;say("returned to their home hut with Home Sweet Home.");}
+    if(card.healthCost){t.health-=card.healthCost;t.damage+=card.healthCost;}
+    if(card.treasureCost)spend(s,p,card.treasureCost);
+    if(card.climb)t.climbs++;
+    if(id==="echo")t.echo++;
+    const combo=id==="arcaneMomentum"&&["forage","mine"].every(source=>t.plays.some(key=>cards[key].source===source));
+    const amount=(card.movement||0)+(combo?2:0);
+    t.movement+=amount;t.cardEnergy+=amount;
+    t.power+=(card.power||0)+(id==="gatheringStrength"?t.plays.length-1:0);
+    t.health+=card.health||0;t.speed+=card.speed||0;
+    if(card.extraTurn)p.extraTurns++;
+    if(card.treasure)gain(card.treasure+(id==="gemstone"&&p.treasure>=10?2:0));
+    if(id==="prospector")gain(1+t.commission.types.length);
+    if(card.remoteBanking)t.remoteBanking=true;
+    if(id==="prophecy"){
+      const start=p.hand.length;
+      draw(s,p,3);
+      const peek=p.hand.splice(start);
+      if(peek.length)s.effectChoice={card:id,peek};
+    }
+    if(["royalShipment","preservation","philosophersStone","ancientMap","ropeBridge","tectonicShift"].includes(id))
+      s.effectChoice={card:id};
+    if(card.draw&&id!=="philosophersStone"&&(!s.handChoice||card.drawBeforeDiscard))draw(s,p,card.draw);
+    if(card.drawBeforeDiscard&&!p.hand.length)s.handChoice=null;
+    if(card.seize||card.teleport){
+      if(tile)card.seize?seize(tile):enter(tile);
+      else {
+        s.effectChoice={card:id};
+        if(!effectActions(s).length)s.effectChoice=null;
+      }
     }
   }
-  if (action.type === "deposit") {
-    const protectedCard=(action.zone || "hand") === "discard" && protectedDiscardIndices(s,p).has(action.index);
-    const id = p[action.zone || "hand"].splice(action.index, 1)[0];
-    if(protectedCard)s.turn.playedCards.splice(s.turn.playedCards.lastIndexOf(id),1);
-    if (p.bot === "courierReplacement" && !cards[id].singleUse)
-      p.courierReplacements.push(id);
-    if (cards[id].singleUse) s.market.deposited.push(id);
-    p.bank += cards[id].value;
-    s.turn.movement--;
-    p.deck = shuffle(s, p.deck);
-    say(
-      `converted ${cards[id].name} to Standing; shuffled the remaining draw deck.`,
-    );
+  if(action.type==="play"){
+    const id=p.hand.splice(action.index,1)[0],card=cards[id];
+    if(card.singleUse||card.destroyOnPlay){s.destroyed.push(id);say("used and destroyed "+card.name+".");}
+    else {p.discard.push(id);s.turn.playedCards.push(id);}
+    s.turn.plays.push(id);
+    if(s.turn.echo){
+      s.repeat={id,mode:action.mode??null,count:s.turn.echo};
+      s.turn.echo=0;
+    }
+    resolve(id,action.mode,action.tile);
+  }
+  if(action.type==="effect")resolveChoice(s,action,say,{enter,draw,convert,seize});
+  if(action.type==="deposit")convert(action.index,action.zone||"hand",1);
+  // Copies do not consume another physical card or count as another play.
+  // Finish all mandatory choices, including encounters, before repeating.
+  while(s.repeat&&!s.handChoice&&!s.discardChoice&&!s.effectChoice&&!s.harvestChoice&&(!s.encounter||s.repeat.id!=="ancientMap")&&p.bank<s.config.goal){
+    const {id,mode}=s.repeat;
+    if(!--s.repeat.count)s.repeat=null;
+    if(canResolve(s,id,false)){
+      say("Echo repeats "+cards[id].name+".");
+      resolve(id,mode);
+    }else say("Echo has no legal repeat of "+cards[id].name+".");
   }
   settleCommissions(state,s,action,say);
   updateCourierPlans(s);
@@ -494,6 +543,7 @@ function endTurn(s) {
   p.discard.push(...p.hand.splice(0));
   s.turn.playedCards=[];
   draw(s, p);
+  p.hand.push(...s.turn.preserved);
   restockMarket(s);
   refreshCommissions(s,shuffle);
   if (p.extraTurns > 0) p.extraTurns--;
@@ -510,6 +560,7 @@ function endTurn(s) {
 export function chooseBot(s, strategy = s.players[s.active].bot || "courier") {
   if (s.winner !== null) return { type: "end" };
   if(s.setup)return chooseSetupBot(s,legalActions(s));
+  if(s.effectChoice)return chooseEffect(s);
   if(s.handChoice)return chooseHandTarget(s,legalActions(s),strategy);
   if(s.discardChoice) return chooseDiscard(s,legalActions(s));
   if (s.harvestChoice) return choosePioneer(s, legalActions(s), strategy);
@@ -625,7 +676,7 @@ function retireLegacyMarketCard(state) {
 
 export function loadGame(save) {
   if (
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(save?.version) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].includes(save?.version) ||
     !save.state?.board ||
     !Array.isArray(save.state?.players) ||
     !save.state?.turn ||
@@ -634,6 +685,20 @@ export function loadGame(save) {
     throw Error("Unsupported save.");
   }
   const state = structuredClone(save.state);
+  if(save.version<22&&state.resourceStockVersion!==4){
+    const migrate=zone=>zone?.map(id=>id==="healer"?"empower":id);
+    for(const p of state.players)for(const zone of ["deck","hand","discard","courierReplacements"])
+      if(p[zone])p[zone]=migrate(p[zone]);
+    for(const pile of [state.resourceDecks,state.resourceTaken])if(pile?.guild)pile.guild=migrate(pile.guild);
+    if(state.harvestChoice)state.harvestChoice.cards=migrate(state.harvestChoice.cards);
+    if(state.knownResourceTop?.guild==="healer")state.knownResourceTop.guild="empower";
+    state.destroyed=migrate(state.destroyed);
+    state.turn.playedCards=migrate(state.turn.playedCards);
+  }
+  state.bridges??=[];state.effectChoice??=null;state.repeat??=null;
+  state.turn.plays??=[...(state.turn.playedCards||[])];
+  state.turn.preserved??=[];
+  for(const key of ["damage","generated","echo","climbs"])state.turn[key]??=0;
   if(save.version<20)retireLegacyMarketCard(state);
   const seats=state.players.map((_,i)=>i);
   // Older saves have no public history. A broken optional journal must not
@@ -690,8 +755,8 @@ export function loadGame(save) {
   state.discardChoice ??= null;
   state.handChoice ??= null;
   state.resourceStockVersion ??= save.version < 15 ? 1 : save.version < 21 ? 2 : 3;
-  if(![1,2,3].includes(state.resourceStockVersion)) throw Error("Unsupported resource stock version.");
-  const savedStock=[null,legacyResourceStock,previousResourceStock,resourceStock][state.resourceStockVersion];
+  if(![1,2,3,4].includes(state.resourceStockVersion)) throw Error("Unsupported resource stock version.");
+  const savedStock=[null,legacyResourceStock,previousResourceStock,cacheStock,resourceStock][state.resourceStockVersion];
   if(Object.values(state.board.tiles).some(t=>resources[t.type] && !savedStock[t.type]))
     throw Error("Resource site has no matching pile.");
   if(state.handChoice) {
@@ -772,7 +837,7 @@ export function loadGame(save) {
   // Apply the current payout to a Dark Forest fight already pending in a save.
   if(state.encounter && state.board.tiles[state.encounter.tile]?.type === "dark")state.encounter.loot=guardians.dark.loot;
   state.encounterEntry ??= null;
-  if(state.encounterEntry!==null && (!state.encounter || !state.board.tiles[state.encounter.tile]?.vertices.includes(state.encounterEntry)))throw Error("Invalid encounter entry vertex in save.");
+  if(state.encounterEntry!==null && (!state.encounter || !state.mapEncounter&&!state.board.tiles[state.encounter.tile]?.vertices.includes(state.encounterEntry) || !(state.board.vertices[state.encounterEntry]||state.encounterEntry.startsWith("t:")&&state.board.tiles[state.encounterEntry.slice(2)])))throw Error("Invalid encounter entry vertex in save.");
   state.turn.cardEnergy ??= 0;
   state.turn.rewardEnergy ??= 0;
   if (![state.turn.cardEnergy,state.turn.rewardEnergy].every(n=>Number.isFinite(n)&&n>=0)) throw Error("Invalid Energy sources in save.");
@@ -834,7 +899,8 @@ export function loadGame(save) {
       throw Error("Unknown card in save.");
   }
   if (
-    ![state.turn.health, state.turn.power].every(
+    !Number.isFinite(state.turn.health)||state.turn.health+playerStats(state.players[state.active]).health<=0||
+    ![state.turn.damage,state.turn.generated,state.turn.echo,state.turn.climbs,state.turn.power].every(
       (n) => Number.isFinite(n) && n >= 0,
     )
   )
@@ -862,7 +928,22 @@ export function loadGame(save) {
     typeof state.turn.remoteBanking !== "boolean"
   )
     throw Error("Invalid market or extra-turn state in save.");
+  validateEffects(state);
   updateCourierPlans(state);
   legalActions(state);
   return state;
+}
+
+function validateEffects(s){
+  const valid=list=>Array.isArray(list)&&list.every(id=>Object.hasOwn(cards,id));
+  const c=s.effectChoice;
+  if(!valid(s.turn.preserved)||!valid(s.turn.plays)||!Array.isArray(s.bridges)||
+    s.bridges.some(m=>s.board.tiles[m.tile]?.type!=='mountain'||!Number.isInteger(m.side)||m.side<0||m.side>5)||
+    s.players.some(p=>['Weapon','Armor'].some(slot=>p[slot]&&cards[p[slot]]?.slot!==slot))||
+    [s.turn.echo,s.turn.climbs,s.turn.damage].some(n=>!Number.isSafeInteger(n)||n>1000)||
+    s.repeat&&(!Object.hasOwn(cards,s.repeat.id)||!Number.isInteger(s.repeat.count)||s.repeat.count<1||s.repeat.count>100)||
+    c&&(!Object.hasOwn(cards,c.card)||s.handChoice||s.discardChoice||s.harvestChoice||
+      c.card==='prophecy'&&(!valid(c.peek)||!c.peek.length||c.peek.length>3)||
+      c.first&&!flowerIndex(s.board).flowers.some(f=>f.id===c.first&&!s.board.tiles[f.id].town&&isRevealed(s,f.id))||
+      !effectActions(s).length))throw Error('Invalid pending effect or equipment.');
 }

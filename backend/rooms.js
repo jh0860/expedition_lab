@@ -48,6 +48,7 @@ export function projectGame(game, seat) {
     visible.resourceDecks[type]=Array(game.resourceDecks[type].length+pending).fill(null);
   }
   if(seat!==game.active) {
+    visible.effectChoice=null;visible.turn.preserved=placeholders(game.turn.preserved||[]);
     visible.harvestChoice=null; visible.handChoice=null; visible.discardChoice=null;
   }
   return visible;

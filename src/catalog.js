@@ -47,7 +47,7 @@ function renderCard(c){
   };
   metric(c.source==="starter"?"Per player":"Copies",c.copies);
   if(c.source==="market")metric("Price",c.cost);
-  metric("Value",c.value);
+  metric("Value",c.slot?"—":c.value);
   card.append(origin,name);
   if(view==="cards"){
     const art=node("div","art");

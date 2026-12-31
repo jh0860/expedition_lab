@@ -1,5 +1,5 @@
 import { renderCoinSupply } from "./treasure-feedback.js";
-import { playerStats } from "./content.js";
+import { playerStats,cards } from "./content.js";
 
 const icons = {
   energy: '<path d="m14 2-9 12h6l-1 8 9-12h-6z"/>',
@@ -47,10 +47,14 @@ export function renderExpedition(root, state, color) {
     const cell=node("div",`expedition-stat stat-${name}`);
     const term=node("dt",""); term.append(icon(name),node("span","",label));
     const amount=node("dd","",String(value));
-    const note=node("span","expedition-stat-note",name === "energy" ? "Available" : bonus ? `+${bonus} this turn` : name === "power" ? "Per attack" : "Per encounter");
+    const note=node("span","expedition-stat-note",name === "energy" ? "Available" : bonus ? `${bonus>0?"+":""}${bonus} this turn` : name === "power" ? "Per attack" : name==="health"?"Current":"Initiative");
     cell.append(term,amount,note); resources.append(cell);
   }
   root.append(resources);
+  for(const id of [p.Weapon,p.Armor].filter(Boolean)){
+    const item=cards[id];
+    root.append(node("div","expedition-active-effect",item.slot+" · "+item.name+(item.firstPower?" · +2 Power attacking first":"")));
+  }
 
   const purse=node("div","expedition-purse");
   const purseTop=node("div","expedition-purse-heading");

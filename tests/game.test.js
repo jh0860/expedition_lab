@@ -218,12 +218,12 @@ test("legacy save migration preserves pending actions but removes future baselin
   assert.deepEqual(loadGame({ version: 3, state }), state);
   state = applyAction(state, { type: "end" });
   assert.equal(state.turn.movement, 0);
-  assert.throws(() => loadGame({ version: 22, state }));
+  assert.throws(() => loadGame({ version: 23, state }));
 });
 
 test("new roster and ten-card starter deck match the design", async () => {
   const { cards, startingDeck, resources } = await import("../src/content.js");
-  assert.equal(Object.keys(cards).length, 31);
+  assert.equal(Object.keys(cards).length, 53);
   assert.deepEqual(
     startingDeck.reduce(
       (counts, id) => ({ ...counts, [id]: (counts[id] || 0) + 1 }),
@@ -236,25 +236,10 @@ test("new roster and ten-card starter deck match the design", async () => {
     assert.equal(p.deck.length, 5);
     assert.deepEqual([...p.hand, ...p.deck].sort(), [...startingDeck].sort());
   }
-  assert.deepEqual(resources.forage, [
-    "hike",
-    "supplyCache",
-    "wildMight",
-    "trinket", "clearTheWay", "goldPanning", "bolster", "momentum", "toss",
-  ]);
-  assert.deepEqual(resources.guild, [
-    "arcanePassage",
-    "healer",
-    "magicalImbuement",
-    "alchemy", "sereneFocus", "transmutate", "empower", "refresh", "recycle",
-  ]);
-  assert.deepEqual(resources.mine, [
-    "preciousCache",
-  ]);
-  assert.deepEqual(resources.ruins, [
-    "relic",
-    "ancientBlessing",
-  ]);
+  assert.deepEqual(resources.forage,"hike trinket clearTheWay goldPanning bolster momentum toss recycle mountaineer ropeBridge camouflage".split(" "));
+  assert.deepEqual(resources.guild,"supplyCache arcanePassage alchemy sereneFocus transmutate empower refresh echo arcaneMomentum preservation prophecy transfiguration bloodMagic forbiddenKnowledge royalShipment".split(" "));
+  assert.deepEqual(resources.mine,"wildMight magicalImbuement preciousCache gatheringStrength prospector gemstone smelter sword longbow plateArmor leatherArmor".split(" "));
+  assert.deepEqual(resources.ruins,"ancientMap philosophersStone crumblingTome relic ancientBlessing".split(" "));
   assert.equal(cards.relic.value, 25);
 });
 
@@ -268,11 +253,11 @@ test("site rewards are seeded, from the right pool, and once per player", async 
     let a = applyAction(s, { type: "enter", tile: tile.id });
     const b = applyAction(s, { type: "enter", tile: tile.id });
     assert.deepEqual(a, b);
-    if(type!=="mine") a = applyAction(a, { type: "chooseHarvest", index: 0 });
-    assert.ok(resources[type].includes(a.players[0].discard.at(-1)));
+    a = applyAction(a, { type: "chooseHarvest", index: 0 });
+    assert.ok(resources[type].includes(a.resourceTaken[type].at(-1)));
     s = applyAction(a, { type: "exit", to: tile.vertices[0] });
     s = applyAction(s, { type: "enter", tile: tile.id });
-    assert.equal(s.players[0].discard.length, 1);
+    assert.equal(s.resourceTaken[type].length, 1);
   }
 });
 
@@ -305,7 +290,7 @@ test("Health cards affect the pending combat without granting permanent Health",
   let s = createGame();
   const tile = Object.values(s.board.tiles).find((t) => t.type === "dark");
   s.players[0].position = tile.vertices[0];
-  s.players[0].hand = ["healer", "wildMight"];
+  s.players[0].hand = ["ancientBlessing", "wildMight"];
   s.turn.movement = 1;
   s = applyAction(s, { type: "enter", tile: tile.id });
   s = applyAction(s, { type: "play", index: 0 });

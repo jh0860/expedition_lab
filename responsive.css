@@ -358,3 +358,23 @@ summary:focus-visible,input:focus-visible,.file:focus-within { outline:2px solid
 .catalog-link {color:#f3d691;display:inline-block;padding:6px 0;text-underline-offset:3px;}
 .catalog-link:hover,.catalog-link:focus-visible {color:#fff1c5;}
 @media(min-width:641px) {#public-table .catalog-link {float:right;}}
+
+/* Charted destinations, bridge edges and flower swaps share a target picker. */
+#discard-choice-cards:has(.effect-map) { display:block; }
+.effect-controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+.effect-controls select { min-width:0; flex:1 1 155px; }
+.effect-controls input { width:100px; accent-color:#ddac61; }
+.effect-map { height:min(58dvh,600px);overflow:auto;background:#140f09;border:2px inset #907049; }
+.effect-map svg { display:block;width:100%;height:100%;max-width:none; }
+.effect-target { fill:#f3bc450a; stroke:#ebcb79;stroke-width:.048;cursor:pointer; }
+.effect-target.bridge-target { stroke-width:.24;stroke-linecap:round; }
+.effect-target:hover,.effect-target.chosen { fill:#ffd77b40;stroke:#fff;stroke-width:.15; }
+.effect-target.bridge-target:is(:hover,.chosen) { stroke-width:.33; }
+.effect-map circle.effect-target { fill:#e7af49;stroke:#321e0c; }
+.effect-map circle.effect-target.chosen { fill:white;stroke:#f19222; }
+#equipped-items { margin-top:1.3rem; border-top:1px solid #ab9564; padding-top:1rem; }
+.worn-items {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;}
+.worn-items section {padding:9px;background:#14151055;}
+#discard-choice .card-title,.worn-items .card-title { white-space:normal;overflow-wrap:anywhere;height:auto; }
+#discard-choice-note {color:#fff3cc;text-shadow:0 1px 2px #000;}
+#discard-choice {background-blend-mode:soft-light;background-color:#403b31;}

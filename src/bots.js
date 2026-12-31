@@ -1,3 +1,6 @@
+import {specialists} from './specialists.js';
+import {specialistPlan} from './planner.js';
+import {decideVisible} from './bot-view.js';
 import {cardEnergy} from "./card-definitions.js";
 import {resourceRow} from "./resource-display.js";
 import {isRevealed,isFrontier} from "./discovery.js";
@@ -37,7 +40,6 @@ export const botStrategies = {
       ancientBlessing: 2,
       arcanePassage: 1,
       wildMight: 1,
-      healer: 1,
       alchemy: 1,
     },
   },
@@ -56,7 +58,6 @@ export const botStrategies = {
     keep: {
       hike: 2,
       wildMight: 2,
-      healer: 2,
       supplyCache: 1,
       ancientBlessing: 2,
       magicalImbuement: 1,
@@ -82,11 +83,13 @@ export const botStrategies = {
       ancientBlessing: 1,
       arcanePassage: 2,
       wildMight: 1,
-      healer: 1,
       alchemy: 1,
     },
   },
 };
+
+for(const [id,profile] of Object.entries(specialists))
+  botStrategies[id]={...botStrategies.builder,...profile};
 
 // Expedition specialists retain engine cards and aggressively trim non-cantrip income.
 export const isPlainIncome = id => Boolean(cards[id].treasure && !cards[id].draw);
@@ -154,7 +157,6 @@ const courierInvestment = {
     preciousCache: 1,
     wildMight: 1,
     supplyCache: 1,
-    healer: 1,
     arcanePassage: 1,
   },
 };
@@ -224,6 +226,8 @@ export function courierDeposits(p) {
 }
 
 export function chooseHandTarget(s,actions,strategy=s.players[s.active].bot) {
+  if(Object.hasOwn(specialists,strategy))
+    return decideVisible(s,view=>specialistPlan(view,actions,strategy,'classic')).action;
   const p=s.players[s.active];
   const score=a=>{
     const id=a.type==="choosePlayedCard"?p.discard[a.index]:p.hand[a.index],card=cards[id];
@@ -239,18 +243,23 @@ export function chooseHandTarget(s,actions,strategy=s.players[s.active].bot) {
   return [...actions].sort((a,b)=>score(a)-score(b))[0];
 }
 export function chooseDiscard(s,actions) {
+  if(Object.hasOwn(specialists,s.players[s.active].bot))
+    return decideVisible(s,view=>specialistPlan(view,actions,s.players[s.active].bot,'classic')).action;
   const p=s.players[s.active];
   if(s.encounter) {
-    if(combatOdds(playerStats(p).power+s.turn.power,playerStats(p).health+s.turn.health,playerStats(p).speed+s.turn.speed,s.encounter)<1)return actions.find(a=>a.type==="finishDiscard");
+    if(combatOdds(playerStats(p).power+s.turn.power,playerStats(p).health+s.turn.health,playerStats(p).speed+s.turn.speed,s.encounter,cards[p.Weapon]?.firstPower)<1)return actions.find(a=>a.type==="finishDiscard");
   }
   return actions.find(a=>a.type==="discardForEnergy" && !(cards[p.hand[a.index]].draw || cards[p.hand[a.index]].treasure || (cards[p.hand[a.index]].movement||0)>=cards.unburden.energyPerDiscard)) || actions.find(a=>a.type==="finishDiscard");
 }
 export function choosePioneer(s, actions, strategy) {
+  if(Object.hasOwn(specialists,strategy))
+    return decideVisible(s,view=>specialistPlan(view,actions,strategy,'classic')).action;
   if (strategy !== "basic" && !Object.hasOwn(botStrategies,strategy)) throw Error("Unknown bot strategy");
   const p=s.players[s.active], profile=botStrategies[strategy];
   const owned=[...p.hand,...p.deck,...p.discard];
   const score=action=>{
     const id=s.harvestChoice.cards[action.index], card=cards[id];
+    if(card.slot)return p[card.slot]?-2:11;
     const need=Math.max(0,Math.min(2,profile?.keep?.[id] || 0)-owned.filter(x=>x===id).length);
     if(profile?.trimIncome && isPlainIncome(id))return -100+card.value;
     if (strategy === "courierAggressive") return card.value*2+(card.movement || 0);
@@ -261,6 +270,8 @@ export function choosePioneer(s, actions, strategy) {
 }
 
 export function chooseStrategy(s, actions, strategy) {
+  if(Object.hasOwn(specialists,strategy))
+    return decideVisible(s,view=>specialistPlan(view,actions,strategy,'classic')).action;
   if(s.handChoice)return chooseHandTarget(s,actions,strategy);
   if(s.discardChoice)return chooseDiscard(s,actions);
   if (s.harvestChoice) return choosePioneer(s,actions,strategy);
@@ -344,6 +355,12 @@ export function chooseStrategy(s, actions, strategy) {
         !cards[p.hand[a.index]].teleport && !cards[p.hand[a.index]].destroyHand && !cards[p.hand[a.index]].discardHand && !cards[p.hand[a.index]].discardAny && !cards[p.hand[a.index]].returnBase &&
         predicate(cardEffect(cards[p.hand[a.index]],a), a),
     );
+  const find=id=>plays.find(a=>p.hand[a.index]===id);
+  if(find("echo")&&plays.some(a=>a.index!==find("echo").index))return find("echo");
+  if(find("royalShipment")&&p.position!=="t:"+p.base&&(p.treasure>=5||p.bank+p.treasure>=s.config.goal))return find("royalShipment");
+  if(find("gatheringStrength")&&s.turn.plays.length&&s.encounter)return find("gatheringStrength");
+  if(find("prophecy"))return find("prophecy");
+  if(find("ancientMap")&&!s.encounter)return find("ancientMap");
   const destroy=plays.find(a=>cards[p.hand[a.index]].destroyHand && (
     (profile.trimIncome && (p.hand.some((id,index)=>index!==a.index && isPlainIncome(id)) || (cards[p.hand[a.index]].destroyPlayed && s.turn.playedCards.some(isPlainIncome)))) ||
     p.hand.some((id,index)=>index!==a.index && ["wander","strike","barter"].includes(id) && (id!=="wander" || totalMovement>6)) ||
@@ -359,7 +376,7 @@ export function chooseStrategy(s, actions, strategy) {
   if (s.encounter) {
     // Only spend enough combat cards to guarantee victory; retain Energy/treasure
     // in hand until the world window returns (unless attached to a needed buff).
-    if (combatOdds(playerStats(p).power+s.turn.power,playerStats(p).health+s.turn.health,playerStats(p).speed+s.turn.speed,s.encounter)<1) {
+    if (combatOdds(playerStats(p).power+s.turn.power,playerStats(p).health+s.turn.health,playerStats(p).speed+s.turn.speed,s.encounter,cards[p.Weapon]?.firstPower)<1) {
       const buff = playWhere((card) => card.power || card.health || card.speed);
       if (buff) return buff;
     }
@@ -485,7 +502,7 @@ export function chooseStrategy(s, actions, strategy) {
               omnipotence: 26,
               seizeControl: 26,
             };
-  marketPriorities.unburden=20;marketPriorities.homeSweetHome=24;
+  marketPriorities.tectonicShift=8;marketPriorities.unburden=20;marketPriorities.homeSweetHome=24;
   const marketOptions = s.market.offers.filter(
     (id) => id && !(profile.trimIncome && isPlainIncome(id)) && cards[id].cost <= spendable,
   );
@@ -535,7 +552,7 @@ export function chooseStrategy(s, actions, strategy) {
     p.hand.reduce((n, id) => n + (cards[id].health || 0), 0);
   const allowedFight = (type) => {
     const speed=playerStats(p).speed+s.turn.speed+p.hand.reduce((sum,id)=>sum+(cards[id].speed || 0),0);
-    const odds=combatOdds(power,health,speed,guardians[type]);
+    const odds=combatOdds(power,health,speed,guardians[type],cards[p.Weapon]?.firstPower);
     return profile.risk ? odds>=.5 : odds===1;
   };
   // Only public information influences routing. Treat objectives as incentives
@@ -636,6 +653,7 @@ export function chooseStrategy(s, actions, strategy) {
   // Dijkstra distances use the same Movement cost for every tile. Teleports are
   // candidate first steps, so their destinations compete with walking routes.
   const queue = [{ at: p.position, cost: 0, first: null }];
+  for(const a of actions.filter(a=>a.climb))queue.push({at:a.to,cost:1,first:a});
   const bestCost = new Map();
   for (const a of plays.filter((a) => cards[p.hand[a.index]].teleport))
     queue.push({ at: `t:${a.tile}`, cost: 0.25, first: a });
@@ -683,5 +701,5 @@ export function chooseStrategy(s, actions, strategy) {
     const unburden=plays.find(a=>cards[p.hand[a.index]].discardAny && p.hand.length>1);
     if(unburden)return unburden;
   }
-  return { type: "end" };
+  return find("preservation")||find("ropeBridge")||find("tectonicShift")||{ type: "end" };
 }

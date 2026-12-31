@@ -29,7 +29,7 @@ The land is inhabited; it is new to the explorers’ kingdom, not uninhabited. T
 
 One troop per player. Five cards in hand. Standard troops begin each turn with zero Energy. Cards generate Energy, pooled for the turn. Moving along an edge, entering a tile, exiting a tile, and converting one card at base each cost 1 Energy. Unspent Energy expires at turn end. Mountains are impassable and edges between two mountain/hazard tiles are blocked. The central encampment has unrestricted occupancy. Other vertices hold one troop.
 
-Each player may harvest each resource site once. The chosen card goes to their discard pile while stock lasts. Cards can be played from hand or permanently converted from hand, discard, or draw deck at home. Inventory travels with the troop. Standing is secure. Defeat returns the same troop home, removes carried treasure, preserves its upgrade and deck, and ends the turn with normal hand cleanup.
+Each player may harvest each resource site once. The chosen card goes to their discard pile or equipment slot while stock lasts. Cards can be played from hand or permanently converted from hand, discard, or draw deck at home. Inventory travels with the troop. Standing is secure. Defeat returns the same troop home, removes carried treasure, preserves its upgrade and deck, and ends the turn with normal hand cleanup.
 
 Cleared hazards stay cleared globally and no longer trigger combat. Every tile exit costs 1 Energy, including cleared forests; there are no free exits or once-per-turn trail benefits to track. Cleared terrain still blocks the same edges.
 
@@ -41,15 +41,27 @@ Recruitment Sites grant the Scout bonus (+1 Energy per turn and +1 Speed). Train
 
 The standard board has 19 flowers (133 hexes). The 37-flower expansion is parked. The engine still supports older saves and uses the original generator’s offset basis of (-3,1) and (-2,3).
 
-Players start with six Wander, two Strike and two Barter. Two Marketplace offers come from seven single-use cards. Both Training Camps and Recruitment Sites are free for their first owner and cost 3 carried treasure to take over. Ownership bonuses apply immediately. Guardian Speed is 2, 3 or 4 by tier. Higher Speed strikes first and ties use a coin flip. Power and Health bonuses last through the turn. The carry limit is 20 treasure.
+Players start with six Wander, two Strike and two Barter. Two Marketplace offers come from eight single-use cards. Both Training Camps and Recruitment Sites are free for their first owner and cost 3 carried treasure to take over. Ownership bonuses apply immediately. Guardian Speed is 2, 3 or 4 by tier. Higher Speed strikes first and ties use a coin flip. Power and Health bonuses last through the turn. The carry limit is 20 treasure.
 
 ## Shared resource display
 
 During setup, shuffle the four finite resource piles separately. Deal two cards face up beside each pile. All sites of the same type share one row. These eight cards come from the printed stock. The Crown Commissions and the rows are public before hut selection.
 
-On your first harvest of each individual site, take one card from the corresponding row into your discard pile. If you are the first explorer of that site, reveal a third card from the reserve before choosing, if one remains. Leave every unchosen card face up. Immediately fill empty spaces from the reserve until two cards are showing or the reserve runs out. Keep duplicate copies. If only one card remains, take it automatically. An empty row still records exploration. Never reshuffle a resource pile.
+On your first harvest of each individual site, take one card from the corresponding row into your discard pile or equipment slot. If you are the first explorer of that site, reveal a third card from the reserve before choosing, if one remains. Leave every unchosen card face up. Immediately fill empty spaces from the reserve until two cards are showing or the reserve runs out. Keep duplicate copies. If only one card remains, take it automatically. An empty row still records exploration. Never reshuffle a resource pile.
 
-Until the equipment redesign, the Mine supply contains six identical Precious Caches. Take one directly and replenish its space while supplies last. The first visitor still pioneers the Mine for Royal Expedition. The Ruins have a separate row of two Relics and two Ancient Blessings in total. They count as a fourth resource type for Master Explorer.
+## Equipment and card resolution
+
+Mines use the same shared display as other sites. Equipment goes directly onto the table beside the troop. Keep one weapon and one armor. If the slot is occupied, choose which item stays. Remove the other from the game. Losing armor can reduce current Health to a minimum of 1. Longbow grants its extra 2 Power for every attack of a fight in which the troop strikes first, including a won initiative tie.
+
+Count cards played this turn even if they were subsequently destroyed or converted. A card gained or equipped does not count as played. Echo repeats the next card’s effect, using the same mode and fresh legal targets. Pay costs again for a second resolution. If the cost or target is unavailable, skip that repeat. Resolve all choices from the first effect before the next. A single-use card leaves play once. Echo can grant two extra turns from one Time Lord. Each resolved Echo adds one extra resolution to the next play. Unused copies expire at cleanup.
+
+Preservation sets a card aside privately. After normal cleanup, add it to the next five-card hand. Prophecy privately looks at up to three cards, reshuffling eligible discards when needed. Take one, then choose which remaining card goes on top. Royal Shipment converts 0–5 carried treasure, including away from home.
+
+## Traversal and moving flowers
+
+A charted tile belongs to a face-up flower. An explored site is one that has been harvested. Mountaineer allows one blocked edge involving a Mountain per resolution for the turn. Each crossing still costs 1 Energy. A Rope Bridge permanently opens a charted blocked Mountain edge for all troops. Place its marker on the selected side of the Mountain. Camouflage discards another card to cross any adjacent forest to an empty vertex of that forest without fighting, spending Energy, collecting loot or clearing the guardian.
+
+Ancient Map transports the troop into any charted tile for free. Apply normal entry effects, including resource choices and encounters. Fleeing returns the troop to its pre-teleport position. Tectonic Shift swaps two distinct charted wilderness flowers without rotating them. All seven tiles, site ownership, exploration markers, cleared guardians, bridge markers and troops inside tiles move together. Troops on vertices stay at their coordinates. Recheck blocked edges after the swap.
 
 ## Crown Commissions
 
@@ -79,7 +91,7 @@ Multiple troops, roaming monsters, raiding and defenses, Cave/Chest/Artifact, Cl
 
 ## Combat preparation window
 
-An uncleared hazard reveals its encounter before initiative is rolled. The player may play any number of cards other than Arcane Passage, Home Sweet Home and Seize Control from hand, then chooses Fight or Flee. Flee returns to the exact entry vertex without an additional Energy cost or entry refund; the guardian remains uncleared, treasure and played bonuses are retained, and the turn continues. Flee is available only before combat starts and never exits to a different vertex. The fight then resolves automatically. Travel, exit, conversions, purchases, and ending the turn are unavailable during preparation. Escape cannot dismiss the dialog. Power and Health remain active for the turn after victory. Arcane Passage is unavailable during combat preparation; it cannot bypass a pending encounter. There is no mid-attack response window in this implementation.
+Before initiative, prepare with legal cards or flee for free to the exact previous position. Entry Energy stays spent. Keep all played effects, damage and treasure. Arcane Passage, Ancient Map, Camouflage, Rope Bridge, Tectonic Shift, Seize Control and Home Sweet Home cannot interrupt combat. Once the fight starts, resolve it without further responses.
 
 ## Unified Energy update
 
@@ -97,26 +109,48 @@ The [card catalog](catalog.html) and these tables use the same definitions as th
 | Starting deck | Strike | 2 | — | 1 | +1 Power · +1 Health |
 | Starting deck | Barter | 2 | — | 1 | Gain 1 carried treasure. |
 | Foraging | Hike | 2 | — | 1 | +2 Energy |
-| Foraging | Supply Cache | 2 | — | 1 | Discard a card from your hand. Draw 2 cards. Possible move to Guild |
-| Foraging | Wild Might | 2 | — | 1 | +2 Power · +1 Health · +1 Speed · Possible move to Mine |
 | Foraging | Trinket | 2 | — | 7 | Gain 5 carried treasure. Destroy this card after use. |
 | Foraging | Clear the Way | 3 | — | 1 | Choose one: +1 Energy or +1 Power and +1 Health. |
 | Foraging | Gold Panning | 2 | — | 1 | Gain 1 carried treasure. Draw 1 card. |
 | Foraging | Bolster | 2 | — | 1 | +1 Power · +1 Health · Draw 1 card. |
 | Foraging | Momentum | 2 | — | 1 | +1 Energy · Draw 1 card. |
 | Foraging | Toss | 3 | — | 1 | Destroy a card from your hand or cards played this turn, including Toss. |
+| Foraging | Recycle | 2 | — | 1 | Destroy another card from your hand. Draw 2 cards. |
+| Foraging | Mountaineer | 3 | — | 1 | +1 Energy. Cross one blocked Mountain edge this turn for 1 Energy, even beside a Forest. |
+| Foraging | Rope Bridge | 1 | — | 1 | Permanently open a charted blocked Mountain edge to everyone. Destroy this card after use. |
+| Foraging | Camouflage | 2 | — | 1 | Discard another card. Cross an adjacent Forest to an empty vertex for free. No fight or loot. |
+| Guild | Supply Cache | 2 | — | 2 | Discard a card from your hand. Draw 2 cards. |
 | Guild | Arcane Passage | 3 | — | 2 | Move to any explored Guild. |
-| Guild | Healer | 2 | — | 2 | +5 Health · Placement under review |
-| Guild | Magical Imbuement | 2 | — | 2 | +2 Energy · +2 Power · +1 Health · +1 Speed · Possible move to Mine |
 | Guild | Transmute | 3 | — | 2 | Gain 2 carried treasure. Draw 1 card. Discard a card from your hand. |
 | Guild | Serene Focus | 2 | — | 2 | Draw 2 cards. |
 | Guild | Alchemy | 2 | — | 2 | Gain 2 carried treasure. Draw 1 card. |
 | Guild | Empower | 2 | — | 2 | +2 Power · +2 Health · Draw 1 card. |
 | Guild | Refresh | 2 | — | 2 | +2 Energy · Draw 1 card. |
-| Guild | Recycle | 2 | — | 2 | Destroy another card from your hand. Draw 2 cards. Possible move to Foraging |
-| Mine | Precious Cache | 6 | — | 10 | Gain 5 carried treasure. |
+| Guild | Echo | 1 | — | 2 | Resolve the next card you play this turn twice. |
+| Guild | Arcane Momentum | 2 | — | 2 | Draw 1. If you played both a Foraging and a Mine card this turn, gain 2 Energy. |
+| Guild | Preservation | 2 | — | 2 | Set aside a card from your hand. Add it to your next hand after drawing. |
+| Guild | Prophecy | 2 | — | 2 | Look at your top 3 cards. Take one and return the rest in any order. |
+| Guild | Transfiguration | 2 | — | 2 | Discard another card. Choose +2 Energy or +2 Power and +2 Health. Draw 1. |
+| Guild | Blood Magic | 2 | — | 2 | Lose 2 Health to draw 2. Requires at least 3 current Health. |
+| Guild | Forbidden Knowledge | 2 | — | 2 | Spend 3 carried treasure to draw 2. |
+| Guild | Royal Shipment | 1 | — | 2 | Convert up to 5 carried treasure into Standing from anywhere. |
+| Mine | Wild Might | 2 | — | 4 | +2 Power · +1 Health · +1 Speed |
+| Mine | Magical Imbuement | 2 | — | 4 | +2 Energy · +2 Power · +1 Health · +1 Speed |
+| Mine | Precious Cache | 2 | — | 5 | Gain 5 carried treasure. |
+| Mine | Gathering Strength | 2 | — | 4 | +1 Power for each other card played this turn. |
+| Mine | Prospector | 2 | — | 4 | +1 treasure, plus 1 per distinct resource type explored this turn. Draw 1. |
+| Mine | Gemstone | 3 | — | 4 | +3 treasure. Gain 2 more if you already carried at least 10. |
+| Mine | Smelter | 2 | — | 4 | Discard another card. Gain its Standing value in treasure, up to 4. Draw 1. |
+| Mine | Sword | 2 | — | — | Weapon · +2 Power |
+| Mine | Longbow | 1 | — | — | Weapon · +1 Power. +2 more Power when attacking first. |
+| Mine | Plate Armor | 1 | — | — | Armor · +4 Health, -1 Speed |
+| Mine | Leather Armor | 2 | — | — | Armor · +1 Health, +1 Speed |
+| Ruins | Ancient Map | 1 | — | 10 | Move your troop inside any charted tile. Resolve entry as usual. |
+| Ruins | Philosopher’s Stone | 1 | — | 10 | Convert another card in hand to Standing anywhere for free. Draw 1. |
+| Ruins | Crumbling Tome | 2 | — | 10 | Draw 3 cards. |
 | Ruins | Relic | 2 | — | 25 | Gain 20 carried treasure. Destroy this card after use. |
 | Ruins | Ancient Blessing | 2 | — | 10 | +6 Energy · +5 Power · +5 Health · +3 Speed |
+| Marketplace | Tectonic Shift | 1 | 5 | 5 | Swap two charted wilderness flowers with markers and troops inside tiles. Vertex troops stay. Destroy this card after use. |
 | Marketplace | Time Lord | 1 | 7 | 7 | Take an extra turn after this turn ends. Destroy this card after use. |
 | Marketplace | Journey | 1 | 3 | 3 | +5 Energy · Destroy this card after use. |
 | Marketplace | Omnipotence | 1 | 4 | 4 | Draw 3 cards. Destroy this card after use. |
@@ -129,7 +163,7 @@ The [card catalog](catalog.html) and these tables use the same definitions as th
 
 The starting deck has 10 cards; draw five at turn cleanup. Resource piles are finite and shared: 20 Foraging, 20 Guild, 6 Mine and 4 Ruins cards, with no refill. Common (green) means three copies, uncommon (blue) means two, and rare (red) means one. The temporary Mine supply overrides rarity. Each resource tile can be harvested once per player. Choose one of two face-up cards, or one of three when pioneering if stock permits. Played reusable cards enter discard but are excluded from reshuffling until turn end. Unplayed cards are discarded at cleanup.
 
-Transmute draws before choosing a discard, allowing the newly drawn card as a target. Supply Cache discards first; Recycle destroys another hand card first. Recycle cannot be played alone. If Transmute has no card to draw or discard, it completes the possible effects without opening an empty choice. Card bonuses last for the turn; combat Health resets for each encounter. Treasure persists between turns up to carrying capacity 20, is lost on defeat, and can be spent or freely converted to Standing at base. Card conversion costs 1 Energy per card, from any owned zone, and shuffles the draw deck. Generated bonuses remain if a played card is converted or destroyed. Trinket, Relic, and market cards are destroyed on use. New games use the revised starter and copy counts; older saves retain their finite piles and decks while using updated card effects.
+Transmute draws before choosing a discard, allowing the newly drawn card as a target. Supply Cache discards first; Recycle destroys another hand card first. Recycle cannot be played alone. If Transmute has no card to draw or discard, it completes the possible effects without opening an empty choice. Card bonuses last for the turn; damage also lasts until turn end. Treasure persists between turns up to carrying capacity 20, is lost on defeat, and can be spent or freely converted to Standing at base. Card conversion costs 1 Energy per card, from any owned zone, and shuffles the draw deck. Generated bonuses remain if a played card is converted or destroyed. Rope Bridge, Trinket, Relic and market cards are destroyed on use. New games use the revised starter and copy counts; older saves retain their finite piles and decks while using updated card effects.
 
 Explored is a rules term for a resource tile (Foraging Site, Guild, Mine or Ruins) harvested by any player. Guilds explored by you are those harvested by your own troop. Visibility alone does not count. Harvesting an exhausted pile records exploration without awarding a card. Arcane Passage selects any explored Guild tile center from anywhere outside combat, with no Energy cost. A Guild explored only by another player is a valid destination; arriving harvests it for you, offering a choice from the Guild row if stock remains. The pioneer bonus has already been claimed. Returning to a Guild explored by you grants no additional card. Teleporting to the current explored Guild is permitted. Leaving still costs 1 Energy. Passage is unavailable during combat preparation.
 
@@ -145,23 +179,23 @@ Save format v6 records the finite market, destroyed cards, queued extra turns, a
 
 Standard has 1 Power and 2 Health. Recruitment Sites grant Scout (+1 Energy per turn); Training Camps grant Fighter (+1 Power and +1 Health). Owning both gives 2 Power, 3 Health, and 1 automatic Energy. Each bonus survives defeat and lasts while its corresponding site remains owned. Losing one site removes only that bonus.
 
-Power is damage per attack. Health determines how many enemy attacks the troop can survive. Played Power and Health add to the profile, stack, and last until turn end. They are not spent by fighting. There is no persistent damage tracker: each encounter uses full profile Health plus the current turn's Health bonus. Even a card named Healer therefore grants a temporary combat Health bonus, rather than healing a tracked wound. Played cards enter discard immediately, and can supply their effect again only after being drawn and played again. converting a card instead permanently removes it and gives no play effect.
+Current Health starts at the troop’s base plus Fighter and equipped armor. Add Health from played cards and subtract damage and Blood Magic costs. This total carries between encounters and through fleeing. At cleanup, clear all damage and temporary bonuses, including before an extra turn. Persistent equipment and owned sites remain. Blood Magic requires 3 or more current Health.
 
-Current combat buffs include Strike (+1 Power/+1 Health), Wild Might (+2 Power/+1 Health/+1 Speed), Magical Imbuement (+2 Energy/+2 Power/+1 Health/+1 Speed), Healer (+5 Health), Bolster (+1 Power/+1 Health and draw one), Empower (+2 Power/+2 Health and draw one), and Ancient Blessing (+6 Energy/+5 Power/+5 Health/+3 Speed). There are no permanent stat buffs from cards or equipment.
+Power is damage per attack. Speed determines initiative. On a tie, flip a coin. Longbow applies its conditional bonus after initiative.
 
 Entering any uncleared forest opens combat preparation. Forest guardians have 1 Power, 3 Health and 2 Speed and yield 2 treasure. Dark Forest guardians have 3 Power, 6 Health and 3 Speed and yield 3 treasure. Black Forest guardians have 6 Power, 10 Health and 4 Speed and yield 10 treasure. All grant 1 Energy on victory. Fleeing returns the troop to the entry vertex without refunding Energy. Once combat starts, the faster side strikes first. Break ties by coin flip. Attacks alternate until one side falls.
 
-Victory clears that tile globally and leaves the troop on the tile with full combat Health and all turn bonuses intact. Treasure obeys the 20 carry limit. Defeat returns the same troop to base, removes all carried treasure, preserves Standing, deck, and ownership of both site types, then ends the turn and removes temporary bonuses.
+Victory clears that tile globally and leaves the troop on the tile with remaining Health and turn bonuses intact. Treasure obeys the 20 carry limit. Defeat returns the same troop to base, removes all carried treasure, preserves Standing, deck, and ownership of both site types, then ends the turn and removes temporary bonuses.
 
-Camps grant Fighter (+1 Power and +1 Health), with no Energy. Claiming requires entering the Camp tile; the first claim is free, taking another player’s Camp costs 2 (paid in carried treasure), and the previous owner gets no payment. Each player holds at most one Camp. The bonus applies immediately, survives defeat, and transfers with ownership.
+Camps grant Fighter (+1 Power and +1 Health), with no Energy. Claiming requires entering the Camp tile; the first claim is free, taking another player’s Camp costs 3 (paid in carried treasure), and the previous owner gets no payment. Each player holds at most one Camp. The bonus applies immediately, survives defeat, and transfers with ownership.
 
 Cleared forests remain cleared for the game and do not trigger another fight. They have no owner, combat stat bonus, or Energy discount. Every exit costs 1 Energy, as with all other tiles, and clearing does not remove blocked edges. There is no immediate mandatory exit or per-turn trail allowance. Old saves drop the obsolete pending free-exit and trail-use flags when loaded.
 
-Persistent damage between fights and turns is tabled for future design work. Possible future rules include current/maximum Health, free full healing at base, and healing cards restoring Health up to the maximum; troop Health, enemy damage, and healing amounts would need coordinated recalibration. None of these proposals is implemented. Current Health buffs remain temporary and each fight starts at full effective Health.
+Damage between separate turns remains outside the game.
 
 ## Bot policy revision
 
-Courier now invests before converting aggressively. It retains up to two Hikes and Magical Imbuements, and one each of Ancient Blessing, Alchemy, Precious Cache, Wild Might, Supply Cache, Healer, and Arcane Passage. It still converts treasure cards and excess copies while investing. It deliberately seeks Scout recruitment, a first Camp, safe fights for treasure, and market support. Spendable carried treasure is retained during investment rather than automatically converted at base, except to win or when the carrying limit is full. Its initial home thresholds are 7 eligible conversion value or 8 carried treasure, rather than the former 3/2.
+Courier now invests before converting aggressively. It retains up to two Hikes and Magical Imbuements, and one each of Ancient Blessing, Alchemy, Precious Cache, Wild Might, Supply Cache and Arcane Passage. It still converts treasure cards and excess copies while investing. It deliberately seeks Scout recruitment, a first Camp, safe fights for treasure, and market support. Spendable carried treasure is retained during investment rather than automatically converted at base, except to win or when the carrying limit is full. Its initial home thresholds are 7 eligible conversion value or 8 carried treasure, rather than the former 3/2.
 
 The plan commits permanently to its conversion phase when any of these is true: (1) the deck has at least 8 reusable printed Energy and 5 recurring printed treasure income across hand/deck/discard, plus an upgraded troop or owned Camp; (2) Standing reaches 60% of the target; (3) a rival reaches 80%; (4) carried treasure or one owned card could supply the remaining Standing needed to win. Single-use market cards do not satisfy the reusable resource thresholds. At the default 50 target, the Standing thresholds are 30 and 40. This is a provisional heuristic, not a proven optimal timing rule.
 
@@ -195,7 +229,7 @@ Remote treasure conversion transfers all currently carried treasure into permane
 
 ## Consumable market — implemented
 
-One shared market has two fixed offer slots. Its draw pile contains one copy of each of the seven market cards. Shuffle and fill both slots at game setup. A player on a vertex bordering a Marketplace may buy either visible card for its listed cost, using carried treasure. Standing is never spendable. Buying costs no Energy and places the purchased card in discard. The purchased slot stays empty for the rest of that turn; fill empty slots only at turn end, after hand cleanup/drawing and before the next turn (including an extra turn). There are no recycled or replenished copies after the seven-card stock runs out.
+One shared market has two fixed offer slots. Its draw pile contains one copy of each of the eight market cards. Shuffle and fill both slots at game setup. A player on a vertex bordering a Marketplace may buy either visible card for its listed cost, using carried treasure. Standing is never spendable. Buying costs no Energy and places the purchased card in discard. The purchased slot stays empty for the rest of that turn; fill empty slots only at turn end, after hand cleanup/drawing and before the next turn (including an extra turn). There are no recycled or replenished copies after the eight-card stock runs out.
 
 See the [current card roster](#current-card-roster) for prices and effects.
 
@@ -227,7 +261,7 @@ Save v6 migrates any unspent Coin in an older unfinished turn into the active pl
 
 Toss: common Foraging card, conversion value 1. After playing, destroy exactly one card from your hand or cards played this turn, including Toss itself. There is no draw effect. Already-generated bonuses remain active. The current-turn played-card protection identifies eligible reusable cards in discard; older discard cards and already-destroyed consumables are excluded. The choice is mandatory, works in combat, and blocks other actions until resolved. Recycle retains its hand-only target and draws two after destroying another hand card.
 
-Current card conversion values: starters 1 Standing; ordinary Foraging cards 1; Guild cards 2; ordinary Mine cards 10; unused Marketplace cards their purchase price. Trinket remains 7 and Relic 25. Card conversion costs 1 Energy from any owned zone at base or under Banker, including cards already played this turn; effects are retained. Treasure conversion remains free. Lower card values do not change play effects or rarity counts.
+Starters and ordinary Foraging cards convert for 1 Standing, Guild cards for 2, ordinary Mine cards for 4 and ordinary Ruins cards for 10. Precious Cache is worth 5, Trinket 7 and Relic 25. Unused Marketplace cards convert for their price. Equipment cannot be converted. Standard card conversion costs 1 Energy and shuffles the remaining deck. Philosopher’s Stone converts one other hand card for free, shuffles the deck, then draws one.
 
 ## Shared fog of war
 
@@ -285,7 +319,7 @@ There are 25 resource tiles, including 18 Foraging Sites. Mark each independentl
 
 Grassland has no encounter or reward. Mountains and all forests block shared edges when both tiles are blocking terrain. Thin gray lines show these edges and Mountain borders. Mountains cannot be entered. A cleared forest permits passage through its center, but shared edges remain blocked. A Guild or Mine can be entered via its Grassland approach if the surrounding flowers allow access. Reaching the Ruins requires a Black Forest to have been cleared. Once a route opens, anyone can use it.
 
-Aim for about one resource gain per player turn early on. Test how often the finite Foraging pile runs out, how often a Mine pays out 10 Standing close to home, and how much time later visitors save when another player clears the way to the Ruins.
+Aim for about one resource gain per player turn early on. Test how often the finite Foraging pile runs out, how frequently players choose equipment over treasure, and how much time later visitors save when another player clears the way to the Ruins.
 
 ### Tectonic Shift (Marketplace proposal)
 
@@ -329,7 +363,7 @@ test fixtures may bypass setup to isolate unrelated mechanics.
 
 ## Card redesign notes for playtesting
 
-The current Marketplace prices were introduced in ruleset 3. The following resource, terrain and equipment concepts remain proposals.
+The current equipment, movement and spell rules are playable in ruleset 5.
 
 | Source | What a player goes there to do |
 | --- | --- |
@@ -342,53 +376,19 @@ A card can replace itself in any pile. Reserve sustained hand growth, deliberate
 
 ### Proposed designs
 
-These cards have no effect on games or simulations. Prices and conversion values here are suggestions. A question mark means undecided. The interactive catalog shows possible relocations alongside the existing cards.
+No designs remain pending from this round. Further proposals can be staged here before testing.
 
 <!-- proposed-cards -->
 
 | Source | Name | Copies | Cost | Value | Effect |
 | --- | --- | ---: | ---: | ---: | --- |
-| Foraging | Mountaineer | ? | — | 1 | +1 Energy. Cross one blocked edge involving a Mountain this turn, including a Mountain beside a Forest. Pay the normal travel cost. |
-| Foraging | Climbing Gear | ? | — | 1 | Enter and exit Mountains as though they were Grassland this turn. |
-| Foraging | Rope Bridge | ? | — | 1 | Permanently open one blocked Mountain edge to all players. Destroy this card after use. |
-| Foraging | Quiet Footsteps | ? | — | 1 | Enter and exit one Forest this turn without fighting its guardian. Pay normal Energy costs and gain no loot. |
-| Foraging | Camouflage | ? | — | 1 | Discard another card. Cross an adjacent Forest to an unoccupied vertex without spending Energy, fighting or gaining loot. |
-| Guild | Echo | ? | — | 2 | Resolve the next card you play this turn twice. |
-| Guild | Arcane Momentum | ? | — | 2 | Draw 1 card. If you drew at least two other cards this turn, gain 2 Energy. |
-| Guild | Confluence | ? | — | 2 | Draw 3 cards if you played both a Foraging card and a Mine card this turn. Otherwise draw 1. |
-| Guild | Gathering Storm | ? | — | 2 | Gain 1 Power for each other card played this turn. |
-| Guild | Preservation | ? | — | 2 | Set aside a card from your hand. Add it to your next hand after drawing. |
-| Guild | Prophecy | ? | — | 2 | Look at your top 3 cards. Put one in your hand and return the others in any order. |
-| Guild | Transfiguration | ? | — | 2 | Discard another card. Choose +2 Energy or +2 Power and +2 Health. Draw 1 card. |
-| Guild | Blood Magic | ? | — | 2 | Requires at least 3 Health. Lose 2 Health this turn. Draw 3 cards. |
-| Guild | Forbidden Knowledge | ? | — | 2 | Spend 3 carried treasure. Draw 3 cards. |
-| Guild | Faustian Bargain | ? | — | 2 | Lose 2 Standing. Draw 4 cards. |
-| Guild | Reckless Ambition | ? | — | 2 | Draw 3 cards. At turn end, lose 2 Standing unless you completed a Crown Commission this turn. |
-| Mine | Prospector | ? | — | 10 | Gain 1 carried treasure plus 1 per distinct resource type explored this turn. Draw 1 card. |
-| Mine | Gemstone | ? | — | 10 | Gain 4 carried treasure. Gain 2 more if you already carried at least 10. |
-| Mine | Smelter | ? | — | 10 | Discard another card. Gain its conversion value in carried treasure, up to 4. Draw 1 card. |
-| Guild or Mine | Royal Shipment | ? | — | 2 | Convert up to 5 carried treasure into Standing from anywhere. |
-| Mine or Guild | Refined Gold | ? | — | 10 | Gain 3 carried treasure. You may buy a Marketplace card from anywhere this turn. |
-| Mine | Iron Sword | ? | — | ? | Weapon · +2 Power |
-| Mine | Battleaxe | ? | — | ? | Weapon · +3 Power, −1 Speed |
-| Mine | Rapier | ? | — | ? | Weapon · +1 Power, +2 Speed |
-| Mine | Longbow | ? | — | ? | Weapon · +1 Power. Gain 2 more Power when attacking first. |
-| Mine | Plate Armor | ? | — | ? | Armor · +4 Health, −1 Speed |
-| Mine | Leather Armor | ? | — | ? | Armor · +2 Health, +1 Speed |
-| Mine | Spiked Armor | ? | — | ? | Armor · +2 Health. Deal 1 damage each time you are struck. |
-| Mine | Enchanted Cloak | ? | — | ? | Armor · +1 Health. Once per combat, prevent 2 damage. |
-| Ruins | Forgotten Crown | ? | — | 15 | No play effect. Bring it home for conversion. |
-| Ruins | Ancient Map | ? | — | ? | Reveal up to 3 uncharted flowers. Draw 2 cards. |
-| Ruins | Philosopher’s Stone | ? | — | ? | Convert up to 10 carried treasure from anywhere. Destroy this card after use. |
-| Ruins | Legendary Armament | ? | — | ? | Equipment · Occupies a normal equipment slot. Combat bonuses undecided. |
-| Marketplace | Tectonic Shift | ? | 5 | 5 | Swap two revealed wilderness flowers without rotating them. Move their markers and troops inside tiles with them. Troops on vertices stay in place. Destroy this card after use. |
 
 <!-- /proposed-cards -->
 
 ### Open playtest questions
 
-- How should Echo handle additional costs, targeting, single-use effects, Time Lord and another Echo?
-- Test forest bypasses without clearing the guardian or earning loot. Decide which tiers are eligible. Mountaineer incorporates Secret Passage.
-- Try a face-up weapon and armor per player, separate from the deck. Decide how equipment replacement and conversion work, and how it interacts with Scout and Fighter.
+- Track the frequency and duration of Echo chains, particularly when copying Time Lord.
+- Track which forest tiers players bypass and whether they later return for loot.
+- Test replacement decisions and the timing of equipment gains alongside Scout and Fighter.
 - Compare the new Mine routes with the reward for converting Mine cards. Test how often remote conversion and purchases replace the journey home.
 - Grow the finite supplies as designs are added. Check whether each pile lasts long enough in four-player games.

@@ -7,12 +7,12 @@ const count=(list,id)=>list.filter(x=>x===id).length;
 function visit(s,tile){s.players[s.active].position=tile.vertices[0];s.turn.movement=1;return applyAction(s,{type:'enter',tile:tile.id});}
 test('finite setup has exact rarity multiplicities and fixed starter/market counts',()=>{
  const s=createGame();
- for(const [type,total] of [['forage',20],['guild',20],['mine',6],['ruins',4]]) {
+ for(const [type,total] of [['forage',24],['guild',30],['mine',21],['ruins',8]]) {
   assert.equal(s.resourceDecks[type].length,total);
-  for(const id of resources[type])assert.equal(count(s.resourceDecks[type],id),id==="preciousCache"?6:rarityCopies[cards[id].rarity]);
+  for(const id of resources[type])assert.equal(count(s.resourceDecks[type],id),rarityCopies[cards[id].rarity]);
  }
  assert.equal(s.players[0].hand.length+s.players[0].deck.length,10);
- assert.equal(s.market.deck.length+s.market.offers.filter(Boolean).length,7);
+ assert.equal(s.market.deck.length+s.market.offers.filter(Boolean).length,8);
  assert.ok(Object.values(cards).every(card=>rarityCopies[card.rarity]));
 });
 test('pioneer takes the final card directly and empty piles never refill for another visitor',()=>{
@@ -73,9 +73,9 @@ test('converting a played card removes its reshuffle protection without returnin
 });
 test('legacy stock migration counts owned cards and keeps the previous next reward on top',()=>{
  const old=createGame();delete old.resourceTaken;
- old.players[0].hand=['healer'];old.players[0].deck=[];old.resourceDecks.guild=['healer','arcanePassage'];
+ old.players[0].hand=['empower'];old.players[0].deck=[];old.resourceDecks.guild=['empower','arcanePassage'];
  const s=loadGame({version:8,state:old});
  assert.equal(s.resourceDecks.guild.at(-1),'arcanePassage');
- assert.equal(count(s.resourceTaken.guild,'healer'),1);assert.equal(count(s.resourceDecks.guild,'healer'),1);
+ assert.equal(count(s.resourceTaken.guild,'empower'),1);assert.equal(count(s.resourceDecks.guild,'empower'),1);
  assert.deepEqual(loadGame({version:9,state:s}),s);
 });

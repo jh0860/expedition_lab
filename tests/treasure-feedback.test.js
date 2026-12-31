@@ -29,7 +29,7 @@ test('guardian rewards and defeat track the original player even when defeat adv
  assert.deepEqual(treasureTransactions(s,after,{type:'resolveCombat'}),[{kind:'gain',player:0,amount:3,from:4,to:7}]);
 });
 test('site takeover is spending, while ordinary turn changes produce no false transactions',()=>{
- const s=createGame();const tile=Object.values(s.board.tiles).find(t=>t.type==='training');
+ const s=createGame();s.commissions.offers=["royal","relations"];const tile=Object.values(s.board.tiles).find(t=>t.type==='training');
  s.players[0].position=`t:${tile.id}`;s.players[0].treasure=5;s.owners[tile.id]=1;
  let after=applyAction(s,{type:'claim'});
  assert.deepEqual(treasureTransactions(s,after,{type:'claim'}),[{kind:'spend',player:0,amount:3,from:5,to:2}]);

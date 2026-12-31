@@ -1,3 +1,4 @@
+import {cards} from './content.js';
 import {commissionAwards} from "./commissions.js";
 import {siteNames} from './discovery.js';
 import {cardFace} from './card-hand.js';
@@ -21,7 +22,7 @@ export function showAcquisitions(dialog,events) {
   if(!events.length)return;
   const title=dialog.querySelector('#acquired-title'),note=dialog.querySelector('#acquired-note'),gallery=dialog.querySelector('#acquired-cards');
   title.textContent=events.length===1?'Card acquired':'Cards acquired';
-  note.textContent='Added to your discard pile. You can draw these cards on a later draw or reshuffle.';
+  note.textContent=events.some(e=>cards[e.id]?.slot)?'Equipment stays face up beside your troop. Keep one weapon and one armor.':'Added to your discard pile. You can draw these cards on a later draw or reshuffle.';
   const awards=events.flatMap(event=>event.awards||[]);
   if(awards.length)note.textContent+=" ♛ "+awards.map(a=>a.name+" +"+a.points+" Standing").join(" · ");
   gallery.replaceChildren();

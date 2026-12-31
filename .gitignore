@@ -2,3 +2,7 @@ node_modules/
 .DS_Store
 *.log
 .wrangler/
+
+# Temporary recordings, packed into replays.json.gz after verification
+reports/*/games/
+reports/local/
